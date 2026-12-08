@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,62 +15,43 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$APIGEE_PROJECT" ]; then
-  echo "No APIGEE_PROJECT variable set"
-  exit
+for var in APIGEE_PROJECT; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+if ! command -v gcloud >/dev/null 2>&1; then
+  echo "Required command not found: gcloud" >&2
+  exit 1
 fi
 
-if [ -z "$PROJECT_P1" ]; then
-  echo "No PROJECT_P1 variable set"
-  exit
-fi
+PROXY_NAME="llm-logging-v1"
 
-if [ -z "$REGION_P1" ]; then
-  echo "No REGION_P1 variable set"
-  exit
-fi
-
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
-fi
-
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
-fi
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-TOKEN=$(gcloud auth print-access-token)
 gcloud config set project "$APIGEE_PROJECT"
 
-echo "Undeploying llm-logging-v1 proxy"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$APIGEE_PROJECT" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="llm-logging-v1").revision' -r)
-apigeecli apis undeploy --name llm-logging-v1 --env "$APIGEE_ENV" --rev "$REV" --org "$APIGEE_PROJECT" --token "$TOKEN"
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$APIGEE_PROJECT" >/dev/null 2>&1; then
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$APIGEE_PROJECT" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$APIGEE_PROJECT"
+      fi
+    done <<<"$DEPLOYMENTS"
+  fi
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$APIGEE_PROJECT" --quiet
+else
+  echo "Proxy $PROXY_NAME does not exist."
+fi
 
-echo "Deleting proxy llm-logging-v1 proxy"
-apigeecli apis delete --name llm-logging-v1 --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Undeploying llm-logger-v1 sharedflow"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$APIGEE_PROJECT" --token "$TOKEN" --sharedflows true --disable-check | jq .'deployments[]| select(.apiProxy=="llm-logger-v1").revision' -r)
-apigeecli sharedflows undeploy --name llm-logger-v1 --env "$APIGEE_ENV" --rev "$REV" --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy llm-logger-v1 sharedflow"
-apigeecli sharedflows delete --name llm-logger-v1 --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Undeploying llm-extract-prompts-v1 sharedflow"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$APIGEE_PROJECT" --token "$TOKEN" --sharedflows true --disable-check | jq .'deployments[]| select(.apiProxy=="llm-extract-prompts-v1").revision' -r)
-apigeecli sharedflows undeploy --name llm-extract-prompts-v1 --env "$APIGEE_ENV" --rev "$REV" --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy llm-extract-prompts-v1 sharedflow"
-apigeecli sharedflows delete --name llm-extract-prompts-v1 --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Undeploying llm-extract-candidates-v1 sharedflow"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$APIGEE_PROJECT" --token "$TOKEN" --sharedflows true --disable-check | jq .'deployments[]| select(.apiProxy=="llm-extract-candidates-v1").revision' -r)
-apigeecli sharedflows undeploy --name llm-extract-candidates-v1 --env "$APIGEE_ENV" --rev "$REV" --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy llm-extract-candidates-v1 sharedflow"
-apigeecli sharedflows delete --name llm-extract-candidates-v1 --org "$APIGEE_PROJECT" --token "$TOKEN"
+echo "Cleanup complete!"
