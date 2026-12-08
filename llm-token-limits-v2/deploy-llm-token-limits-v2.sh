@@ -80,10 +80,10 @@ create_datacollector_if_missing "dc_prompt_token_count_v2" "Prompt token count v
 create_datacollector_if_missing "dc_total_token_count_v2" "Total token count v2"
 
 echo "Ensuring Token Consumption Report exists..."
-EXISTING_REPORT=$(curl -sS "https://apigee.googleapis.com/v1/organizations/$PROJECT/reports?expand=true" \
+EXISTING_REPORT=$(curl -fsS "https://apigee.googleapis.com/v1/organizations/$PROJECT/reports?expand=true" \
   --header "Authorization: Bearer $TOKEN" \
   --header 'Accept: application/json' \
-  --compressed | jq -r '.qualifier[]? | select(.displayName=="Tokens Consumption Report v2") | .name' | head -n 1 || true)
+  --compressed | jq -r 'first(.qualifier[]? | select(.displayName=="Tokens Consumption Report v2") | .name) // empty')
 
 if [ -n "$EXISTING_REPORT" ]; then
   echo "Report Tokens Consumption Report v2 already exists ($EXISTING_REPORT)."
@@ -101,7 +101,7 @@ fi
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 cp -R "$SCRIPT_DIR/features" "$TMP_DIR/features"
-awk -v region="$REGION" '{ if ($0 == "    default: us-central1") print "    default: " region; else print $0 }' \
+awk -v region="$REGION" '{ sub(/\r$/, ""); if ($0 ~ /^[[:space:]]*default:[[:space:]]*us-central1[[:space:]]*$/) print "    default: " region; else print $0 }' \
   "$SCRIPT_DIR/template.yaml" >"$TMP_DIR/template.yaml"
 
 echo "Importing Apigee proxy $PROXY_NAME from feature template (region=$REGION)..."
@@ -218,7 +218,7 @@ if [ "$(echo "$APP_JSON" | jq -r 'type' 2>/dev/null || echo 'invalid')" != "arra
   APP_JSON=$(apigeecli apps get --name ai-consumer-app-v2 --org "$PROJECT" --token "$TOKEN" --disable-check)
 fi
 
-BRONZE_KEY=$(echo "$APP_JSON" | jq -r '.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-bronze-v2") | .consumerKey' | head -n 1 || true)
+BRONZE_KEY=$(echo "$APP_JSON" | jq -r 'first(.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-bronze-v2") | .consumerKey) // empty')
 if [ -z "$BRONZE_KEY" ]; then
   apigeecli apps genkey \
     --name ai-consumer-app-v2 \
@@ -228,10 +228,10 @@ if [ -z "$BRONZE_KEY" ]; then
     --token "$TOKEN" \
     --disable-check
   APP_JSON=$(apigeecli apps get --name ai-consumer-app-v2 --org "$PROJECT" --token "$TOKEN" --disable-check)
-  BRONZE_KEY=$(echo "$APP_JSON" | jq -r '.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-bronze-v2") | .consumerKey' | head -n 1 || true)
+  BRONZE_KEY=$(echo "$APP_JSON" | jq -r 'first(.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-bronze-v2") | .consumerKey) // empty')
 fi
 
-SILVER_KEY=$(echo "$APP_JSON" | jq -r '.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-silver-v2") | .consumerKey' | head -n 1 || true)
+SILVER_KEY=$(echo "$APP_JSON" | jq -r 'first(.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-silver-v2") | .consumerKey) // empty')
 if [ -z "$SILVER_KEY" ]; then
   apigeecli apps genkey \
     --name ai-consumer-app-v2 \
@@ -241,7 +241,7 @@ if [ -z "$SILVER_KEY" ]; then
     --token "$TOKEN" \
     --disable-check
   APP_JSON=$(apigeecli apps get --name ai-consumer-app-v2 --org "$PROJECT" --token "$TOKEN" --disable-check)
-  SILVER_KEY=$(echo "$APP_JSON" | jq -r '.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-silver-v2") | .consumerKey' | head -n 1 || true)
+  SILVER_KEY=$(echo "$APP_JSON" | jq -r 'first(.[0].credentials[]? | select(.apiProducts[]?.apiproduct=="ai-product-silver-v2") | .consumerKey) // empty')
 fi
 
 echo ""

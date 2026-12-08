@@ -90,10 +90,10 @@ else
 fi
 
 echo "Checking Token Consumption v2 Report..."
-REPORT_NAME=$(curl -sS "https://apigee.googleapis.com/v1/organizations/$PROJECT/reports?expand=true" \
+REPORT_NAME=$(curl -fsS "https://apigee.googleapis.com/v1/organizations/$PROJECT/reports?expand=true" \
   --header "Authorization: Bearer $TOKEN" \
   --header 'Accept: application/json' \
-  --compressed | jq -r '.qualifier[]? | select(.displayName=="Tokens Consumption Report v2") | .name' | head -n 1 || true)
+  --compressed | jq -r 'first(.qualifier[]? | select(.displayName=="Tokens Consumption Report v2") | .name) // empty')
 
 if [ -n "$REPORT_NAME" ]; then
   echo "Deleting report $REPORT_NAME..."
