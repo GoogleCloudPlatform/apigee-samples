@@ -1,0 +1,238 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: composite-api
+displayName: Composite API
+type: feature
+description: Calls Open-Meteo Geocoding via ServiceCallout, extracts latitude and longitude with ExtractVariables, rewrites target query parameters for Open-Meteo Forecast, and sanitizes faults.
+defaultEndpoint:
+  flows:
+    - name: temperature
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/temperature") and (request.verb = "GET")
+      steps:
+        - name: RF-MissingNearParam
+          condition: request.queryparam.near = null or request.queryparam.near = "" or request.queryparam.near.values.count > 1
+        - name: SC-Geocode
+        - name: EV-Geocode
+          condition: geocodeResponse.status.code = 200
+        - name: RF-LocationNotFound
+          condition: lat = null or lat = "" or lon = null or lon = ""
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: raisefault.RF-MissingNearParam.failed != true and raisefault.RF-LocationNotFound.failed != true
+defaultTarget:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: AM-Target
+policies:
+  - name: RF-MissingNearParam
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-MissingNearParam
+        DisplayName: RF-MissingNearParam
+        FaultResponse:
+          Remove:
+            Headers:
+              Header:
+                - metadata:
+                    name: Server
+                - metadata:
+                    name: X-Powered-By
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":400,"message":"A single non-empty query parameter near is required."}}'
+            StatusCode: '400'
+            ReasonPhrase: Bad Request
+        IgnoreUnresolvedVariables: true
+  - name: SC-Geocode
+    type: ServiceCallout
+    content:
+      ServiceCallout:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SC-Geocode
+        DisplayName: SC-Geocode
+        Request:
+          metadata:
+            clearPayload: 'true'
+          Set:
+            Verb: GET
+            QueryParams:
+              QueryParam:
+                - metadata:
+                    name: name
+                  _text: '{request.queryparam.near}'
+                - metadata:
+                    name: count
+                  _text: '1'
+          IgnoreUnresolvedVariables: false
+        Response: geocodeResponse
+        Timeout: '10000'
+        HTTPTargetConnection:
+          URL: https://geocoding-api.open-meteo.com/v1/search
+  - name: EV-Geocode
+    type: ExtractVariables
+    content:
+      ExtractVariables:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: EV-Geocode
+        DisplayName: EV-Geocode
+        IgnoreUnresolvedVariables: true
+        Source:
+          metadata:
+            clearPayload: 'false'
+          _text: geocodeResponse
+        JSONPayload:
+          Variable:
+            - metadata:
+                name: lat
+              JSONPath: $.results[0].latitude
+            - metadata:
+                name: lon
+              JSONPath: $.results[0].longitude
+  - name: RF-LocationNotFound
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-LocationNotFound
+        DisplayName: RF-LocationNotFound
+        FaultResponse:
+          Remove:
+            Headers:
+              Header:
+                - metadata:
+                    name: Server
+                - metadata:
+                    name: X-Powered-By
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":404,"message":"Location not found."}}'
+            StatusCode: '404'
+            ReasonPhrase: Not Found
+        IgnoreUnresolvedVariables: true
+  - name: AM-Target
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Target
+        DisplayName: AM-Target
+        AssignVariable:
+          Name: target.copy.pathsuffix
+          Value: 'false'
+        Set:
+          QueryParams:
+            QueryParam:
+              - metadata:
+                  name: latitude
+                _text: '{lat}'
+              - metadata:
+                  name: longitude
+                _text: '{lon}'
+              - metadata:
+                  name: current
+                _text: temperature
+        Remove:
+          QueryParams:
+            QueryParam:
+              metadata:
+                name: near
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: request
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response

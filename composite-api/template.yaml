@@ -1,4 +1,4 @@
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,11 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Feature:
-  As an Apigee platform explorer
-  I want to experiment with the Service Callout and Extract Variables policies
-  So that I can understand how it can be implemented
-
-Scenario: Composite API in Apigee API Proxy
-  When I GET /temperature?near=Chicago
-  Then response code should be 200
+gateway: apigee
+schemaVersion: 1.0.0
+name: composite-api
+displayName: Composite API
+type: template
+description: Apigee API proxy that calls a geocoding API via ServiceCallout, extracts coordinates with ExtractVariables, and queries a weather forecast target API.
+features:
+  - features/composite-api.yaml
+endpoints:
+  - name: default
+    basePath: /v1/samples/composite-api
+    routes:
+      - name: default
+        target: default
+targets:
+  - name: default
+    url: https://api.open-meteo.com/v1/forecast
