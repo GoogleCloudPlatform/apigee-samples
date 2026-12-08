@@ -1,0 +1,452 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-sse-security
+displayName: LLM SSE Security
+type: feature
+description: Verifies API key and Vertex AI region, loads Model Armor config from KVM, strips upstream API key, screens streamed SSE chunks with SanitizeModelResponse, and halts on safety matches or errors.
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: VA-Key
+        - name: KVM-GetModelArmorConfig
+        - name: RF-MissingModelArmorConfig
+          condition: modelArmorTemplate = null or modelArmorTemplate = ""
+        - name: EV-ExtractFields
+        - name: RF-InvalidRegion
+          condition: (region = null) or NOT (region ~~ "^[a-z][a-z0-9-]{1,31}$")
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: (sanitized_error_applied != "true") and (raisefault.RF-InvalidRegion.failed != true) and (raisefault.RF-MissingModelArmorConfig.failed != true)
+defaultTarget:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: AM-StripApiKey
+    - name: EventFlow
+      mode: Response
+      contentType: text/event-stream
+      steps:
+        - name: JS-Parse-Events
+        - name: SMR-SanitizeModelResponse
+          condition: buff_ready = true
+        - name: JS-SetErrorEvent
+          condition: buff_ready = true and SanitizeModelResponse.SMR-SanitizeModelResponse.filterMatchState != "NO_MATCH_FOUND"
+  defaultFaultRule:
+    name: target-default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: (sanitized_error_applied != "true") and (raisefault.RF-InvalidRegion.failed != true) and (raisefault.RF-MissingModelArmorConfig.failed != true)
+policies:
+  - name: VA-Key
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-Key
+        DisplayName: VA-Key
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: KVM-GetModelArmorConfig
+    type: KeyValueMapOperations
+    content:
+      KeyValueMapOperations:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: KVM-GetModelArmorConfig
+          mapIdentifier: llm-sse-security-config
+        DisplayName: KVM-GetModelArmorConfig
+        ExpiryTimeInSecs: 300
+        Get:
+          metadata:
+            assignTo: modelArmorTemplate
+          Key:
+            Parameter: modelArmorTemplate
+        Scope: environment
+  - name: RF-MissingModelArmorConfig
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-MissingModelArmorConfig
+        DisplayName: RF-MissingModelArmorConfig
+        FaultResponse:
+          Remove:
+            Headers:
+              Header:
+                - metadata:
+                    name: Server
+                - metadata:
+                    name: X-Powered-By
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: X-Frame-Options
+                  _text: DENY
+            Payload:
+              metadata:
+                contentType: application/problem+json
+              _text: |-
+                {
+                  "title": "Model Armor template configuration is missing",
+                  "status": 500
+                }
+            StatusCode: '500'
+            ReasonPhrase: Internal Server Error
+        IgnoreUnresolvedVariables: false
+  - name: EV-ExtractFields
+    type: ExtractVariables
+    content:
+      ExtractVariables:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: EV-ExtractFields
+        DisplayName: EV-ExtractFields
+        IgnoreUnresolvedVariables: true
+        URIPath:
+          Pattern:
+            metadata:
+              ignoreCase: 'false'
+            _text: /v1/projects/{projectId}/locations/{region}/publishers/{modelProvider}/models/{model}:streamGenerateContent
+        Source:
+          metadata:
+            clearPayload: 'false'
+          _text: request
+  - name: RF-InvalidRegion
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-InvalidRegion
+        DisplayName: RF-InvalidRegion
+        FaultResponse:
+          Remove:
+            Headers:
+              Header:
+                - metadata:
+                    name: Server
+                - metadata:
+                    name: X-Powered-By
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: X-Frame-Options
+                  _text: DENY
+            Payload:
+              metadata:
+                contentType: application/problem+json
+              _text: |-
+                {
+                  "title": "Invalid Vertex AI region",
+                  "status": 400
+                }
+            StatusCode: '400'
+            ReasonPhrase: Bad Request
+        IgnoreUnresolvedVariables: true
+  - name: AM-StripApiKey
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-StripApiKey
+        DisplayName: AM-StripApiKey
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: x-apikey
+        IgnoreUnresolvedVariables: true
+  - name: JS-Parse-Events
+    type: Javascript
+    content:
+      Javascript:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          timeLimit: '200'
+          name: JS-Parse-Events
+        DisplayName: JS-Parse-Events
+        ResourceURL: jsc://parse-events.js
+  - name: SMR-SanitizeModelResponse
+    type: SanitizeModelResponse
+    content:
+      SanitizeModelResponse:
+        metadata:
+          async: 'false'
+          continueOnError: 'true'
+          enabled: 'true'
+          name: SMR-SanitizeModelResponse
+        DisplayName: SMR-SanitizeModelResponse
+        IgnoreUnresolvedVariables: false
+        ModelArmor:
+          TemplateName: '{modelArmorTemplate}'
+        LLMResponseSource: '{response_partial}'
+  - name: JS-SetErrorEvent
+    type: Javascript
+    content:
+      Javascript:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          timeLimit: '200'
+          name: JS-SetErrorEvent
+        DisplayName: JS-SetErrorEvent
+        ResourceURL: jsc://set-error-event.js
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/problem+json
+            _text: |-
+              {
+                "title": "Request processing failed",
+                "status": {firstnonnull(error.status.code,'500')}
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+resources:
+  - name: parse-events.js
+    type: jsc
+    content: |
+      // Copyright 2026 Google LLC
+      //
+      // Licensed under the Apache License, Version 2.0 (the "License");
+      // you may not use this file except in compliance with the License.
+      // You may obtain a copy of the License at
+      //
+      //      http://www.apache.org/licenses/LICENSE-2.0
+      //
+      // Unless required by applicable law or agreed to in writing, software
+      // distributed under the License is distributed on an "AS IS" BASIS,
+      // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+      // See the License for the specific language governing permissions and
+      // limitations under the License.
+
+      (function () {
+        'use strict';
+
+        if (context.getVariable('hasError')) {
+          throw new Error(
+            context.getVariable('errorMsg') ||
+              'Stream halted due to security policy match.'
+          );
+        }
+
+        var rawEvent = context.getVariable('response.event.current.content') || '';
+        var lines = String(rawEvent).split(/\r?\n/);
+        var dataLines = [];
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i];
+          if (!line || line.indexOf(':') === 0) {
+            continue;
+          }
+          if (line.indexOf('data:') === 0) {
+            dataLines.push(line.replace(/^data:\s?/, ''));
+          } else if (
+            line.indexOf('event:') !== 0 &&
+            line.indexOf('id:') !== 0 &&
+            line.indexOf('retry:') !== 0
+          ) {
+            dataLines.push(line);
+          }
+        }
+
+        var payload = dataLines.join('\n').trim();
+        var eventText = '';
+
+        if (payload && payload !== '[DONE]') {
+          try {
+            var parsed = JSON.parse(payload);
+            var candidates =
+              parsed && Array.isArray(parsed.candidates) ? parsed.candidates : [];
+            var chunks = [];
+            for (var c = 0; c < candidates.length; c++) {
+              var cand = candidates[c];
+              var parts =
+                cand && cand.content && Array.isArray(cand.content.parts)
+                  ? cand.content.parts
+                  : [];
+              for (var p = 0; p < parts.length; p++) {
+                var part = parts[p];
+                if (part && typeof part.text === 'string' && part.text.length > 0) {
+                  chunks.push(part.text);
+                } else if (part && part.functionCall) {
+                  chunks.push(JSON.stringify(part.functionCall));
+                } else if (part && (part.executableCode || part.codeExecutionResult)) {
+                  chunks.push(JSON.stringify(part));
+                }
+              }
+            }
+            eventText = chunks.join('');
+          } catch (e) {
+            eventText = payload;
+          }
+        }
+
+        var previousBufferVal = context.getVariable('tmp_buffer_pre') || '';
+        var combined = previousBufferVal + eventText;
+        var maxBufferChars = 32000;
+        if (combined.length > maxBufferChars) {
+          combined = combined.substring(combined.length - maxBufferChars);
+        }
+
+        context.setVariable('tmp_buffer_pre', combined);
+        if (eventText.length > 0) {
+          context.setVariable('response_partial', combined);
+          context.setVariable('buff_ready', true);
+        } else {
+          context.setVariable('response_partial', '');
+          context.setVariable('buff_ready', false);
+        }
+      })();
+  - name: set-error-event.js
+    type: jsc
+    content: |
+      // Copyright 2026 Google LLC
+      //
+      // Licensed under the Apache License, Version 2.0 (the "License");
+      // you may not use this file except in compliance with the License.
+      // You may obtain a copy of the License at
+      //
+      //      http://www.apache.org/licenses/LICENSE-2.0
+      //
+      // Unless required by applicable law or agreed to in writing, software
+      // distributed under the License is distributed on an "AS IS" BASIS,
+      // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+      // See the License for the specific language governing permissions and
+      // limitations under the License.
+
+      (function () {
+        'use strict';
+
+        var modelVersion = 'gemini';
+        var responseId = 'blocked';
+        try {
+          var raw = context.getVariable('response.event.current.content') || '';
+          var jsonStr = String(raw).replace(/^data:\s?/, '').trim();
+          if (jsonStr && jsonStr !== '[DONE]') {
+            var eventObj = JSON.parse(jsonStr);
+            if (eventObj && eventObj.modelVersion) {
+              modelVersion = eventObj.modelVersion;
+            }
+            if (eventObj && eventObj.responseId) {
+              responseId = eventObj.responseId;
+            }
+          }
+        } catch (e) {
+          // Ignore parse errors when building redaction payload.
+        }
+
+        context.setVariable('modelVersion', modelVersion);
+        context.setVariable('responseId', responseId);
+        context.setVariable('hasError', true);
+        context.setVariable('errorMsg', 'Inappropriate text detected.');
+
+        var msg =
+          '\nYour prompt and/or response contains PII or sensitive data, which is not allowed for privacy reasons.\n';
+        var dataObj = {
+          candidates: [
+            {
+              content: {
+                role: 'model',
+                parts: [
+                  {
+                    text: msg
+                  }
+                ]
+              },
+              finishReason: 'STOP'
+            }
+          ],
+          modelVersion: modelVersion,
+          createTime: new Date().toISOString(),
+          responseId: responseId
+        };
+        context.setVariable(
+          'response.event.current.content',
+          'data: ' + JSON.stringify(dataObj)
+        );
+      })();
