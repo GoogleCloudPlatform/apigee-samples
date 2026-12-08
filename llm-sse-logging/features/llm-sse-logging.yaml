@@ -1,0 +1,265 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-sse-logging
+displayName: LLM SSE Logging
+type: feature
+description: Validates Vertex AI region, logs request prompts, parses SSE chunks in EventFlow, logs consolidated responses as structured JSON to Cloud Logging, and sanitizes faults.
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: EV-ExtractFields
+        - name: RF-InvalidRegion
+          condition: (region = null) or NOT (region ~~ "^[a-z]+-[a-z]+[0-9]+$")
+        - name: AM-ExtractRequestPrompt
+        - name: ML-Request-Logging
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: (sanitized_error_applied != "true") and (fault.name != "RaiseFault")
+defaultTarget:
+  flows:
+    - name: EventFlow
+      mode: Response
+      contentType: text/event-stream
+      steps:
+        - name: JS-Parse-Events
+        - name: ML-Response-Logging
+          condition: buff_ready = true
+  defaultFaultRule:
+    name: target-default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: (sanitized_error_applied != "true") and (fault.name != "RaiseFault")
+policies:
+  - name: EV-ExtractFields
+    type: ExtractVariables
+    content:
+      ExtractVariables:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: EV-ExtractFields
+        DisplayName: EV-ExtractFields
+        Properties: {}
+        IgnoreUnresolvedVariables: true
+        URIPath:
+          Pattern:
+            metadata:
+              ignoreCase: 'false'
+            _text: /v1/projects/{projectId}/locations/{region}/publishers/{modelProvider}/models/{model}:streamGenerateContent
+        Source:
+          metadata:
+            clearPayload: 'false'
+          _text: request
+  - name: RF-InvalidRegion
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-InvalidRegion
+        DisplayName: RF-InvalidRegion
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: X-Frame-Options
+                  _text: DENY
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: |-
+                {
+                  "error": {
+                    "code": 400,
+                    "message": "Invalid or missing Vertex AI region in request path.",
+                    "status": "INVALID_ARGUMENT"
+                  }
+                }
+            StatusCode: '400'
+            ReasonPhrase: Bad Request
+        IgnoreUnresolvedVariables: true
+  - name: AM-ExtractRequestPrompt
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ExtractRequestPrompt
+        DisplayName: AM-ExtractRequestPrompt
+        Properties: {}
+        AssignVariable:
+          Name: prompt
+          Template: "{jsonPath('$.contents[*].parts[*].text',request.content,false)}"
+        IgnoreUnresolvedVariables: true
+  - name: ML-Request-Logging
+    type: MessageLogging
+    content:
+      MessageLogging:
+        metadata:
+          continueOnError: 'true'
+          enabled: 'true'
+          name: ML-Request-Logging
+        DisplayName: ML-Request-Logging
+        CloudLogging:
+          LogName: projects/{organization.name}/logs/apigee
+          Message:
+            metadata:
+              contentType: application/json
+            _text: '{"proxyName":"{apiproxy.name}","llmLogType":"sse-request","messageid":"{messageid}","content":"{escapeJSON(prompt)}"}'
+  - name: JS-Parse-Events
+    type: Javascript
+    content:
+      Javascript:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          timeLimit: '200'
+          name: JS-Parse-Events
+        DisplayName: JS-Parse-Events
+        Properties: {}
+        ResourceURL: jsc://parse-events.js
+  - name: ML-Response-Logging
+    type: MessageLogging
+    content:
+      MessageLogging:
+        metadata:
+          continueOnError: 'true'
+          enabled: 'true'
+          name: ML-Response-Logging
+        DisplayName: ML-Response-Logging
+        CloudLogging:
+          LogName: projects/{organization.name}/logs/apigee
+          Message:
+            metadata:
+              contentType: application/json
+            _text: '{"proxyName":"{apiproxy.name}","llmLogType":"sse-response","messageid":"{messageid}","content":"{escapeJSON(response_full)}"}'
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/problem+json
+            _text: |-
+              {
+                "title": "Request processing failed",
+                "status": {firstnonnull(error.status.code,'500')}
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+resources:
+  - name: parse-events.js
+    type: jsc
+    content: |
+      (function () {
+        'use strict';
+
+        try {
+          var raw = context.getVariable('response.event.current.content');
+          if (!raw || typeof raw !== 'string') {
+            context.setVariable('buff_ready', false);
+            return;
+          }
+
+          var trimmed = raw.trim();
+          if (trimmed.indexOf('data:') !== 0) {
+            context.setVariable('buff_ready', false);
+            return;
+          }
+
+          var jsonStr = trimmed.substring(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') {
+            context.setVariable('buff_ready', false);
+            return;
+          }
+
+          var parsed = JSON.parse(jsonStr);
+          var chunkText = '';
+          var finishReason = null;
+
+          if (parsed && Array.isArray(parsed.candidates) && parsed.candidates.length > 0) {
+            var candidate = parsed.candidates[0];
+            if (candidate) {
+              finishReason = candidate.finishReason || null;
+              if (candidate.content && Array.isArray(candidate.content.parts)) {
+                var parts = candidate.content.parts;
+                for (var i = 0; i < parts.length; i++) {
+                  if (parts[i] && typeof parts[i].text === 'string') {
+                    chunkText += parts[i].text;
+                  }
+                }
+              }
+            }
+          }
+
+          var accumulated = (context.getVariable('tmp_buffer_pre') || '') + chunkText;
+          if (finishReason) {
+            context.setVariable('response_full', accumulated);
+            context.setVariable('buff_ready', true);
+            context.setVariable('tmp_buffer_pre', '');
+          } else {
+            context.setVariable('buff_ready', false);
+            context.setVariable('response_full', '');
+            context.setVariable('tmp_buffer_pre', accumulated);
+          }
+        } catch (e) {
+          context.setVariable('private.js.parse_events.error', String(e && e.message ? e.message : e));
+          context.setVariable('buff_ready', false);
+        }
+      })();

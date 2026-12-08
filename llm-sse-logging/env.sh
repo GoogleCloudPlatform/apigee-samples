@@ -15,7 +15,7 @@
 # limitations under the License.
 
 export PROJECT_ID="PROJECT_ID_TO_SET"
-export REGION="REGION_TO_SET" #for example us-central1
+export REGION="REGION_TO_SET" # for example us-central1
 export APIGEE_ENV="APIGEE_ENV_TO_SET"
 export APIGEE_HOST="APIGEE_HOST_TO_SET"
 export SERVICE_ACCOUNT_NAME="llm-sse-logging-svc-acct"
