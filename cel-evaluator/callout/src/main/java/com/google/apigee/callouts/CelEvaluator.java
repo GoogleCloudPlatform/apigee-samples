@@ -67,6 +67,8 @@ public class CelEvaluator implements Execution {
 
   private static final Object NULL_SENTINEL = new Object();
   private static final Pattern INNERMOST_TEMPLATE_PATTERN = Pattern.compile("\\{([^{}]+)\\}");
+  private static final Pattern DYNAMIC_VAR_SPEC_PATTERN =
+      Pattern.compile("^\\{[A-Za-z0-9._-]+\\}$");
 
   private static final CelOptions CEL_OPTIONS =
       CelOptions.current()
@@ -213,9 +215,10 @@ public class CelEvaluator implements Execution {
     this.inputVarBindings = Collections.unmodifiableList(parsedVars);
 
     // Pre-parse and pre-compile input-templates ("celVar:template with {flow.var}").
+    // Literal commas inside a template can be escaped as "\,".
     List<TemplateBinding> parsedTemplates = new ArrayList<>();
     if (!inputTemplatesStr.isEmpty()) {
-      for (String pair : inputTemplatesStr.split(",")) {
+      for (String pair : splitUnescapedCommas(inputTemplatesStr)) {
         String[] parts = pair.split(":", 2);
         if (parts.length == 2) {
           String keySpec = parts[0].trim();
@@ -230,8 +233,6 @@ public class CelEvaluator implements Execution {
           } else if (staticVars.add(keySpec)) {
             compilerBuilder.addVar(keySpec, SimpleType.DYN);
           }
-        } else if (pair.contains("{")) {
-          configStatic = false;
         }
       }
     }
@@ -242,7 +243,7 @@ public class CelEvaluator implements Execution {
       this.celCompiler = compilerBuilder.build();
       this.staticVarKey = String.join(",", staticVars);
 
-      if (!this.expressionIsDynamic && !this.expressionSpec.contains("{")) {
+      if (!this.expressionIsDynamic) {
         if (this.expressionSpec.length() > MAX_EXPRESSION_LENGTH) {
           throw new IllegalArgumentException(
               "CEL expression exceeds maximum length of "
@@ -284,7 +285,31 @@ public class CelEvaluator implements Execution {
   }
 
   private static boolean isDynamicVarSpec(String spec) {
-    return spec.length() > 2 && spec.startsWith("{") && spec.endsWith("}");
+    return DYNAMIC_VAR_SPEC_PATTERN.matcher(spec).matches();
+  }
+
+  private static List<String> splitUnescapedCommas(String input) {
+    List<String> parts = new ArrayList<>();
+    StringBuilder current = new StringBuilder(input.length());
+    for (int i = 0; i < input.length(); i++) {
+      char c = input.charAt(i);
+      if (c == '\\' && i + 1 < input.length()) {
+        char next = input.charAt(i + 1);
+        if (next == ',' || next == '\\') {
+          current.append(next);
+          i++;
+          continue;
+        }
+      }
+      if (c == ',') {
+        parts.add(current.toString());
+        current.setLength(0);
+      } else {
+        current.append(c);
+      }
+    }
+    parts.add(current.toString());
+    return parts;
   }
 
   private static boolean hasNestedBraces(String template) {

@@ -296,4 +296,59 @@ public class CelEvaluatorTest {
     assertEquals(ExecutionResult.SUCCESS, result);
     verify(messageContext).setVariable("cel_result", true);
   }
+
+  @Test
+  public void testInputTemplatesWithEscapedCommasAndBackslashes() {
+    Map<String, String> properties = new HashMap<>();
+    properties.put(
+        "expression",
+        "greeting == 'Hello, Alice' && dir == 'C:\\\\' && suffix == 'v1'");
+    properties.put(
+        "input-templates", "greeting:Hello\\, {user_name}, dir:C:\\\\, suffix:v1");
+
+    when(messageContext.getVariable("user_name")).thenReturn("Alice");
+
+    CelEvaluator evaluator = new CelEvaluator(properties);
+    ExecutionResult result = evaluator.execute(messageContext, executionContext);
+
+    assertEquals(ExecutionResult.SUCCESS, result);
+    verify(messageContext).setVariable("cel_result", true);
+  }
+
+  @Test
+  public void testStaticMapLiteralExpressions() {
+    Map<String, String> membershipProps = new HashMap<>();
+    membershipProps.put("expression", "role in {'admin': true, 'editor': true}");
+    membershipProps.put("input-variables", "role");
+    when(messageContext.getVariable("role")).thenReturn("admin");
+
+    CelEvaluator membershipEval = new CelEvaluator(membershipProps);
+    assertEquals(ExecutionResult.SUCCESS, membershipEval.execute(messageContext, executionContext));
+    verify(messageContext).setVariable("cel_result", true);
+
+    Map<String, String> topLevelMapProps = new HashMap<>();
+    topLevelMapProps.put("expression", "{'ok': true}");
+    topLevelMapProps.put("output-variable", "map_result");
+
+    CelEvaluator mapEval = new CelEvaluator(topLevelMapProps);
+    assertEquals(ExecutionResult.SUCCESS, mapEval.execute(messageContext, executionContext));
+    Map<String, Object> expectedMap = new HashMap<>();
+    expectedMap.put("ok", true);
+    verify(messageContext).setVariable("map_result", expectedMap);
+  }
+
+  @Test
+  public void testStaticExpressionWithBraceStringLiteral() {
+    Map<String, String> properties = new HashMap<>();
+    properties.put("expression", "body.startsWith('{')");
+    properties.put("input-variables", "body");
+
+    when(messageContext.getVariable("body")).thenReturn("{\"a\":1}");
+
+    CelEvaluator evaluator = new CelEvaluator(properties);
+    ExecutionResult result = evaluator.execute(messageContext, executionContext);
+
+    assertEquals(ExecutionResult.SUCCESS, result);
+    verify(messageContext).setVariable("cel_result", true);
+  }
 }

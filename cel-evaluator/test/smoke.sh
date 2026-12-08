@@ -40,8 +40,7 @@ run_case() {
   shift 3
 
   local status=""
-  local attempt
-  for attempt in 1 2 3 4 5; do
+  for _ in 1 2 3 4 5; do
     status=$(curl -sS -D "$TMP_HEADERS" -o "$TMP_BODY" -w "%{http_code}" "$@" "$url")
     if [ "$status" = "200" ]; then
       break

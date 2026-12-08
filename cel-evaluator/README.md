@@ -119,7 +119,7 @@ The Java callout policy is configured in `apiproxy/policies/JC-Evaluate-CEL.xml`
 </JavaCallout>
 ```
 
-Apigee loads all JAR files placed under `apiproxy/resources/java/` automatically at runtime.
+Apigee loads all JAR files placed under `apiproxy/resources/java/` automatically at runtime. To include a literal comma inside an `input-templates` entry, escape it as `\,`.
 
 ## Security and Performance Notes
 
