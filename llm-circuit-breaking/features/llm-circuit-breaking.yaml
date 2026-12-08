@@ -1,0 +1,351 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-circuit-breaking
+displayName: LLM Circuit Breaking
+type: feature
+description: Implements rolling-window quota circuit breaking, inline secondary failover retry, and analytics data capture for multi-pool Vertex AI serving.
+parameters:
+  - name: ProjectP1
+    displayName: Primary GCP Project ID
+    description: GCP project ID used for the primary Vertex AI target pool.
+    default: PROJECT_P1_TO_SET
+  - name: ProjectP2
+    displayName: Secondary GCP Project ID
+    description: GCP project ID used for the secondary Vertex AI failover pool.
+    default: PROJECT_P2_TO_SET
+  - name: RegionP1
+    displayName: Primary GCP Region
+    description: GCP region used for the primary Vertex AI target pool.
+    default: us-central1
+  - name: RegionP2
+    displayName: Secondary GCP Region
+    description: GCP region used for the secondary Vertex AI failover pool.
+    default: us-east1
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: EV-Path-Suffix
+        - name: RF-InvalidModelId
+          condition: request_model_id = null or not (request_model_id ~~ "^[a-zA-Z0-9._-]+:[a-zA-Z]+$")
+        - name: Q-LLM-Failover
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: DC-Collect
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: raisefault.RF-InvalidModelId.failed != true and target_pool != "secondary"
+targets:
+  - name: primary
+    httpTargetConnection:
+      Properties:
+        Property:
+          metadata:
+            name: request.streaming.enabled
+          _text: 'true'
+      URL: https://{RegionP1}-aiplatform.googleapis.com/v1/projects/{ProjectP1}/locations/{RegionP1}/publishers/google/models/{request_model_id}
+    flows:
+      - name: PreFlow
+        mode: Request
+        steps:
+          - name: AM-Path-Suffix
+      - name: PostFlow
+        mode: Response
+        steps:
+          - name: AM-Primary
+    faultRules:
+      - name: LLMQuota
+        condition: error.status.code = 429 or error.status.code > 399
+        steps:
+          - name: Q-LLM-Failover-Counter
+          - name: SC-Secondary
+          - name: AM-Secondary-Retry
+          - name: DC-Collect
+  - name: secondary
+    httpTargetConnection:
+      Properties:
+        Property:
+          metadata:
+            name: request.streaming.enabled
+          _text: 'true'
+      URL: https://{RegionP2}-aiplatform.googleapis.com/v1/projects/{ProjectP2}/locations/{RegionP2}/publishers/google/models/{request_model_id}
+    flows:
+      - name: PreFlow
+        mode: Request
+        steps:
+          - name: AM-Path-Suffix
+      - name: PostFlow
+        mode: Response
+        steps:
+          - name: AM-Secondary
+policies:
+  - name: EV-Path-Suffix
+    type: ExtractVariables
+    content:
+      ExtractVariables:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: EV-Path-Suffix
+        DisplayName: EV-Path-Suffix
+        URIPath:
+          Pattern:
+            metadata:
+              ignoreCase: 'true'
+            _text: /v1/projects/{request_project}/locations/{request_region}/publishers/google/models/{request_model_id}
+        IgnoreUnresolvedVariables: true
+        Source:
+          metadata:
+            clearPayload: 'false'
+          _text: request
+  - name: RF-InvalidModelId
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-InvalidModelId
+        DisplayName: RF-InvalidModelId
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":400,"message":"Invalid or missing Vertex AI model action path."}}'
+            StatusCode: '400'
+            ReasonPhrase: Bad Request
+        IgnoreUnresolvedVariables: true
+  - name: Q-LLM-Failover
+    type: Quota
+    content:
+      Quota:
+        metadata:
+          async: 'false'
+          continueOnError: 'true'
+          enabled: 'true'
+          name: Q-LLM-Failover
+          type: rollingwindow
+        DisplayName: Q-LLM-Failover
+        Allow:
+          metadata:
+            count: '2'
+        Interval: '2'
+        TimeUnit: minute
+        Distributed: true
+        Synchronous: true
+        EnforceOnly: true
+        SharedName: common-proxy
+  - name: Q-LLM-Failover-Counter
+    type: Quota
+    content:
+      Quota:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: Q-LLM-Failover-Counter
+          type: rollingwindow
+        DisplayName: Q-LLM-Failover-Counter
+        Allow:
+          metadata:
+            count: '2'
+        Interval: '2'
+        TimeUnit: minute
+        Distributed: true
+        Synchronous: true
+        CountOnly: true
+        SharedName: common-proxy
+  - name: AM-Path-Suffix
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Path-Suffix
+        DisplayName: AM-Path-Suffix
+        AssignVariable:
+          Name: target.copy.pathsuffix
+          Value: 'false'
+        IgnoreUnresolvedVariables: true
+  - name: AM-Primary
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Primary
+        DisplayName: AM-Primary
+        AssignVariable:
+          - Name: target_pool
+            Value: primary
+          - Name: balanced_target_project
+            Value: '{ProjectP1}'
+          - Name: balanced_target_region
+            Value: '{RegionP1}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-Secondary
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Secondary
+        DisplayName: AM-Secondary
+        AssignVariable:
+          - Name: target_pool
+            Value: secondary
+          - Name: balanced_target_project
+            Value: '{ProjectP2}'
+          - Name: balanced_target_region
+            Value: '{RegionP2}'
+        IgnoreUnresolvedVariables: true
+  - name: SC-Secondary
+    type: ServiceCallout
+    content:
+      ServiceCallout:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SC-Secondary
+        DisplayName: SC-Secondary
+        Request:
+          metadata:
+            clearPayload: 'true'
+            variable: secondary
+          IgnoreUnresolvedVariables: false
+          Copy:
+            metadata:
+              source: request
+            Headers: {}
+            QueryParams: {}
+            Path: 'false'
+            Payload: 'true'
+            Verb: 'true'
+        Response: secondary_response
+        HTTPTargetConnection:
+          Properties:
+            Property:
+              metadata:
+                name: request.streaming.enabled
+              _text: 'true'
+          URL: https://{RegionP2}-aiplatform.googleapis.com/v1/projects/{ProjectP2}/locations/{RegionP2}/publishers/google/models/{request_model_id}
+  - name: AM-Secondary-Retry
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Secondary-Retry
+        DisplayName: AM-Secondary-Retry
+        AssignVariable:
+          - Name: target_pool
+            Value: secondary
+          - Name: balanced_target_project
+            Value: '{ProjectP2}'
+          - Name: balanced_target_region
+            Value: '{RegionP2}'
+        Copy:
+          metadata:
+            source: secondary_response
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+          _text: error
+  - name: DC-Collect
+    type: DataCapture
+    content:
+      DataCapture:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: DC-Collect
+        DisplayName: DC-Collect
+        IgnoreUnresolvedVariables: true
+        Capture:
+          - Collect:
+              metadata:
+                ref: target_pool
+                default: Not set
+            DataCollector: dc_target_pool
+          - Collect:
+              metadata:
+                ref: balanced_target_project
+                default: Not set
+            DataCollector: dc_balanced_target_project
+          - Collect:
+              metadata:
+                ref: balanced_target_region
+                default: Not set
+            DataCollector: dc_balanced_target_region
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
