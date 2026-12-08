@@ -1,63 +1,51 @@
 # llm-routing
 
-This is a sample Apigee proxy to demonstrate the routing capabilities of Apigee
-across different LLM providers. In this sample we will use Google VertexAI,
-Mistral and HuggingFace as the LLM providers.
+This sample demonstrates how Apigee routes OpenAI-compatible chat completion requests across multiple LLM providers (Google Vertex AI, Mistral, and HuggingFace) behind a single API endpoint. Provider target URLs and upstream credentials are stored in an Apigee environment Key Value Map (KVM), API keys and request schemas are validated at the proxy boundary, and optional JSON-escaped request logging runs asynchronously in `PostClientFlow`.
+
+The proxy is defined with Apigee Feature Templates (`template.yaml` and `features/llm-routing.yaml`) and deployed with `gcloud` (`apigeecli` is used only for KVM, API Product, Developer, and App provisioning).
 
 ![architecture](./images/arch.jpg)
 
-## Pre-Requisites
+## Components
+
+- `template.yaml`: Proxy template defining the `ApigeeHost` parameter and referencing `features/llm-routing.yaml`
+- `features/llm-routing.yaml`: Feature defining the `/v1/samples/llm-routing` endpoint, `PostClientFlow` Cloud Logging (`ML-CloudLogging`), `CORS`, `VerifyAPIKey` (`VA-Key`), strict `OASValidation` (`OAS-Verify` with embedded `oas://spec.yaml`), `KVM-GetModelProviderConfig` (storing upstream secrets in `private.*`), separate `google` (`GoogleAccessToken`) and `others` targets, and sanitized `DefaultFaultRule` handling (`AM-HandleFault`)
+- `config/env__envname__llm-routing-v1-modelprovider-config__kvmfile__0.json`: Seed KVM entries for `google`, `mistral`, and `huggingface`
+- `config/llm-routing-product-ops.json`: Operation group configuration for `llm-routing-product`
+- `deploy-llm-routing.sh`: Self-contained script configuring the service account, KVM, proxy (via `gcloud`), API Product, Developer, and App
+- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` smoke test covering API key validation, OAS validation, live Vertex AI chat completions, and Cloud Logging
+- `clean-up-llm-routing.sh`: Self-contained idempotent cleanup script removing all Apigee and IAM resources
+
+## Prerequisites
 
 1. [Provision Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro)
-
-2. Configure [external
-   access](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access)
-   for API traffic to your Apigee X instance
-
-3. Enable Vertex AI in your project.
-
-   You can do this in the [Cloud Console](https://console.cloud.google.com/apis/library), or via the console:
+2. Configure [external access](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) for API traffic to your Apigee X instance
+3. Enable Vertex AI (`aiplatform.googleapis.com`) and Cloud Logging (`logging.googleapis.com`) in your project:
 
    ```sh
-   PROJECT_ID=set-your-project-id
-   gcloud services enable aiplatform.googleapis.com --project "$PROJECT_ID"
+   gcloud services enable aiplatform.googleapis.com logging.googleapis.com --project "$PROJECT_ID"
    ```
 
-   If you are not sure if Vertex AI is enabled, you can check via gcloud:
-   ```sh
-   gcloud services list --enabled --project "$PROJECT_ID" | grep aiplatform
-   ```
-
-4. Create an account on [HuggingFace](https://huggingface.co/), and create an Access Token enabled for Read Access.
-
-   > The process: Create an Account. Confirm your account by clicking the link int he confirmation email.
-   > Signin to Huggingface.co . At the top of the page, click your account icon (circular image) and slide
-   > down to "Access Tokens". Click that. Create a new Access Token. Near the top, slide over to the right from
-   > "Fine Grained" to "Read", select that. Click "Create Token".
-
-5. From Hugging Face, we are going to use the `Llama-3.1-8B-Instruct` model from Meta.
-
-   > You need to agree to share your contact information to access this model
-
-   To do so, after signing in and obtaining an API Key, visit the
-   [Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)
-   page and accept the terms.
-
-6. Create an account [Mistral.AI](https://console.mistral.ai/), and create an API Key.
-
-   > The process: Create an account. When signed in, on the left-hand-side navigation menu, slide down to
-   > API Keys. Click it.  In the banner, click through to "Subscribe" to the free experimental plan. Confirm your
-   > phone number. You will then see "AI Studio". Again use the left-hand-side navigation to slide down to API Keys.
-   > Click it.  Then click the button to Create an API Key.
-
-
-7. Make sure the following tools are available in your terminal's $PATH (Cloud Shell has these preconfigured)
-    - [gcloud SDK](https://cloud.google.com/sdk/docs/install)
-    - [apigeecli](https://github.com/apigee/apigeecli)
-    - unzip
-    - curl
-    - jq
+4. Optional (for external providers): create a [HuggingFace](https://huggingface.co/) Read Access Token (and accept terms for [Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)) and a [Mistral](https://console.mistral.ai/) API key
+5. Ensure `gcloud`, `apigeecli`, `curl`, `jq`, and `awk` are available on `$PATH` (Cloud Shell includes `gcloud`, `curl`, `jq`, and `awk`; `deploy-llm-routing.sh` installs `apigeecli` if absent)
 
 ## Get started
 
-Proceed to this [notebook](llm_routing_v1.ipynb) and follow the steps in the Setup and Testing sections.
+Proceed to the [notebook](llm_routing_v1.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
+
+After configuring `env.sh`, you can also deploy and run the CLI smoke tests directly:
+
+```bash
+source ./env.sh
+./deploy-llm-routing.sh
+./test/smoke.sh
+```
+
+## Cleanup
+
+Source `env.sh` and run:
+
+```bash
+source ./env.sh
+./clean-up-llm-routing.sh
+```
