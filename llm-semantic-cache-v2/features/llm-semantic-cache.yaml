@@ -1,0 +1,146 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-semantic-cache
+displayName: LLM Semantic Cache
+type: feature
+description: Performs semantic similarity cache lookup on requests, populates cache entries on HTTP 200 LLM responses, and sanitizes faults.
+parameters:
+  - name: ProjectId
+    default: PROJECT_ID_TO_SET
+  - name: ProjectNumber
+    default: '000000000000'
+  - name: Region
+    default: us-central1
+  - name: EmbeddingsModelId
+    default: text-embedding-005
+  - name: PublicEndpointSubdomain
+    default: PUBLIC_ENDPOINT_SUBDOMAIN_TO_SET
+  - name: IndexEndpointId
+    default: INDEX_ENDPOINT_ID_TO_SET
+  - name: IndexId
+    default: INDEX_ID_TO_SET
+  - name: DeployedIndexId
+    default: semantic_cache_index_endpoint_deployment
+  - name: NearestNeighborDistance
+    default: '0.95'
+  - name: CacheEntryTtlSec
+    default: '60'
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: SCL-Semantic-Cache-Lookup
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+targets:
+  - name: default
+    url: https://{Region}-aiplatform.googleapis.com
+    flows:
+      - name: PreFlow
+        mode: Response
+        steps:
+          - name: SCP-Semantic-Cache-Populate
+            condition: response.status.code = 200
+    defaultFaultRule:
+      name: target-default-fault-rule
+      alwaysEnforce: true
+      steps:
+        - name: AM-HandleFault
+          condition: sanitized_error_applied != "true"
+policies:
+  - name: SCL-Semantic-Cache-Lookup
+    type: SemanticCacheLookup
+    content:
+      SemanticCacheLookup:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SCL-Semantic-Cache-Lookup
+        DisplayName: SCL-Semantic-Cache-Lookup
+        IgnoreUnresolvedVariables: false
+        UserPromptSource: "{jsonPath('$.contents[-1].parts[-1].text',request.content,true)}"
+        Embeddings:
+          VertexAI:
+            URL: https://{Region}-aiplatform.googleapis.com/v1/projects/{ProjectId}/locations/{Region}/publishers/google/models/{EmbeddingsModelId}:predict
+        SimilaritySearch:
+          VertexAI:
+            URL: https://{PublicEndpointSubdomain}.{Region}-{ProjectNumber}.vdb.vertexai.goog/v1/projects/{ProjectNumber}/locations/{Region}/indexEndpoints/{IndexEndpointId}:findNeighbors
+            DeployedIndexID: '{DeployedIndexId}'
+            Threshold: '{NearestNeighborDistance}'
+  - name: SCP-Semantic-Cache-Populate
+    type: SemanticCachePopulate
+    content:
+      SemanticCachePopulate:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SCP-Semantic-Cache-Populate
+        DisplayName: SCP-Semantic-Cache-Populate
+        IgnoreUnresolvedVariables: true
+        SimilaritySearch:
+          VertexAI:
+            URL: https://{Region}-aiplatform.googleapis.com/v1/projects/{ProjectNumber}/locations/{Region}/indexes/{IndexId}:upsertDatapoints
+        TTLInSeconds: '{CacheEntryTtlSec}'
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/problem+json
+            _text: |-
+              {
+                "title": "Request processing failed",
+                "status": {firstnonnull(error.status.code,'500')}
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
