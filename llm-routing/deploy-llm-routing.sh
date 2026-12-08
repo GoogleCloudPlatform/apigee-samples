@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright © 2024-2025 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,172 +15,210 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-scriptdir="$(cd "$(dirname "BASH_SOURCE[0]")" >/dev/null 2>&1 && pwd)"
+for var in PROJECT_ID APIGEE_ENV APIGEE_HOST SERVICE_ACCOUNT_NAME VERTEXAI_REGION VERTEXAI_PROJECT_ID GEMINI_MODEL_ID HUGGINGFACE_TOKEN MISTRAL_APIKEY; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
 
-source "${scriptdir}/../shlib/utils.sh"
+for cmd in gcloud jq curl awk; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
 
-# ====================================================================
+export PATH="$PATH:$HOME/.apigeecli/bin"
+if ! command -v apigeecli >/dev/null 2>&1; then
+  echo "Installing apigeecli..."
+  curl -sS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+fi
 
-check_shell_variables PROJECT_ID \
-  APIGEE_ENV \
-  APIGEE_HOST \
-  SERVICE_ACCOUNT_NAME \
-  VERTEXAI_REGION \
-  VERTEXAI_PROJECT_ID \
-  GEMINI_MODEL_ID \
-  HUGGINGFACE_TOKEN \
-  MISTRAL_APIKEY
+if [ -z "${TOKEN:-}" ]; then
+  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+fi
 
-check_required_commands gcloud jq curl sed
-
-[[ -z "$TOKEN" ]] && TOKEN=$(gcloud auth print-access-token)
-
-insure_apigeecli
-
-create_service_account_if_necessary "${SERVICE_ACCOUNT_NAME}" "${PROJECT_ID}" "For Apigee LLM Routing Example"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="llm-routing-v1"
+PRODUCT_NAME="llm-routing-product"
+DEV_MONIKER="llm-routing-developer"
+APP_NAME="llm-routing-app"
+DEV_EMAIL="${DEV_MONIKER}@acme.com"
+KVM_NAME="llm-routing-v1-modelprovider-config"
 SA_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 
-# shellcheck disable=SC2034
-REQUIRED_ROLES=(
-  "roles/apigee.analyticsEditor"
-  "roles/logging.logWriter"
-  "roles/aiplatform.user"
-  "roles/iam.serviceAccountUser"
-)
+gcloud config set project "$PROJECT_ID"
 
-add_roles_to_service_account "$SA_EMAIL" "$VERTEXAI_PROJECT_ID" "REQUIRED_ROLES"
-
-get_sedi_args sedi_args
-
-proxy_name="llm-routing-v1"
-product_name="llm-routing-product"
-dev_moniker="llm-routing-developer"
-app_name="llm-routing-app"
-dev_email="${dev_moniker}@acme.com"
-kvm_name="llm-routing-v1-modelprovider-config"
-
-if apigeecli kvms list -e "${APIGEE_ENV}" -o "$PROJECT_ID" --token "$TOKEN" | jq -e 'any(. == "'$kvm_name'")' >/dev/null; then
-  printf "The KVM %s already exists...\n" "$kvm_name"
+echo "Checking service account $SA_EMAIL..."
+if gcloud iam service-accounts describe "$SA_EMAIL" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  echo "Service account $SA_EMAIL already exists."
 else
-  echo "Updating KVM configurations"
-  json_file="config/env__${APIGEE_ENV}__${kvm_name}__kvmfile__0.json"
-  cp "config/env__envname__${kvm_name}__kvmfile__0.json" "$json_file"
-  # shellcheck disable=SC2154
-  sed "${sedi_args[@]}" "s/MISTRAL_APIKEY/$MISTRAL_APIKEY/g" "$json_file"
-  # shellcheck disable=SC2154
-  sed "${sedi_args[@]}" "s/HUGGINGFACE_TOKEN/$HUGGINGFACE_TOKEN/g" "$json_file"
-  # shellcheck disable=SC2154
-  sed "${sedi_args[@]}" "s/VERTEXAI_REGION/$VERTEXAI_REGION/g" "$json_file"
-  # shellcheck disable=SC2154
-  sed "${sedi_args[@]}" "s/VERTEXAI_PROJECT_ID/$VERTEXAI_PROJECT_ID/g" "$json_file"
-
-  echo "Importing KVMs to Apigee environment"
-  apigeecli kvms import -f "$json_file" --org "$PROJECT_ID" --token "$TOKEN" 2>/dev/null
-  rm "$json_file"
+  echo "Creating service account $SA_EMAIL..."
+  gcloud iam service-accounts create "$SERVICE_ACCOUNT_NAME" \
+    --project="$PROJECT_ID" \
+    --display-name="For Apigee LLM Routing Example"
 fi
 
-echo "Deploying the Proxy"
-sed "${sedi_args[@]}" "s/HOST/$APIGEE_HOST/g" "proxybundles/${proxy_name}/apiproxy/resources/oas/spec.yaml"
+echo "Granting least-privilege IAM roles to $SA_EMAIL..."
+for role in roles/logging.logWriter roles/iam.serviceAccountUser; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+    --member="serviceAccount:${SA_EMAIL}" \
+    --role="$role" \
+    --condition=None \
+    --quiet >/dev/null
+done
 
-if [[ "$PROJECT_ID" != "$VERTEXAI_PROJECT_ID" ]]; then
-  printf "When the Vertex AI project is different from the Apigee project, we need\n"
-  printf "to wait a bit for IAM consistency..."
+gcloud projects add-iam-policy-binding "$VERTEXAI_PROJECT_ID" \
+  --member="serviceAccount:${SA_EMAIL}" \
+  --role="roles/aiplatform.user" \
+  --condition=None \
+  --quiet >/dev/null
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+echo "Configuring KVM $KVM_NAME..."
+if apigeecli kvms list -e "$APIGEE_ENV" -o "$PROJECT_ID" --token "$TOKEN" --disable-check \
+  | jq -e --arg kvm "$KVM_NAME" 'type == "array" and any(.[]; . == $kvm)' >/dev/null 2>&1; then
+  echo "KVM $KVM_NAME already exists."
+else
+  KVM_FILE="$TMP_DIR/kvm-entries.json"
+  jq \
+    --arg mistral "$MISTRAL_APIKEY" \
+    --arg hf "$HUGGINGFACE_TOKEN" \
+    --arg region "$VERTEXAI_REGION" \
+    --arg vproj "$VERTEXAI_PROJECT_ID" \
+    '.keyValueEntries |= map(
+      if .name == "google__targetUrl" then
+        .value = ("https://" + $region + "-aiplatform.googleapis.com/v1/projects/" + $vproj + "/locations/" + $region + "/endpoints/openapi/chat/completions")
+      elif .name == "huggingface__credential" then
+        .value = $hf
+      elif .name == "mistral__credential" then
+        .value = $mistral
+      else . end
+    )' \
+    "$SCRIPT_DIR/config/env__envname__${KVM_NAME}__kvmfile__0.json" >"$KVM_FILE"
+
+  echo "Creating KVM $KVM_NAME in environment $APIGEE_ENV..."
+  apigeecli kvms create -e "$APIGEE_ENV" -n "$KVM_NAME" -o "$PROJECT_ID" --token "$TOKEN" --disable-check
+  echo "Importing entries into KVM $KVM_NAME..."
+  apigeecli kvms entries import -e "$APIGEE_ENV" -m "$KVM_NAME" -f "$KVM_FILE" -o "$PROJECT_ID" --token "$TOKEN" --disable-check
+fi
+
+if [ "$PROJECT_ID" != "$VERTEXAI_PROJECT_ID" ]; then
+  echo "Waiting briefly for cross-project IAM propagation..."
   sleep 8
-  printf "\n"
 fi
 
-import_and_deploy_apiproxy "$proxy_name" "$PROJECT_ID" "$APIGEE_ENV" "${SA_EMAIL}"
+cp -R "$SCRIPT_DIR/features" "$TMP_DIR/features"
+awk '
+  /^  - name: ApigeeHost$/ { param = "ApigeeHost"; print; next }
+  /^    default: / && param == "ApigeeHost" {
+    print "    default: " ENVIRON["APIGEE_HOST"]
+    param = ""
+    next
+  }
+  { print }
+' "$SCRIPT_DIR/template.yaml" >"$TMP_DIR/template.yaml"
 
-sed "${sedi_args[@]}" "s/$APIGEE_HOST/HOST/g" "proxybundles/${proxy_name}/apiproxy/resources/oas/spec.yaml"
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$PROJECT_ID" \
+  --from-template="$TMP_DIR/template.yaml" \
+  --format="value(revision)")
 
-create_product_if_necessary "${product_name}" "$PROJECT_ID" "$APIGEE_ENV"
-create_developer_if_necessary "$dev_moniker" "$PROJECT_ID" "LLM Security V2"
-create_app_if_necessary "$app_name" "$PROJECT_ID" "$product_name" "$dev_email"
+gcloud beta apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$PROJECT_ID" \
+  --service-account="$SA_EMAIL" \
+  --override
 
-APIKEY=$(apigeecli apps get --name "${app_name}" --org "$PROJECT_ID" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerKey" -r)
-PROXY_URL="$APIGEE_HOST/v1/samples/llm-routing"
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$PROJECT_ID" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
+fi
+
+echo "Provisioning API Product, Developer, and App..."
+if apigeecli products get -n "$PRODUCT_NAME" -o "$PROJECT_ID" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  echo "API Product $PRODUCT_NAME already exists."
+else
+  apigeecli products create \
+    --name "$PRODUCT_NAME" \
+    --display-name "$PRODUCT_NAME" \
+    --opgrp "$SCRIPT_DIR/config/llm-routing-product-ops.json" \
+    --envs "$APIGEE_ENV" \
+    --approval auto \
+    --org "$PROJECT_ID" \
+    --token "$TOKEN" \
+    --disable-check
+fi
+
+if apigeecli developers get -n "$DEV_EMAIL" -o "$PROJECT_ID" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  echo "Developer $DEV_EMAIL already exists."
+else
+  apigeecli developers create \
+    --user "$DEV_MONIKER" \
+    --email "$DEV_EMAIL" \
+    --first "LLM Routing" \
+    --last "Developer" \
+    --org "$PROJECT_ID" \
+    --token "$TOKEN" \
+    --disable-check
+fi
+
+if apigeecli apps get -n "$APP_NAME" -o "$PROJECT_ID" --token "$TOKEN" --disable-check 2>/dev/null \
+  | jq -e --arg app "$APP_NAME" 'type == "array" and any(.[]; .name == $app)' >/dev/null 2>&1; then
+  echo "App $APP_NAME already exists."
+else
+  apigeecli apps create \
+    --name "$APP_NAME" \
+    --email "$DEV_EMAIL" \
+    --prods "$PRODUCT_NAME" \
+    --org "$PROJECT_ID" \
+    --token "$TOKEN" \
+    --disable-check
+fi
+
+APIKEY=$(apigeecli apps get -n "$APP_NAME" -o "$PROJECT_ID" --token "$TOKEN" --disable-check \
+  | jq -r '.[0].credentials[0].consumerKey')
+PROXY_URL="https://${APIGEE_HOST%/}/v1/samples/llm-routing"
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
 echo " "
-echo "Your Proxy URL is: https://$PROXY_URL"
+echo "Your Proxy URL is: $PROXY_URL"
 echo "Your API Key is: $APIKEY"
 echo " "
-echo "Run the following commands to test the API"
+echo "Export this variable to run curl or ./test/smoke.sh:"
+echo "  export APIKEY=$APIKEY"
 echo " "
-echo "Gemini: "
-echo " "
-echo "curl --location \"https://$APIGEE_HOST/v1/samples/llm-routing/chat/completions\" \\"
+echo "Test Gemini via curl:"
+echo "curl --location \"${PROXY_URL}/chat/completions\" \\"
 echo "  --header \"Content-Type: application/json\" \\"
 echo "  --header \"x-llm-provider: google\" \\"
 echo "  --header \"x-logpayload: false\" \\"
 echo "  --header \"x-apikey: \$APIKEY\" \\"
-echo "  --data '{
-  \"model\": \"google/'\${GEMINI_MODEL_ID}'\",
-  \"messages\": [ {
-    \"role\": \"user\",
-    \"content\": [{
-      \"type\": \"image_url\",
-      \"image_url\": { \"url\": \"gs://generativeai-downloads/images/character.jpg\" }
-    },
-    {
-      \"type\": \"text\",
-      \"text\": \"Describe this image in one sentence of 18-25 words.\"
-    }]
-  }],
-  \"stream\": false
-}'"
-
-echo " "
-echo "Mistral: "
-echo " "
-echo "curl --location \"https://$APIGEE_HOST/v1/samples/llm-routing/chat/completions\" \\"
-echo "  --header \"Content-Type: application/json\" \\"
-echo "  --header \"x-llm-provider: mistral\" \\"
-echo "  --header \"x-logpayload: false\" \\"
-echo "  --header \"x-apikey: \$APIKEY\" \\"
-echo "  --data '{
-  \"model\": \"open-mistral-nemo\",
-  \"messages\": [ {
-      \"role\": \"user\",
-      \"content\": [
-        {
-          \"type\": \"text\",
-          \"text\": \"Suggest few names for a flower shop targeted at younger, budget-conscious customers.\"
-        }
-      ]
-  } ],
-  \"max_tokens\": 250,
-  \"stream\": false
-}'"
-
-echo " "
-echo "HuggingFace: "
-echo " "
-echo "curl --location \"https://$APIGEE_HOST/v1/samples/llm-routing/chat/completions\" \\"
-echo "  --header \"Content-Type: application/json\" \\"
-echo "  --header \"x-llm-provider: huggingface\" \\"
-echo "  --header \"x-logpayload: false\" \\"
-echo "  --header \"x-apikey: \$APIKEY\" \\"
-echo "  --data '{
-  \"model\": \"Meta-Llama-3.1-8B-Instruct\",
-  \"messages\": [ {
-      \"role\": \"user\",
-      \"content\": [
-        {
-          \"type\": \"text\",
-          \"text\": \"Suggest few names for a flower shop targeted at younger, budget-conscious customers.\"
-        }
-      ]
-  } ],
-  \"max_tokens\": 250,
-  \"stream\": false
-}'"
-echo " "
-echo "Export this variable"
-echo "  export APIKEY=$APIKEY"
-echo " "
-echo "You can now go back to the Colab notebook to test the sample. You will need the following variables during your test."
-echo "Your PROJECT_ID is: $PROJECT_ID"
-echo "Your APIGEE_HOST is: $APIGEE_HOST"
-echo "Your APIKEY is: $APIKEY"
+echo "  --data '{\"model\":\"google/${GEMINI_MODEL_ID}\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Suggest three names for a flower shop.\"}]}],\"stream\":false}'"
