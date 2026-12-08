@@ -25,7 +25,7 @@ defaultEndpoint:
       steps:
         - name: EV-ExtractFields
         - name: RF-InvalidRegion
-          condition: (region = null) or NOT (region ~~ "^[a-z]+-[a-z]+[0-9]+$")
+          condition: (region = null) or NOT (region ~~ "^[a-z][a-z0-9-]{1,31}$")
         - name: AM-ExtractRequestPrompt
         - name: ML-Request-Logging
   defaultFaultRule:
