@@ -119,6 +119,9 @@ while ((attempts < 60)); do
   if [ "$STATE" = "READY" ]; then
     READY=true
     break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
   fi
   sleep 2
   attempts=$((attempts + 1))

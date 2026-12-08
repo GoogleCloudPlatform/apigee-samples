@@ -15,12 +15,10 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-for var in APIGEE_PROJECT; do
-  if [ -z "${!var:-}" ]; then
-    echo "No $var variable set" >&2
-    exit 1
-  fi
-done
+if [ -z "${APIGEE_PROJECT:-}" ]; then
+  echo "No APIGEE_PROJECT variable set" >&2
+  exit 1
+fi
 
 if ! command -v gcloud >/dev/null 2>&1; then
   echo "Required command not found: gcloud" >&2
