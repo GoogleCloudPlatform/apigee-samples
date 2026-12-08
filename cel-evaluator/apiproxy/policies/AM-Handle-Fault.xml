@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<AssignMessage name="AM-Handle-Fault">
+  <DisplayName>AM-Handle-Fault</DisplayName>
+  <AssignVariable>
+    <Name>fault.status_code</Name>
+    <Template>{firstnonnull(error.status.code,'500')}</Template>
+  </AssignVariable>
+  <AssignVariable>
+    <Name>fault.error_code</Name>
+    <Template>{firstnonnull(cel_error_code,'PROXY_ERROR')}</Template>
+  </AssignVariable>
+  <Remove>
+    <Headers>
+      <Header name="Server"/>
+      <Header name="X-Powered-By"/>
+    </Headers>
+  </Remove>
+  <Set>
+    <Headers>
+      <Header name="Cache-Control">no-store</Header>
+      <Header name="X-Content-Type-Options">nosniff</Header>
+      <Header name="X-Frame-Options">DENY</Header>
+      <Header name="Content-Security-Policy">default-src 'none'; frame-ancestors 'none'</Header>
+      <Header name="X-Correlation-ID">{messageid}</Header>
+    </Headers>
+    <Payload contentType="application/problem+json">{
+  "type": "https://httpstatuses.io/{fault.status_code}",
+  "title": "Request processing failed",
+  "status": {fault.status_code},
+  "errorCode": "{escapeJSON(fault.error_code)}",
+  "correlationId": "{escapeJSON(messageid)}"
+}</Payload>
+    <StatusCode>{fault.status_code}</StatusCode>
+  </Set>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</AssignMessage>
