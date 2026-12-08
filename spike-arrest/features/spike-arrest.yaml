@@ -171,7 +171,7 @@ policies:
             _text: |-
               {
                 "title": "Request processing failed",
-                "status": {firstnonnull(error.status.code, 500)}
+                "status": {firstnonnull(error.status.code,'500')}
               }
-          StatusCode: '{firstnonnull(error.status.code, 500)}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
         IgnoreUnresolvedVariables: true
