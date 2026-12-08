@@ -1,7 +1,7 @@
 # Threat Protection
 
 ---
-This sample shows how to implement threat protection using Apigee's [RegularExpression Policy](https://cloud.google.com/apigee/docs/api-platform/reference/policies/regular-expression-protection) policy and [JSONThreatProtection Policy](https://cloud.google.com/apigee/docs/api-platform/reference/policies/json-threat-protection-policy) policy
+This sample shows how to implement threat protection using Apigee's [RegularExpressionProtection](https://cloud.google.com/apigee/docs/api-platform/reference/policies/regular-expression-protection) and [JSONThreatProtection](https://cloud.google.com/apigee/docs/api-platform/reference/policies/json-threat-protection-policy) policies, deployed from an Apigee Feature Template using `gcloud`.
 
 Let's get started!
 
@@ -9,13 +9,13 @@ Let's get started!
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in Cloud Shell:
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the `threat-protection` directory in the Cloud shell.
+Navigate to the `threat-protection` directory in Cloud Shell:
 
 ```sh
 cd threat-protection
@@ -23,9 +23,9 @@ cd threat-protection
 
 Edit the provided sample `env.sh` file, and set the environment variables there.
 
-Click <walkthrough-editor-open-file filePath="threat-protection/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
+Click <walkthrough-editor-open-file filePath="threat-protection/env.sh">here</walkthrough-editor-open-file> to open the file in the editor.
 
-Then, source the `env.sh` file in the Cloud shell.
+Then source `env.sh` in Cloud Shell:
 
 ```sh
 source ./env.sh
@@ -35,49 +35,59 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, let's create and deploy the Apigee resources necessary to test threat protection.
+Next, import and deploy the `threat-protection` API proxy and run the automated smoke tests:
 
 ```sh
 ./deploy-threat-protection.sh
 ```
 
-This script creates a sample API Proxy that demonstrates two threat protection examples. The script also tests that the deployment and configuration has been successful.
-
 ### Test the API
 
-The script that deploys the Apigee API proxies prints the proxy and app information you will need to run the commands below.
-
-Run the following command to test the Regular Expression Policy:
+Run the following command to test `RegularExpressionProtection`:
 
 ```sh
-curl https://$APIGEE_HOST/v1/samples/threat-protection/json?query=delete
+curl -i "https://$APIGEE_HOST/v1/samples/threat-protection/json?query=delete"
 ```
 
-Observe how the API Proxy returns an error because it found a suspicious `delete` statement in the query string (e.g. a potential SQL injection attack).
+Observe how the API proxy returns `400 Bad Request` with a sanitized JSON error because it detected the `delete` keyword in the query string.
 
 Next, repeat the command with `select` in the query string:
 
 ```sh
-curl https://$APIGEE_HOST/v1/samples/threat-protection/json?query=select
+curl -i "https://$APIGEE_HOST/v1/samples/threat-protection/json?query=select"
 ```
 
-Observe how the API Proxy returns a 200 OK as the Regular Expression Policy did not find a potential threat in the HTTP request.
+Observe how the API proxy returns `200 OK` because no threat pattern matched.
 
-Run the following command to test the JSON Threat Protection Policy:
+Next, verify that a non-JSON `Content-Type` header cannot bypass `JSONThreatProtection`:
 
 ```sh
-curl -X POST https://$APIGEE_HOST/v1/samples/threat-protection/echo -H 'Content-Type: application/json' -d '{"field1": "test_value1", "field2": "test_value2", "field3]": "test_value3", "field4": "test_value4", "field5": "test_value5", "field6": "test_value6"}'
+curl -i -X POST "https://$APIGEE_HOST/v1/samples/threat-protection/echo" \
+  -H 'Content-Type: text/plain' \
+  -d '{"field1":"test_value1","field2":"test_value2","field3":"test_value3","field4":"test_value4","field5":"test_value5","field6":"test_value6"}'
 ```
 
-Observe how the API Proxy returns an error because the JSON request has more fields than what was expected by the JSON Threat Protection Policy.  See the JSON Threat Protection policy in Apigee to see the configuration.  You can set the JSON Threat Protection Policy to conform to the valid JSON payloads you expect in the HTTP request body.
+Observe how the API proxy returns `415 Unsupported Media Type`.
 
-Next, run the following curl request:
+Now test `JSONThreatProtection` with 6 JSON object entries (exceeding the limit of 5):
 
 ```sh
-curl -X POST https://$APIGEE_HOST/v1/samples/threat-protection/echo -H 'Content-Type: application/json' -d '{"field1": "test_value1", "field2": "test_value2", "field3]": "test_value3", "field4": "test_value4", "field5": "test_value5"}'
+curl -i -X POST "https://$APIGEE_HOST/v1/samples/threat-protection/echo" \
+  -H 'Content-Type: application/json' \
+  -d '{"field1":"test_value1","field2":"test_value2","field3":"test_value3","field4":"test_value4","field5":"test_value5","field6":"test_value6"}'
 ```
 
-Observe how the API Proxy returns a 200 OK along with the output as the JSON Threat Protection Policy confirmed the input payload was as expected (i.e. correct number of input fields).
+Observe how the API proxy returns `400 Bad Request` because the payload exceeds `ObjectEntryCount`.
+
+Finally, send a valid JSON payload with 5 object entries:
+
+```sh
+curl -i -X POST "https://$APIGEE_HOST/v1/samples/threat-protection/echo" \
+  -H 'Content-Type: application/json' \
+  -d '{"field1":"test_value1","field2":"test_value2","field3":"test_value3","field4":"test_value4","field5":"test_value5"}'
+```
+
+Observe how the API proxy returns `200 OK` along with the echoed request payload.
 
 ---
 
@@ -85,13 +95,13 @@ Observe how the API Proxy returns a 200 OK along with the output as the JSON Thr
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented threat protection in Apigee.
+Congratulations! You have implemented threat protection in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, first source your `env.sh` script, and then run
+To clean up the proxy from your Apigee organization, source `env.sh` and run:
 
 ```bash
 ./clean-up-threat-protection.sh
