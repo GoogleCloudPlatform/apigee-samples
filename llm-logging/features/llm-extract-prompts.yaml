@@ -1,0 +1,136 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-extract-prompts
+displayName: LLM Extract Prompts
+type: feature
+description: Extracts LLM request prompt text into non-overlapping 200,000-character segments on the NIO thread using AssignMessage.
+defaultTarget:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: AM-ExtractPromptContents
+          condition: request.content != null
+        - name: AM-TruncatePrompt0
+          condition: prompt_contents_1 != null and prompt_contents_1 != ""
+        - name: AM-TruncatePrompt1
+          condition: prompt_contents_2 != null and prompt_contents_2 != ""
+        - name: AM-TruncatePrompt2
+          condition: prompt_contents_3 != null and prompt_contents_3 != ""
+        - name: AM-TruncatePrompt3
+          condition: prompt_contents_4 != null and prompt_contents_4 != ""
+        - name: AM-TruncatePrompt4
+          condition: prompt_overflow != null and prompt_overflow != ""
+policies:
+  - name: AM-ExtractPromptContents
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ExtractPromptContents
+        DisplayName: AM-ExtractPromptContents
+        AssignVariable:
+          - Name: prompt_parts
+            Template: "{jsonPath('$.contents[*].parts[*].text',request.content,false)}"
+          - Name: prompt_parts_match
+            Value: '\[(\s)*\"|\"(\s)*\]|\"(\s)*,(\s)*\"'
+          - Name: prompt_contents_0
+            Template: "{replaceAll(prompt_parts,prompt_parts_match,' ')}"
+          - Name: prompt_contents_1
+            Template: '{substring(prompt_contents_0,200000)}'
+          - Name: prompt_contents_2
+            Template: '{substring(prompt_contents_0,400000)}'
+          - Name: prompt_contents_3
+            Template: '{substring(prompt_contents_0,600000)}'
+          - Name: prompt_contents_4
+            Template: '{substring(prompt_contents_0,800000)}'
+          - Name: prompt_overflow
+            Template: '{substring(prompt_contents_0,1000000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncatePrompt0
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncatePrompt0
+        DisplayName: AM-TruncatePrompt0
+        AssignVariable:
+          Name: prompt_contents_0
+          Template: '{substring(prompt_contents_0,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncatePrompt1
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncatePrompt1
+        DisplayName: AM-TruncatePrompt1
+        AssignVariable:
+          Name: prompt_contents_1
+          Template: '{substring(prompt_contents_1,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncatePrompt2
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncatePrompt2
+        DisplayName: AM-TruncatePrompt2
+        AssignVariable:
+          Name: prompt_contents_2
+          Template: '{substring(prompt_contents_2,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncatePrompt3
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncatePrompt3
+        DisplayName: AM-TruncatePrompt3
+        AssignVariable:
+          Name: prompt_contents_3
+          Template: '{substring(prompt_contents_3,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncatePrompt4
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncatePrompt4
+        DisplayName: AM-TruncatePrompt4
+        AssignVariable:
+          Name: prompt_contents_4
+          Template: '{substring(prompt_contents_4,0,200000)}'
+        IgnoreUnresolvedVariables: true

@@ -1,0 +1,136 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-extract-candidates
+displayName: LLM Extract Candidates
+type: feature
+description: Extracts LLM response candidate text into non-overlapping 200,000-character segments on the NIO thread using AssignMessage.
+defaultTarget:
+  flows:
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-ExtractCandidateContents
+          condition: response.status.code = 200 and response.content != null
+        - name: AM-TruncateCandidate0
+          condition: candidate_contents_1 != null and candidate_contents_1 != ""
+        - name: AM-TruncateCandidate1
+          condition: candidate_contents_2 != null and candidate_contents_2 != ""
+        - name: AM-TruncateCandidate2
+          condition: candidate_contents_3 != null and candidate_contents_3 != ""
+        - name: AM-TruncateCandidate3
+          condition: candidate_contents_4 != null and candidate_contents_4 != ""
+        - name: AM-TruncateCandidate4
+          condition: candidate_overflow != null and candidate_overflow != ""
+policies:
+  - name: AM-ExtractCandidateContents
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ExtractCandidateContents
+        DisplayName: AM-ExtractCandidateContents
+        AssignVariable:
+          - Name: candidate_parts
+            Template: "{jsonPath('$.candidates[*].content.parts[*].text',response.content,false)}"
+          - Name: candidate_parts_match
+            Value: '\[(\s)*\"|\"(\s)*\]|\"(\s)*,(\s)*\"'
+          - Name: candidate_contents_0
+            Template: "{replaceAll(candidate_parts,candidate_parts_match,' ')}"
+          - Name: candidate_contents_1
+            Template: '{substring(candidate_contents_0,200000)}'
+          - Name: candidate_contents_2
+            Template: '{substring(candidate_contents_0,400000)}'
+          - Name: candidate_contents_3
+            Template: '{substring(candidate_contents_0,600000)}'
+          - Name: candidate_contents_4
+            Template: '{substring(candidate_contents_0,800000)}'
+          - Name: candidate_overflow
+            Template: '{substring(candidate_contents_0,1000000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncateCandidate0
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncateCandidate0
+        DisplayName: AM-TruncateCandidate0
+        AssignVariable:
+          Name: candidate_contents_0
+          Template: '{substring(candidate_contents_0,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncateCandidate1
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncateCandidate1
+        DisplayName: AM-TruncateCandidate1
+        AssignVariable:
+          Name: candidate_contents_1
+          Template: '{substring(candidate_contents_1,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncateCandidate2
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncateCandidate2
+        DisplayName: AM-TruncateCandidate2
+        AssignVariable:
+          Name: candidate_contents_2
+          Template: '{substring(candidate_contents_2,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncateCandidate3
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncateCandidate3
+        DisplayName: AM-TruncateCandidate3
+        AssignVariable:
+          Name: candidate_contents_3
+          Template: '{substring(candidate_contents_3,0,200000)}'
+        IgnoreUnresolvedVariables: true
+  - name: AM-TruncateCandidate4
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TruncateCandidate4
+        DisplayName: AM-TruncateCandidate4
+        AssignVariable:
+          Name: candidate_contents_4
+          Template: '{substring(candidate_contents_4,0,200000)}'
+        IgnoreUnresolvedVariables: true
