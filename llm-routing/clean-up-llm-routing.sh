@@ -32,7 +32,7 @@ done
 export PATH="$PATH:$HOME/.apigeecli/bin"
 if ! command -v apigeecli >/dev/null 2>&1; then
   echo "Installing apigeecli..."
-  curl -sS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
   export PATH="$PATH:$HOME/.apigeecli/bin"
 fi
 

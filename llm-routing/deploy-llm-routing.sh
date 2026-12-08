@@ -32,7 +32,7 @@ done
 export PATH="$PATH:$HOME/.apigeecli/bin"
 if ! command -v apigeecli >/dev/null 2>&1; then
   echo "Installing apigeecli..."
-  curl -sS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
   export PATH="$PATH:$HOME/.apigeecli/bin"
 fi
 
@@ -114,8 +114,9 @@ fi
 
 cp -R "$SCRIPT_DIR/features" "$TMP_DIR/features"
 awk '
-  /^  - name: ApigeeHost$/ { param = "ApigeeHost"; print; next }
-  /^    default: / && param == "ApigeeHost" {
+  { sub(/\r$/, "") }
+  /^[[:space:]]*-[[:space:]]*name:[[:space:]]*ApigeeHost[[:space:]]*$/ { param = "ApigeeHost"; print; next }
+  /^[[:space:]]*default:[[:space:]]*/ && param == "ApigeeHost" {
     print "    default: " ENVIRON["APIGEE_HOST"]
     param = ""
     next
@@ -203,7 +204,11 @@ else
 fi
 
 APIKEY=$(apigeecli apps get -n "$APP_NAME" -o "$PROJECT_ID" --token "$TOKEN" --disable-check \
-  | jq -r '.[0].credentials[0].consumerKey')
+  | jq -r 'if type == "array" then (.[0].credentials[0].consumerKey // empty) else empty end')
+if [ -z "$APIKEY" ]; then
+  echo "Failed to resolve API key for app $APP_NAME." >&2
+  exit 1
+fi
 PROXY_URL="https://${APIGEE_HOST%/}/v1/samples/llm-routing"
 
 echo " "
