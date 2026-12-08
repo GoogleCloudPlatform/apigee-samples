@@ -12,16 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Feature:
-  As an Apigee platform explorer
-  I want to experiment with the spike arrest policy
-  So that I can understand how it protects against traffic spikes
-
-Scenario: Successful request
-  When I GET /
-  Then response code should be 200
-  And response body path $.status should be success
-
-Scenario: Rate limited request
-  When I send 15 requests in 1 second
-  Then at least one response code should be 429
+gateway: apigee
+schemaVersion: 1.0.0
+name: spike-arrest
+displayName: Spike Arrest
+type: template
+description: Protects against traffic spikes and smooths API traffic using the Apigee SpikeArrest policy.
+features:
+  - features/spike-arrest.yaml
+endpoints:
+  - name: default
+    basePath: /v1/samples/spike-arrest
+    routes:
+      - name: NoRoute
