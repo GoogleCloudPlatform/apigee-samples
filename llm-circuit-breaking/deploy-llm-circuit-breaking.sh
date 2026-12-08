@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,83 +15,151 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$APIGEE_PROJECT" ]; then
-  echo "No APIGEE_PROJECT variable set"
-  exit
+for var in APIGEE_PROJECT PROJECT_P1 PROJECT_P2 REGION_P1 REGION_P2 APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq awk; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+if [ -z "${TOKEN:-}" ]; then
+  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
 fi
 
-if [ -z "$PROJECT_P1" ]; then
-  echo "No PROJECT_P1 variable set"
-  exit
-fi
-
-if [ -z "$PROJECT_P2" ]; then
-  echo "No PROJECT_P2 variable set"
-  exit
-fi
-
-if [ -z "$REGION_P1" ]; then
-  echo "No REGION_P1 variable set"
-  exit
-fi
-
-if [ -z "$REGION_P2" ]; then
-  echo "No REGION_P2 variable set"
-  exit
-fi
-
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
-fi
-
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
-fi
-
-if [ -z "$TOKEN" ]; then
-  TOKEN=$(gcloud auth print-access-token)
-fi
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="llm-circuit-breaking-v1"
+APIGEE_API="https://apigee.googleapis.com/v1/organizations/${APIGEE_PROJECT}"
 
 gcloud config set project "$APIGEE_PROJECT"
 
-PRE_PROP="project_p1=$PROJECT_P1
-project_p2=$PROJECT_P2
-region_p1=$REGION_P1
-region_p2=$REGION_P2"
+create_datacollector() {
+  local dc_name="$1"
+  local dc_desc="$2"
+  local body_file="$3"
+  local code
+  code=$(curl -sS -o "$body_file" -w "%{http_code}" \
+    -X POST \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    --data "$(jq -n --arg name "$dc_name" --arg desc "$dc_desc" '{name: $name, description: $desc, type: "STRING"}')" \
+    "${APIGEE_API}/datacollectors")
+  if [ "$code" = "200" ] || [ "$code" = "201" ]; then
+    echo "Created Data Collector: $dc_name"
+  elif [ "$code" = "409" ]; then
+    echo "Data Collector $dc_name already exists."
+  else
+    echo "Failed to create Data Collector $dc_name (HTTP $code):" >&2
+    cat "$body_file" >&2
+    exit 1
+  fi
+}
 
-echo "$PRE_PROP" > ./apiproxy/resources/properties/vertex_config.properties
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
 
 echo "Deploying Apigee artifacts..."
 
-echo "Creating Data collectors..."
+echo "Creating Data Collectors..."
+create_datacollector "dc_target_pool" "Target pool" "$TMP_DIR/dc1.json"
+create_datacollector "dc_balanced_target_project" "Balanced target project" "$TMP_DIR/dc2.json"
+create_datacollector "dc_balanced_target_region" "Balanced target region" "$TMP_DIR/dc3.json"
 
-apigeecli datacollectors create -d "Target pool" -n dc_target_pool -p STRING --org "$APIGEE_PROJECT" --token "$TOKEN"
-apigeecli datacollectors create -d "Balanced target project" -n dc_balanced_target_project -p STRING --org "$APIGEE_PROJECT" --token "$TOKEN"
-apigeecli datacollectors create -d "Balanced target region" -n dc_balanced_target_region -p STRING --org "$APIGEE_PROJECT" --token "$TOKEN"
+echo "Creating LLM Target Report..."
+EXISTING_REPORT=$(curl -fsS \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  "${APIGEE_API}/reports?expand=true" \
+  | jq -r 'first(.qualifier[]? | select(.displayName=="LLM Target Report") | .name) // empty')
 
-echo "Creating LLM Target Report...."
+if [ -n "$EXISTING_REPORT" ]; then
+  echo "LLM Target Report already exists ($EXISTING_REPORT)."
+else
+  REPORT_CODE=$(curl -sS -o "$TMP_DIR/report.json" -w "%{http_code}" \
+    -X POST \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Accept: application/json" \
+    -H "Content-Type: application/json" \
+    --data '{"name":"llm-target-report","displayName":"LLM Target Report","metrics":[{"name":"message_count","function":"sum"}],"dimensions":["apiproxy","dc_target_pool","dc_balanced_target_project","dc_balanced_target_region"],"filter":"(apiproxy like '\''llm-circuit-breaking-v1'\'')","properties":[{"value":[{}]}],"chartType":"line"}' \
+    "${APIGEE_API}/reports")
+  if [ "$REPORT_CODE" = "200" ] || [ "$REPORT_CODE" = "201" ]; then
+    echo "Created LLM Target Report."
+  elif [ "$REPORT_CODE" = "409" ]; then
+    echo "LLM Target Report already exists."
+  else
+    echo "Failed to create LLM Target Report (HTTP $REPORT_CODE):" >&2
+    cat "$TMP_DIR/report.json" >&2
+    exit 1
+  fi
+fi
 
-curl --request POST \
-  "https://apigee.googleapis.com/v1/organizations/$APIGEE_PROJECT/reports" \
-  --header "Authorization: Bearer $TOKEN" \
-  --header 'Accept: application/json' \
-  --header 'Content-Type: application/json' \
-  --data "{\"name\":\"llm-target-report\",\"displayName\":\"LLM Target Report\",\"metrics\":[{\"name\":\"message_count\",\"function\":\"sum\"}],\"dimensions\":[\"apiproxy\",\"dc_target_pool\",\"dc_balanced_target_project\",\"dc_balanced_target_region\"],\"filter\":\"(apiproxy like 'llm-circuit-breaking-v1')\",\"properties\":[{\"value\":[{}]}],\"chartType\":\"line\"}" \
-  --compressed
+cp -R "$SCRIPT_DIR/features" "$TMP_DIR/features"
+awk '
+  function set_default(val) {
+    print "    default: " val
+  }
+  { sub(/\r$/, "") }
+  /^[[:space:]]*- name:[[:space:]]*ProjectP1[[:space:]]*$/ { param = "ProjectP1"; print; next }
+  /^[[:space:]]*- name:[[:space:]]*ProjectP2[[:space:]]*$/ { param = "ProjectP2"; print; next }
+  /^[[:space:]]*- name:[[:space:]]*RegionP1[[:space:]]*$/  { param = "RegionP1";  print; next }
+  /^[[:space:]]*- name:[[:space:]]*RegionP2[[:space:]]*$/  { param = "RegionP2";  print; next }
+  /^[[:space:]]*default:[[:space:]]*/ && param != "" {
+    if (param == "ProjectP1") set_default(ENVIRON["PROJECT_P1"])
+    else if (param == "ProjectP2") set_default(ENVIRON["PROJECT_P2"])
+    else if (param == "RegionP1") set_default(ENVIRON["REGION_P1"])
+    else if (param == "RegionP2") set_default(ENVIRON["REGION_P2"])
+    param = ""
+    next
+  }
+  { print }
+' "$SCRIPT_DIR/template.yaml" >"$TMP_DIR/template.yaml"
 
-echo "Importing and Deploying Apigee llm-circuit-breaking-v1 proxy..."
-REV=$(apigeecli apis create bundle -f ./apiproxy -n llm-circuit-breaking-v1 --org "$APIGEE_PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-apigeecli apis deploy --wait --name llm-circuit-breaking-v1 --ovr --rev "$REV" --org "$APIGEE_PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$APIGEE_PROJECT" \
+  --from-template="$TMP_DIR/template.yaml" \
+  --format="value(revision)")
+
+gcloud apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$APIGEE_PROJECT" \
+  --override
+
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$APIGEE_PROJECT" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
+fi
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
-echo "You can now go back to the Colab notebook to test the sample. You will need the following variables during your test."
+echo "You can now run ./test/smoke.sh or open the Colab notebook to test the sample."
 echo " "
 echo "Your PROJECT_ID is: $PROJECT_P1"
 echo "Your LOCATION is: $REGION_P1"

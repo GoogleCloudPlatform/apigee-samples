@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,71 +15,102 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$APIGEE_PROJECT" ]; then
-  echo "No APIGEE_PROJECT variable set"
-  exit
+for var in APIGEE_PROJECT REGION_P1; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+if [ -z "${TOKEN:-}" ]; then
+  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
 fi
 
-if [ -z "$PROJECT_P1" ]; then
-  echo "No PROJECT_P1 variable set"
-  exit
-fi
+PROXY_NAME="llm-circuit-breaking-v1"
+APIGEE_API="https://apigee.googleapis.com/v1/organizations/${APIGEE_PROJECT}"
 
-if [ -z "$PROJECT_P2" ]; then
-  echo "No PROJECT_P2 variable set"
-  exit
-fi
-
-if [ -z "$REGION_P1" ]; then
-  echo "No REGION_P1 variable set"
-  exit
-fi
-
-if [ -z "$REGION_P2" ]; then
-  echo "No REGION_P2 variable set"
-  exit
-fi
-
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
-fi
-
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
-fi
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-TOKEN=$(gcloud auth print-access-token)
 gcloud config set project "$APIGEE_PROJECT"
 
-echo "Undeploying llm-circuit-breaking-v1 proxy"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$APIGEE_PROJECT" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="llm-circuit-breaking-v1").revision' -r)
-apigeecli apis undeploy --name llm-circuit-breaking-v1 --env "$APIGEE_ENV" --rev "$REV" --org "$APIGEE_PROJECT" --token "$TOKEN"
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$APIGEE_PROJECT" >/dev/null 2>&1; then
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$APIGEE_PROJECT" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$APIGEE_PROJECT"
+      fi
+    done <<<"$DEPLOYMENTS"
+  fi
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$APIGEE_PROJECT" --quiet
+else
+  echo "Proxy $PROXY_NAME does not exist."
+fi
 
-echo "Deleting proxy llm-circuit-breaking-v1 proxy"
-apigeecli apis delete --name llm-circuit-breaking-v1 --org "$APIGEE_PROJECT" --token "$TOKEN"
+echo "Deleting LLM Target Report..."
+REPORT_NAMES=$(curl -fsS \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  "${APIGEE_API}/reports?expand=true" \
+  | jq -r '.qualifier[]? | select(.displayName=="LLM Target Report") | .name' || true)
 
-echo "Deleting LLM Target Report"
+if [ -n "$REPORT_NAMES" ]; then
+  while IFS= read -r report_name; do
+    if [ -n "$report_name" ]; then
+      echo "Deleting report $report_name..."
+      rep_code=$(curl -sS -o /dev/null -w "%{http_code}" \
+        -X DELETE \
+        -H "Authorization: Bearer $TOKEN" \
+        -H "Accept: application/json" \
+        "${APIGEE_API}/reports/${report_name}")
+      if [ "$rep_code" = "200" ] || [ "$rep_code" = "204" ]; then
+        echo "Deleted report: $report_name"
+      elif [ "$rep_code" = "404" ]; then
+        echo "Report $report_name does not exist."
+      else
+        echo "Warning: deleting report $report_name returned HTTP $rep_code" >&2
+      fi
+    fi
+  done <<<"$REPORT_NAMES"
+else
+  echo "LLM Target Report does not exist."
+fi
 
-REPORT_NAME=$(curl "https://apigee.googleapis.com/v1/organizations/$APIGEE_PROJECT/reports?expand=true" --header "Authorization: Bearer $TOKEN" --header 'Accept: application/json' --compressed | jq .'qualifier[]| select(.displayName=="LLM Target Report").name' -r)
+echo "Deleting Data Collectors..."
+for dc_name in dc_target_pool dc_balanced_target_project dc_balanced_target_region; do
+  code=$(curl -sS -o /dev/null -w "%{http_code}" \
+    -X DELETE \
+    -H "Authorization: Bearer $TOKEN" \
+    "${APIGEE_API}/datacollectors/${dc_name}")
+  if [ "$code" = "200" ] || [ "$code" = "204" ]; then
+    echo "Deleted Data Collector: $dc_name"
+  elif [ "$code" = "404" ]; then
+    echo "Data Collector $dc_name does not exist."
+  else
+    echo "Warning: deleting Data Collector $dc_name returned HTTP $code" >&2
+  fi
+done
 
-curl --request DELETE \
-  "https://apigee.googleapis.com/v1/organizations/$APIGEE_PROJECT/reports/$REPORT_NAME" \
-  --header "Authorization: Bearer $TOKEN" \
-  --header 'Accept: application/json' \
-  --compressed
+echo "Checking Cloud Tasks queue ai-queue..."
+if gcloud tasks queues describe ai-queue --location="$REGION_P1" --project="$APIGEE_PROJECT" >/dev/null 2>&1; then
+  echo "Deleting Task Queue ai-queue..."
+  gcloud tasks queues delete ai-queue --location="$REGION_P1" --project="$APIGEE_PROJECT" --quiet
+else
+  echo "Task Queue ai-queue does not exist."
+fi
 
-echo "Deleting Data Collectors"
-
-apigeecli datacollectors delete -n dc_target_pool --org "$APIGEE_PROJECT" --token "$TOKEN"
-apigeecli datacollectors delete -n dc_balanced_target_project --org "$APIGEE_PROJECT" --token "$TOKEN"
-apigeecli datacollectors delete -n dc_balanced_target_region --org "$APIGEE_PROJECT" --token "$TOKEN"
-
-echo "Deleting Task Queue"
-
-gcloud tasks queues delete ai-queue --location="$REGION_P1" -q
+echo "Cleanup complete!"
