@@ -1,0 +1,302 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-token-limits
+displayName: LLM Token Limits
+type: feature
+description: Verifies API keys, enforces tiered LLMTokenQuota limits, captures token usage metrics, and sanitizes fault responses.
+parameters:
+  - name: VertexRegion
+    description: Google Cloud region for the Vertex AI endpoint.
+    default: us-central1
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: VA-VerifyAPIKey
+        - name: AM-StripAuthHeaders
+    - name: /
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/v1/projects/*/locations/*/publishers/google/models/*") and (request.verb = "POST")
+      steps:
+        - name: EV-ExtractRequest
+        - name: LTQ-TokenEnforce
+  faultRules:
+    - name: LLMTokenQuotaViolation
+      condition: (fault.name = "LLMTokenQuotaViolation")
+      steps:
+        - name: AM-TokenQuotaExceeded
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+defaultTarget:
+  flows:
+    - name: PreFlow
+      mode: Response
+      steps:
+        - name: AM-ExtractTokenCount
+          condition: response.status.code = 200
+        - name: LTQ-TokenCount
+          condition: (response.status.code = 200) and (model != null) and (quota_token_count != null)
+        - name: DC-CollectTokenCounts
+          condition: response.status.code = 200
+  defaultFaultRule:
+    name: target-default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+policies:
+  - name: VA-VerifyAPIKey
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-VerifyAPIKey
+        DisplayName: VA-VerifyAPIKey
+        Properties: {}
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: AM-StripAuthHeaders
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-StripAuthHeaders
+        DisplayName: AM-StripAuthHeaders
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: x-apikey
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: request
+  - name: EV-ExtractRequest
+    type: ExtractVariables
+    content:
+      ExtractVariables:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: EV-ExtractRequest
+        DisplayName: EV-ExtractRequest
+        Source: request
+        URIPath:
+          Pattern:
+            metadata:
+              ignoreCase: 'true'
+            _text: /v1/projects/*/locations/*/publishers/google/models/{model}:generateContent
+        IgnoreUnresolvedVariables: true
+  - name: LTQ-TokenEnforce
+    type: LLMTokenQuota
+    content:
+      LLMTokenQuota:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: LTQ-TokenEnforce
+          type: calendar
+        DisplayName: LTQ-TokenEnforce
+        Allow:
+          metadata:
+            count: '1000'
+            countRef: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.limit
+        Interval:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.interval
+          _text: '1'
+        TimeUnit:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.timeunit
+          _text: minute
+        Distributed: true
+        Synchronous: true
+        StartTime: '2013-08-21 10:00:00'
+        LLMModelSource: '{model}'
+        EnforceOnly: true
+        SharedName: common-counter
+  - name: LTQ-TokenCount
+    type: LLMTokenQuota
+    content:
+      LLMTokenQuota:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: LTQ-TokenCount
+          type: calendar
+        DisplayName: LTQ-TokenCount
+        Allow:
+          metadata:
+            count: '1000'
+            countRef: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.limit
+        Interval:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.interval
+          _text: '1'
+        TimeUnit:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.timeunit
+          _text: minute
+        Distributed: true
+        Synchronous: true
+        StartTime: '2013-08-21 10:00:00'
+        LLMTokenUsageSource: '{quota_token_count}'
+        LLMModelSource: '{model}'
+        CountOnly: true
+        SharedName: common-counter
+  - name: AM-ExtractTokenCount
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ExtractTokenCount
+        DisplayName: AM-ExtractTokenCount
+        Properties: {}
+        AssignVariable:
+          - Name: prompt_token_count
+            Template: "{jsonPath('$.usageMetadata.promptTokenCount',response.content,true)}"
+          - Name: candidates_token_count
+            Template: "{jsonPath('$.usageMetadata.candidatesTokenCount',response.content,true)}"
+          - Name: total_token_count
+            Template: "{jsonPath('$.usageMetadata.totalTokenCount',response.content,true)}"
+          - Name: quota_token_count
+            Template: '{firstnonnull(candidates_token_count,total_token_count)}'
+        IgnoreUnresolvedVariables: true
+  - name: DC-CollectTokenCounts
+    type: DataCapture
+    content:
+      DataCapture:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: DC-CollectTokenCounts
+        DisplayName: DC-CollectTokenCounts
+        IgnoreUnresolvedVariables: true
+        Capture:
+          - Collect:
+              metadata:
+                ref: candidates_token_count
+                default: '0'
+            DataCollector: dc_candidates_token_count_v2
+          - Collect:
+              metadata:
+                ref: prompt_token_count
+                default: '0'
+            DataCollector: dc_prompt_token_count_v2
+          - Collect:
+              metadata:
+                ref: total_token_count
+                default: '0'
+            DataCollector: dc_total_token_count_v2
+  - name: AM-TokenQuotaExceeded
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TokenQuotaExceeded
+        DisplayName: AM-TokenQuotaExceeded
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "error": {
+                  "code": 429,
+                  "message": "LLM token quota exceeded.",
+                  "status": "RESOURCE_EXHAUSTED"
+                }
+              }
+          StatusCode: '429'
+          ReasonPhrase: Too Many Requests
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/problem+json
+            _text: |-
+              {
+                "title": "Request processing failed",
+                "status": {firstnonnull(error.status.code,'500')}
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+resources:
+  - name: vertex_config.properties
+    type: properties
+    content: |
+      region={VertexRegion}
