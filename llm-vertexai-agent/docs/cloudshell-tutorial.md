@@ -2,13 +2,13 @@
 
 ---
 
-This is a sample on how to deploy a sample Apigee proxy and configure it as a tool in [Conversational Agents](https://cloud.google.com/dialogflow/cx/docs). 
+This sample deploys an Apigee proxy defined with Apigee Feature Templates (`template.yaml` and `features/llm-vertexai-agent.yaml`) and configures it as an OpenAPI tool in [Conversational Agents](https://cloud.google.com/dialogflow/cx/docs).
 
-## Pre-Requisites
+## Prerequisites
 
 1. [Provision Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro)
 2. Configure [external access](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) for API traffic to your Apigee X instance
-3. Enable Vertex AI in your project
+3. Enable Vertex AI and Dialogflow in your project
 
 Let's get started!
 
@@ -16,23 +16,23 @@ Let's get started!
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in Cloud Shell:
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'llm-vertexai-agent' directory in the Cloud shell.
+Navigate to the `llm-vertexai-agent` directory in Cloud Shell:
 
 ```sh
 cd llm-vertexai-agent
 ```
 
-Edit the provided sample `env.sh` file, and set the environment variables there.
+Edit `env.sh` and set your environment variables:
 
-Click <walkthrough-editor-open-file filePath="llm-vertexai-agent/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
+Click <walkthrough-editor-open-file filePath="llm-vertexai-agent/env.sh">here</walkthrough-editor-open-file> to open the file in the editor.
 
-Then, source the `env.sh` file in the Cloud shell.
+Source `env.sh`:
 
 ```sh
 source ./env.sh
@@ -42,19 +42,29 @@ source ./env.sh
 
 ## Deploy Apigee configurations
 
-Next, let's deploy the sample to Apigee. Just run
+Run the self-contained deployment script:
 
 ```bash
 ./deploy-llm-vertexai-agent.sh
 ```
+
+Export the `APIKEY` printed by the script.
+
 ---
 
 ## Verification
 
-Run this curl command
+Run the CLI smoke tests:
+
+```bash
+./test/smoke.sh
+```
+
+You can also query the catalog directly with `curl`:
 
 ```sh
-curl --location "https://$APIGEE_HOST/v1/samples/llm-vertexai-agent/products" -H "Content-Type: application/json" -H "x-apikey: $APIKEY" 
+curl --location "https://$APIGEE_HOST/v1/samples/llm-vertexai-agent/products" \
+  -H "x-apikey: $APIKEY"
 ```
 
 ---
@@ -63,15 +73,13 @@ curl --location "https://$APIGEE_HOST/v1/samples/llm-vertexai-agent/products" -H
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully deployed Apigee proxy that can be configured as a Tool in Conversational Agents
-
-You can now go back to the [notebook](https://github.com/GoogleCloudPlatform/apigee-samples/blob/main/llm-vertexai-agent/llm_vertexai_agent.ipynb) to test the sample.
+You have deployed and verified the Apigee proxy for Conversational Agents. Continue with the [notebook](https://github.com/GoogleCloudPlatform/apigee-samples/blob/main/llm-vertexai-agent/llm_vertexai_agent.ipynb) to configure and test the agent tool.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, first source your `env.sh` script, and then run
+Source `env.sh` and run:
 
 ```bash
 ./clean-up-llm-vertexai-agent.sh
