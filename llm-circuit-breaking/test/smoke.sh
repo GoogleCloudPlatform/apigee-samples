@@ -117,7 +117,7 @@ for dc_name in dc_target_pool dc_balanced_target_project dc_balanced_target_regi
     exit 1
   fi
 done
-REPORT_FOUND=$(curl -sS \
+REPORT_FOUND=$(curl -fsS \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" \
   "${APIGEE_API}/reports?expand=true" \

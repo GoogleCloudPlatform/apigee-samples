@@ -72,11 +72,11 @@ create_datacollector "dc_balanced_target_project" "Balanced target project" "$TM
 create_datacollector "dc_balanced_target_region" "Balanced target region" "$TMP_DIR/dc3.json"
 
 echo "Creating LLM Target Report..."
-EXISTING_REPORT=$(curl -sS \
+EXISTING_REPORT=$(curl -fsS \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" \
   "${APIGEE_API}/reports?expand=true" \
-  | jq -r '.qualifier[]? | select(.displayName=="LLM Target Report") | .name' | head -n 1 || true)
+  | jq -r 'first(.qualifier[]? | select(.displayName=="LLM Target Report") | .name) // empty')
 
 if [ -n "$EXISTING_REPORT" ]; then
   echo "LLM Target Report already exists ($EXISTING_REPORT)."
@@ -104,11 +104,12 @@ awk '
   function set_default(val) {
     print "    default: " val
   }
-  /^  - name: ProjectP1$/ { param = "ProjectP1"; print; next }
-  /^  - name: ProjectP2$/ { param = "ProjectP2"; print; next }
-  /^  - name: RegionP1$/  { param = "RegionP1";  print; next }
-  /^  - name: RegionP2$/  { param = "RegionP2";  print; next }
-  /^    default: / && param != "" {
+  { sub(/\r$/, "") }
+  /^[[:space:]]*- name:[[:space:]]*ProjectP1[[:space:]]*$/ { param = "ProjectP1"; print; next }
+  /^[[:space:]]*- name:[[:space:]]*ProjectP2[[:space:]]*$/ { param = "ProjectP2"; print; next }
+  /^[[:space:]]*- name:[[:space:]]*RegionP1[[:space:]]*$/  { param = "RegionP1";  print; next }
+  /^[[:space:]]*- name:[[:space:]]*RegionP2[[:space:]]*$/  { param = "RegionP2";  print; next }
+  /^[[:space:]]*default:[[:space:]]*/ && param != "" {
     if (param == "ProjectP1") set_default(ENVIRON["PROJECT_P1"])
     else if (param == "ProjectP2") set_default(ENVIRON["PROJECT_P2"])
     else if (param == "RegionP1") set_default(ENVIRON["REGION_P1"])

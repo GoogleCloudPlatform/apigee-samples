@@ -62,7 +62,7 @@ else
 fi
 
 echo "Deleting LLM Target Report..."
-REPORT_NAMES=$(curl -sS \
+REPORT_NAMES=$(curl -fsS \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" \
   "${APIGEE_API}/reports?expand=true" \
@@ -72,11 +72,18 @@ if [ -n "$REPORT_NAMES" ]; then
   while IFS= read -r report_name; do
     if [ -n "$report_name" ]; then
       echo "Deleting report $report_name..."
-      curl -sS -o /dev/null \
+      rep_code=$(curl -sS -o /dev/null -w "%{http_code}" \
         -X DELETE \
         -H "Authorization: Bearer $TOKEN" \
         -H "Accept: application/json" \
-        "${APIGEE_API}/reports/${report_name}"
+        "${APIGEE_API}/reports/${report_name}")
+      if [ "$rep_code" = "200" ] || [ "$rep_code" = "204" ]; then
+        echo "Deleted report: $report_name"
+      elif [ "$rep_code" = "404" ]; then
+        echo "Report $report_name does not exist."
+      else
+        echo "Warning: deleting report $report_name returned HTTP $rep_code" >&2
+      fi
     fi
   done <<<"$REPORT_NAMES"
 else
