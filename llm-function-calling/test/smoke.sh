@@ -35,7 +35,7 @@ if [ -z "${APIKEY:-}" ]; then
     TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
   fi
   APIKEY=$(apigeecli apps get -n "llm-function-calling-app" -o "$PROJECT_ID" --token "$TOKEN" --disable-check \
-    | jq -r '.[0].credentials[0].consumerKey')
+    | jq -r 'if type == "array" then (.[0].credentials[0].consumerKey // empty) else empty end')
 fi
 
 if [ -z "$APIKEY" ] || [ "$APIKEY" = "null" ]; then
