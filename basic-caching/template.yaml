@@ -1,4 +1,4 @@
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,13 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Feature:
-  As an Apigee platform explorer
-  I want to experiment with the caching policy
-  So that I can understand how it can be implemented
-
-Scenario: Response Cache Skipped
-  When I GET /?q=apigeex&country=us
-  And I set x-bypass-cache header to true
-  Then response code should be 200
-  And response header served-from-cache should be false
+gateway: apigee
+schemaVersion: 1.0.0
+name: basic-caching
+displayName: Basic Caching
+type: template
+description: Demonstrates ResponseCache, PopulateCache, and LookupCache policies in front of Apigee mocktarget.
+features:
+  - features/basic-caching.yaml
+endpoints:
+  - name: default
+    basePath: /v1/samples/basic-caching
+    routes:
+      - name: default
+        target: default
+targets:
+  - name: default
+    url: https://mocktarget.apigee.net/json
