@@ -1,0 +1,35 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-security-v2
+displayName: LLM Security v2
+type: template
+description: Protects Vertex AI LLM prompts and responses with API key auth, OpenAPI validation, region SSRF guards, and Apigee Model Armor policies.
+features:
+  - features/llm-security.yaml
+  - features/model-armor.yaml
+parameters:
+  - name: ApigeeHost
+    description: External Apigee hostname used in the OpenAPI server definition.
+    default: APIGEE_HOST_TO_SET
+endpoints:
+  - name: default
+    basePath: /v2/samples/llm-security
+    routes:
+      - name: preflight
+        condition: request.verb = "OPTIONS"
+      - name: llm
+        target: llm

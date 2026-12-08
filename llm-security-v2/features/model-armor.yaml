@@ -1,0 +1,437 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: model-armor
+displayName: Model Armor
+type: feature
+description: Loads the Model Armor template from KVM and enforces fail-closed SanitizeUserPrompt and SanitizeModelResponse checks with sanitized fault responses.
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: KVM-GetModelArmorConfig
+          condition: request.verb != "OPTIONS"
+        - name: SUP-Sanitize-User-Prompt
+          condition: request.verb != "OPTIONS"
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: SMR-Sanitize-Model-Response
+          condition: request.verb != "OPTIONS" and response.status.code = 200
+  faultRules:
+    - name: model-armor-policy-violation
+      condition: SanitizeUserPrompt.SUP-Sanitize-User-Prompt.filterMatchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.filterMatchState = "MATCH_FOUND"
+      steps:
+        - name: AM-ModelArmor-PolicyViolation
+    - name: model-armor-sdp
+      condition: SanitizeUserPrompt.SUP-Sanitize-User-Prompt.sdpFilterResult.inspectResult.matchState = "MATCH_FOUND" or SanitizeUserPrompt.SUP-Sanitize-User-Prompt.sdpFilterResult.deidentifyResult.matchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.sdpFilterResult.inspectResult.matchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.sdpFilterResult.deidentifyResult.matchState = "MATCH_FOUND"
+      steps:
+        - name: AM-SDP-Detected
+    - name: model-armor-pi-jailbreak
+      condition: SanitizeUserPrompt.SUP-Sanitize-User-Prompt.piAndJailbreakFilterResult.matchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.piAndJailbreakFilterResult.matchState = "MATCH_FOUND"
+      steps:
+        - name: AM-PIAndJailbreak-Detected
+    - name: model-armor-rai
+      condition: SanitizeUserPrompt.SUP-Sanitize-User-Prompt.raiFilterResult.matchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.raiFilterResult.matchState = "MATCH_FOUND"
+      steps:
+        - name: AM-RAI-Detected
+    - name: model-armor-malicious-url
+      condition: SanitizeUserPrompt.SUP-Sanitize-User-Prompt.maliciousUriFilterResult.matchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.maliciousUriFilterResult.matchState = "MATCH_FOUND"
+      steps:
+        - name: AM-MaliciousURL-Detected
+    - name: model-armor-csam
+      condition: SanitizeUserPrompt.SUP-Sanitize-User-Prompt.csamFilterFilterResult.matchState = "MATCH_FOUND" or SanitizeModelResponse.SMR-Sanitize-Model-Response.csamFilterFilterResult.matchState = "MATCH_FOUND"
+      steps:
+        - name: AM-CSAM-Detected
+policies:
+  - name: KVM-GetModelArmorConfig
+    type: KeyValueMapOperations
+    content:
+      KeyValueMapOperations:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: KVM-GetModelArmorConfig
+        DisplayName: KVM-GetModelArmorConfig
+        ExpiryTimeInSecs: 300
+        MapName: model-armor-config-v2
+        Get:
+          metadata:
+            assignTo: modelArmorTemplate
+          Key:
+            Parameter: modelArmorTemplate
+        Scope: environment
+  - name: SUP-Sanitize-User-Prompt
+    type: SanitizeUserPrompt
+    content:
+      SanitizeUserPrompt:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SUP-Sanitize-User-Prompt
+        DisplayName: SUP-Sanitize-User-Prompt
+        IgnoreUnresolvedVariables: false
+        ModelArmor:
+          TemplateName: '{modelArmorTemplate}'
+        UserPromptSource: '{request_prompt_value}'
+  - name: SMR-Sanitize-Model-Response
+    type: SanitizeModelResponse
+    content:
+      SanitizeModelResponse:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SMR-Sanitize-Model-Response
+        DisplayName: SMR-Sanitize-Model-Response
+        IgnoreUnresolvedVariables: false
+        ModelArmor:
+          TemplateName: '{modelArmorTemplate}'
+        UserPromptSource: '{request_prompt_value}'
+        LLMResponseSource: '{response_prompt_value}'
+  - name: AM-CSAM-Detected
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-CSAM-Detected
+        DisplayName: AM-CSAM-Detected
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Your prompt has sensitive info. Please review and try again."
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP"
+                  }
+                ],
+                "modelVersion": "{escapeJSON(model)}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+  - name: AM-MaliciousURL-Detected
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MaliciousURL-Detected
+        DisplayName: AM-MaliciousURL-Detected
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Your prompt has a malicious URL in it. Please review and try again."
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP"
+                  }
+                ],
+                "modelVersion": "{escapeJSON(model)}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+  - name: AM-RAI-Detected
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-RAI-Detected
+        DisplayName: AM-RAI-Detected
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Your prompt has sensitive info in it. Please review and try again."
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP"
+                  }
+                ],
+                "modelVersion": "{escapeJSON(model)}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+  - name: AM-PIAndJailbreak-Detected
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-PIAndJailbreak-Detected
+        DisplayName: AM-PIAndJailbreak-Detected
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Your prompt has been flagged as abusive. An administrative review has been submitted for your account."
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP"
+                  }
+                ],
+                "modelVersion": "{escapeJSON(model)}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+  - name: AM-SDP-Detected
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-SDP-Detected
+        DisplayName: AM-SDP-Detected
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Your prompt contains PII info, which is not allowed for privacy reasons"
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP"
+                  }
+                ],
+                "modelVersion": "{escapeJSON(model)}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+  - name: AM-ModelArmor-PolicyViolation
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ModelArmor-PolicyViolation
+        DisplayName: AM-ModelArmor-PolicyViolation
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Your request or response did not pass Model Armor safety verification."
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP"
+                  }
+                ],
+                "modelVersion": "{escapeJSON(model)}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
