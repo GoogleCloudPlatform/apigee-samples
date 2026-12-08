@@ -478,12 +478,20 @@ resources:
           ErrorResponse:
             type: object
             properties:
-              status:
-                type: string
-                example: Forbidden
-              message:
-                type: string
-                example: Forbidden
+              error:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 401
+                  message:
+                    type: string
+                    example: Request could not be processed.
+                required:
+                  - code
+                  - message
+            required:
+              - error
         securitySchemes:
           api_key:
             type: apiKey
