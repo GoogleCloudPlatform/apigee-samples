@@ -1,0 +1,141 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: cors
+displayName: CORS Policy Comparison
+type: feature
+description: Defines an enabled endpoint with Apigee CORS policy and a nocors baseline endpoint, both constructing clean loopback responses without echoing request headers.
+endpoints:
+  - name: enabled
+    basePath: /v1/samples/cors/enabled
+    flows:
+      - name: PreFlow
+        mode: Request
+        steps:
+          - name: CORS-AddCORS
+      - name: PostFlow
+        mode: Response
+        steps:
+          - name: AM-BuildResponse
+            condition: not (request.verb = "OPTIONS" and request.header.origin != null and request.header.access-control-request-method != null)
+    routes:
+      - name: default
+    defaultFaultRule:
+      name: default-fault-rule
+      alwaysEnforce: true
+      steps:
+        - name: AM-HandleFault
+  - name: nocors
+    basePath: /v1/samples/cors/nocors
+    flows:
+      - name: PostFlow
+        mode: Response
+        steps:
+          - name: AM-BuildResponse
+    routes:
+      - name: default
+    defaultFaultRule:
+      name: default-fault-rule
+      alwaysEnforce: true
+      steps:
+        - name: AM-HandleFault
+policies:
+  - name: CORS-AddCORS
+    type: CORS
+    content:
+      CORS:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: CORS-AddCORS
+        DisplayName: CORS-AddCORS
+        AllowOrigins: '{request.header.origin}'
+        AllowMethods: GET, PUT, POST, DELETE
+        AllowHeaders: origin, x-requested-with, accept, content-type, foo
+        ExposeHeaders: '*'
+        MaxAge: '3600'
+        AllowCredentials: false
+        GeneratePreflightResponse: true
+        IgnoreUnresolvedVariables: true
+  - name: AM-BuildResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-BuildResponse
+        DisplayName: AM-BuildResponse
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"status":"ok"}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response

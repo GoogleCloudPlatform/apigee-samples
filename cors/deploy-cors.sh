@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,41 +15,67 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="sample-cors"
+
+gcloud config set project "$PROJECT"
+
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$PROJECT" \
+  --from-template="$SCRIPT_DIR/template.yaml" \
+  --format="value(revision)")
+
+gcloud apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$PROJECT" \
+  --override
+
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$PROJECT" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
-fi
+"$SCRIPT_DIR/test/smoke.sh"
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
-fi
-
-echo "Passed variable tests"
-
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Deploying Apigee artifacts..."
-
-echo "Creating and Deploying Apigee sample-cors proxy..."
-REV=$(apigeecli apis create bundle -f apiproxy -n sample-cors --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-apigeecli apis deploy --wait --name sample-cors --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
-
-# var is expected by integration test (apickli)
-export PROXY_URL="$APIGEE_HOST/v1/samples/cors"
-
+PROXY_URL="https://${APIGEE_HOST%/}/v1/samples/cors"
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
-
 echo " "
-echo "Your Proxy URL is: https://$PROXY_URL"
-echo " "
+echo "CORS enabled endpoint:  ${PROXY_URL}/enabled"
+echo "CORS disabled endpoint: ${PROXY_URL}/nocors"
