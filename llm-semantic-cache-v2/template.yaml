@@ -57,6 +57,3 @@ endpoints:
     routes:
       - name: default
         target: default
-targets:
-  - name: default
-    url: https://us-central1-aiplatform.googleapis.com
