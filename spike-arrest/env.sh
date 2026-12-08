@@ -1,5 +1,4 @@
 #!/bin/bash
-set -euo pipefail
 
 # Copyright 2023 Google LLC
 #
@@ -19,4 +18,4 @@ export PROJECT="PROJECT_ID_TO_SET"
 export APIGEE_HOST="APIGEE_HOST_TO_SET"
 export APIGEE_ENV="APIGEE_ENV_TO_SET"
 
-gcloud config set project $PROJECT
+gcloud config set project "$PROJECT"

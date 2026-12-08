@@ -15,37 +15,44 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+if ! command -v gcloud >/dev/null 2>&1; then
+  echo "Required command not found: gcloud" >&2
+  exit 1
 fi
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
+PROXY_NAME="spike-arrest"
+
+if ! gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT" >/dev/null 2>&1; then
+  echo "Proxy $PROXY_NAME does not exist in organization $PROJECT. Nothing to clean up."
+  exit 0
 fi
 
-TOKEN=$(gcloud auth print-access-token)
+echo "Checking active deployments for $PROXY_NAME..."
+DEPLOYMENTS=$(gcloud apigee deployments list \
+  --api="$PROXY_NAME" \
+  --organization="$PROJECT" \
+  --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
 
-echo "Installing apigeecli"
-if ! command -v apigeecli &> /dev/null; then
-    echo "Installing apigeecli"
-    curl -L https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | sh -
+if [ -n "$DEPLOYMENTS" ]; then
+  while IFS=, read -r env rev; do
+    if [ -n "$env" ] && [ -n "$rev" ]; then
+      echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+      gcloud apigee apis undeploy "$rev" \
+        --api="$PROXY_NAME" \
+        --environment="$env" \
+        --organization="$PROJECT"
+    fi
+  done <<<"$DEPLOYMENTS"
 fi
-export PATH=$PATH:$HOME/.apigeecli/bin
 
-echo "Undeploying spike-arrest proxy"
-DEPLOYED_REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --disable-check | jq --raw-output '.deployments[] | select(.apiProxy=="spike-arrest").revision' | head -n 1)
-if [ -n "$DEPLOYED_REV" ]; then
-  apigeecli apis undeploy --name spike-arrest --env "$APIGEE_ENV" --rev "$DEPLOYED_REV" --org "$PROJECT" --token "$TOKEN"
-fi
-
-echo "Deleting proxy spike-arrest"
-apigeecli apis delete --name spike-arrest --org "$PROJECT" --token "$TOKEN"
+echo "Deleting proxy $PROXY_NAME..."
+gcloud apigee apis delete "$PROXY_NAME" \
+  --organization="$PROJECT" \
+  --quiet
 
 echo "Clean up complete!"
