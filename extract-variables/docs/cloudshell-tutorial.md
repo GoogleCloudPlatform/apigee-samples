@@ -1,7 +1,7 @@
 # Extract Variables and Assign Message
 
 ---
-This sample shows how to easily extract fields from an XML and JSON response.
+This sample shows how to extract fields from XML and JSON responses using `ExtractVariables`, `XMLToJSON`, and `AssignMessage`, deployed from an Apigee Feature Template using `gcloud`.
 
 Let's get started!
 
@@ -9,13 +9,13 @@ Let's get started!
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in Cloud Shell:
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the `extract-variables` directory in the Cloud shell.
+Navigate to the `extract-variables` directory in Cloud Shell:
 
 ```sh
 cd extract-variables
@@ -23,9 +23,9 @@ cd extract-variables
 
 Edit the provided sample `env.sh` file, and set the environment variables there.
 
-Click <walkthrough-editor-open-file filePath="extract-variables/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
+Click <walkthrough-editor-open-file filePath="extract-variables/env.sh">here</walkthrough-editor-open-file> to open the file in the editor.
 
-Then, source the `env.sh` file in the Cloud shell.
+Then source `env.sh` in Cloud Shell:
 
 ```sh
 source ./env.sh
@@ -35,30 +35,26 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, let's create and deploy the Apigee resources necessary to test the ExtractVariables and AssignMessage policy.
+Next, import and deploy the `extract-variables` API proxy and run the automated smoke tests:
 
 ```sh
 ./deploy.sh
 ```
 
-This script creates a sample API Proxy. The script also tests that the deployment and configuration has been successful.
+### Test the API
 
-### Test the APIs
-
-The script that deploys the Apigee API proxies prints the proxy and other information you will need to run the commands below.
-
-Run the following curl command:
+Run the following `curl` command:
 
 ```sh
-curl -v https://$APIGEE_HOST/v1/samples/extract-variables
+curl -i "https://$APIGEE_HOST/v1/samples/extract-variables"
 ```
 
-Use the debug tool inside Apigee to see how we:
+Use the Apigee Debug tool to trace how the proxy:
 
-1. Extract fields and store them into variables from the XML response received from the target. Use  the XPath syntax to identify the data to extract.
-2. Convert the response payload from XML to JSON.
-3. Extract more variables from the converted JSON payload. Use the JSONPath syntax to identify the data to extract.
-4. Assign the extracted variables to the HTTP response headers.
+1. Extracts `/root/city` and `/root/state` from the XML target response using XPath (`EV-Parse-XML-Fields`).
+2. Converts the response payload from XML to JSON (`X2J-XML-to-JSON`).
+3. Extracts `$.root.firstName` and `$.root.lastName` from the JSON payload using JSONPath (`EV-Parse-JSON-Fields`).
+4. Assigns all four extracted variables to HTTP response headers (`AM-Set-Headers`).
 
 ---
 
@@ -66,13 +62,13 @@ Use the debug tool inside Apigee to see how we:
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented a proxy that extracts variables from XML and JSON and assigns custom headers.
+Congratulations! You have implemented a proxy that extracts variables from XML and JSON and assigns custom response headers.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, first source your `env.sh` script, and then run
+To clean up the proxy from your Apigee organization, source `env.sh` and run:
 
 ```bash
 ./clean-up.sh
