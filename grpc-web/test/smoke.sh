@@ -31,8 +31,9 @@ if ! command -v curl >/dev/null 2>&1; then
 fi
 
 BODY_FILE=$(mktemp)
+ERR_FILE=$(mktemp)
 RAW_FILE=$(mktemp)
-trap 'rm -f "$BODY_FILE" "$RAW_FILE"' EXIT
+trap 'rm -f "$BODY_FILE" "$ERR_FILE" "$RAW_FILE"' EXIT
 
 encode_hello_request() {
   local data="$1"
@@ -65,10 +66,18 @@ echo "1. Verifying clean gRPC-Web request returns HTTP 200..."
 STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
   -X POST "$ENDPOINT" \
   -H "content-type: application/grpc-web-text" \
-  --data-raw "$PAYLOAD_1")
+  --data-raw "$PAYLOAD_1" 2>"$ERR_FILE" || true)
+STATUS="${STATUS:-000}"
 if [ "$STATUS" != "200" ]; then
   echo "FAIL [clean-request]: expected HTTP 200, got HTTP $STATUS" >&2
-  cat "$BODY_FILE" >&2
+  if [ -s "$ERR_FILE" ]; then
+    echo "Curl error output:" >&2
+    cat "$ERR_FILE" >&2
+  fi
+  if [ -s "$BODY_FILE" ]; then
+    echo "Response body:" >&2
+    cat "$BODY_FILE" >&2
+  fi
   exit 1
 fi
 
@@ -76,10 +85,18 @@ echo "2. Verifying malicious HTML payload is blocked with HTTP 400..."
 STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
   -X POST "$ENDPOINT" \
   -H "content-type: application/grpc-web-text" \
-  --data-raw "$PAYLOAD_2")
+  --data-raw "$PAYLOAD_2" 2>"$ERR_FILE" || true)
+STATUS="${STATUS:-000}"
 if [ "$STATUS" != "400" ]; then
   echo "FAIL [threat-request]: expected HTTP 400, got HTTP $STATUS" >&2
-  cat "$BODY_FILE" >&2
+  if [ -s "$ERR_FILE" ]; then
+    echo "Curl error output:" >&2
+    cat "$ERR_FILE" >&2
+  fi
+  if [ -s "$BODY_FILE" ]; then
+    echo "Response body:" >&2
+    cat "$BODY_FILE" >&2
+  fi
   exit 1
 fi
 

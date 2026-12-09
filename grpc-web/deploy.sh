@@ -107,7 +107,10 @@ export PROXY_URL="$APIGEE_HOST/v1/samples/grpc-web"
 export PAYLOAD_1
 export PAYLOAD_2
 
-"$SCRIPT_DIR/test/smoke.sh"
+if ! bash "$SCRIPT_DIR/test/smoke.sh"; then
+  echo "Smoke test failed!" >&2
+  exit 1
+fi
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
