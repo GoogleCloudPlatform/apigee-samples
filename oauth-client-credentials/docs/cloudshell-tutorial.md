@@ -1,31 +1,25 @@
 # Client Credentials Grant Type
 
 ---
-This sample lets you request an OAuth token from Apigee using the OAuth 2.0 client credentials grant type flow.
-
-Let's get started!
+This sample demonstrates issuing and verifying OAuth 2.0 opaque bearer tokens using the `client_credentials` grant type in Apigee.
 
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+1. Ensure you have an active Google Cloud account selected:
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'oauth-client-credentials' directory in the Cloud shell.
+2. Navigate to the `oauth-client-credentials` directory:
 
 ```sh
 cd oauth-client-credentials
 ```
 
-Edit the provided sample `env.sh` file, and set the environment variables there.
-
-Click <walkthrough-editor-open-file filePath="oauth-client-credentials/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
-
-Then, source the `env.sh` file in the Cloud shell.
+3. Edit <walkthrough-editor-open-file filePath="oauth-client-credentials/env.sh">env.sh</walkthrough-editor-open-file> to set `PROJECT`, `APIGEE_ENV`, and `APIGEE_HOST`, then source it:
 
 ```sh
 source ./env.sh
@@ -35,30 +29,27 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, let's create and deploy the Apigee resources necessary to request an OAuth token.
+Run the deploy script to import and deploy the Apigee Feature Template proxy via `gcloud`, create the API Product, Developer, and Developer App, and execute the smoke tests:
 
 ```sh
 ./deploy-oauth-client-credentials.sh
 ```
 
-This script creates an API Proxy, API product, a sample App developer, and App. The script also tests that the deployment and configuration has been successful.
-
 ### Test the APIs
 
-The script that deploys the Apigee API proxies prints the proxy and app information you will need to run the commands below.
-
-First obtain a short-lived opaque access token using the token endpoint.
+Obtain a short-lived opaque access token using the printed client credentials:
 
 ```bash
-curl -v -X POST https://$APIGEE_HOST/apigee-samples/oauth-client-credentials/token -u $APP_CLIENT_ID:$APP_CLIENT_SECRET -d "grant_type=client_credentials"
+ACCESS_TOKEN=$(curl -sS -X POST "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/token" \
+  -u "${APP_CLIENT_ID}:${APP_CLIENT_SECRET}" \
+  -d "grant_type=client_credentials" | jq -r '.access_token')
 ```
 
-> _Note: Under normal circumstances, avoid providing secrets on the command itself using `-u`_
-
-Copy the value of the `access_token` property from the response body of the previous request and include it in the following request:
+Call the protected resource with the bearer token:
 
 ```bash
-curl -v https://$APIGEE_HOST/apigee-samples/oauth-client-credentials/resource -H "Authorization: Bearer access_token"
+curl -i "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/resource" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}"
 ```
 
 ---
@@ -67,13 +58,13 @@ curl -v https://$APIGEE_HOST/apigee-samples/oauth-client-credentials/resource -H
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully requested and used an OAuth token from Apigee using the OAuth 2.0 client credentials grant type flow.
+You have deployed and tested the OAuth 2.0 client credentials flow in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, first source your `env.sh` script, and then run
+To remove all provisioned artifacts, source `env.sh` and run:
 
 ```bash
 ./clean-up-oauth-client-credentials.sh

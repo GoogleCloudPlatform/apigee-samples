@@ -1,26 +1,16 @@
 # Client Credentials Grant Type
 
-This sample lets you request an OAuth token from Apigee using the OAuth 2.0 client credentials grant type flow.
+This sample demonstrates the OAuth 2.0 `client_credentials` grant type in Apigee: issuing a short-lived opaque bearer token on `POST /token` and verifying it on `GET /resource`.
 
-## About client credentials
+The proxy is authored as an Apigee Feature Template (`template.yaml` and `features/oauth-client-credentials.yaml`) and deployed with `gcloud` (using `apigeecli` for API Product, Developer, and App CRUD).
 
-Most typically, this grant type is used when the app is also the resource owner. For example, an app may need to access a backend cloud-based storage service to store and retrieve data that it uses to perform its work, rather than data specifically owned by the end user. This grant type flow occurs strictly between a client app and the authorization server. An end user does not participate in this grant type flow.
+## How It Works
 
-## How it works
+* `POST /v1/samples/oauth-client-credentials/token` validates Basic Auth client credentials and issues an opaque access token (180-second TTL) using `OAuthV2` (`GenerateAccessToken`, RFC 6749 compliant) with `Cache-Control: no-store` and `Pragma: no-cache` headers.
+* `GET /v1/samples/oauth-client-credentials/resource` validates the `Authorization: Bearer <token>` header using `OAuthV2` (`VerifyAccessToken`) and builds a clean loopback JSON response (`createNew="true"`).
+* Unrecognized paths or methods are rejected with HTTP `404`.
 
-With the client credentials grant type flow, the client app requests an access token directly by providing its client ID and client secret keys. These keys are generated when you create a Developer App in Apigee. Apigee validates the credentials and returns an access token to the client. The client can then make secure calls to the resource server.
-
-The API is called like this, where the client ID and secret are Base64-encoded and used in the Basic Auth header:
-
-```bash
-curl -H "Authorization: Basic <base64-encoded key:secret>" https://your-api-url.com/oauth/token?grant_type=client_credentials
-```
-
-## Implementation on Apigee
-
-The client credentials sample uses one policy that executes on Apigee : An OAuthV2 policy to generate the access token. The policy is attached to the `/token` endpoint (a custom flow on Apigee).
-
-### Screencast
+## Screencast
 
 [![Alt text](https://img.youtube.com/vi/8DWRIPuJxvk/0.jpg)](https://www.youtube.com/watch?v=8DWRIPuJxvk)
 
@@ -28,94 +18,62 @@ The client credentials sample uses one policy that executes on Apigee : An OAuth
 
 1. [Provision Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro)
 2. Configure [external access](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) for API traffic to your Apigee X instance
-3. Access to deploy proxies, create products, apps and developers in Apigee
-4. Make sure the following tools are available in your terminal's $PATH (Cloud Shell has these preconfigured)
-    * [gcloud SDK](https://cloud.google.com/sdk/docs/install)
-    * unzip
-    * curl
-    * jq
-    * npm
+3. Permissions to deploy proxies and create products, developers, and apps in Apigee
+4. Make sure the following tools are available in your terminal's `$PATH` (Cloud Shell has these preconfigured):
+   * [Google Cloud CLI (`gcloud`)](https://cloud.google.com/sdk/docs/install)
+   * `curl`
+   * `jq`
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
+## (QuickStart) Setup using Cloud Shell
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=oauth-client-credentials/docs/cloudshell-tutorial.md)
 
-## Setup instructions
+## Setup Instructions
 
-1. Clone the apigee-samples repo, and switch the oauth-client-credentials directory
+1. Clone the `apigee-samples` repo and switch to `oauth-client-credentials`:
 
 ```bash
 git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
 cd apigee-samples/oauth-client-credentials
 ```
 
-2. Edit the `env.sh` and configure the ENV vars
-
-* `PROJECT` the project where your Apigee organization is located
-* `APIGEE_HOST` the externally reachable hostname of the Apigee environment group that contains APIGEE_ENV
-* `APIGEE_ENV` the Apigee environment where the demo resources should be created
-
-Now source the `env.sh` file
+2. Edit `env.sh` to set `PROJECT`, `APIGEE_ENV`, and `APIGEE_HOST`, then source it:
 
 ```bash
 source ./env.sh
 ```
 
-3. Deploy Apigee API proxies, products and apps
+3. Deploy the Apigee proxy, API product, developer, and app, and run the automated smoke tests:
 
 ```bash
 ./deploy-oauth-client-credentials.sh
 ```
 
-## Testing the Client Credentials Proxy
+## Testing the Proxy
 
-To run the tests, first retrieve Node.js dependencies with:
+After exporting `APP_CLIENT_ID` and `APP_CLIENT_SECRET` from the deploy script output, re-run the smoke tests:
 
 ```bash
-npm install
+./test/smoke.sh
 ```
 
-Ensure the following environment variables have been set correctly:
-
-* `PROXY_URL`
-* `APP_CLIENT_ID`
-* `APP_CLIENT_SECRET`
-
-and then run the tests:
+Or send requests manually:
 
 ```bash
-npm run test
-```
+# Obtain a short-lived opaque access token
+ACCESS_TOKEN=$(curl -sS -X POST "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/token" \
+  -u "${APP_CLIENT_ID}:${APP_CLIENT_SECRET}" \
+  -d "grant_type=client_credentials" | jq -r '.access_token')
 
-## Example Requests
-
-For additional examples, including negative test cases,
-see the [oauth-client-credentials.feature](./test/integration/features/oauth-client-credentials.feature) file.
-
-### OAuth Bearer Token (RFC 6749)
-
-First obtain a short-lived opaque access token using the token endpoint. Instructions for how to find
-application credentials can be found [here](https://cloud.google.com/apigee/docs/api-platform/publish/creating-apps-surface-your-api#view-api-key).
-If the deployment has been successfully executed, you will see the `oauth-client-credentials-app` created for testing purposes.
-
-```bash
-curl -v POST https://$APIGEE_HOST/v1/samples/oauth-client-credentials/token -u $APP_CLIENT_ID:$APP_CLIENT_SECRET -d "grant_type=client_credentials"
-```
-
-> _Note: Under normal circumstances, avoid providing secrets on the command itself using `-u`_
-
-Copy the value of the `access_token` property from the response body of the previous request and include it in the following request:
-
-```bash
-curl -v GET https://$APIGEE_HOST/v1/samples/oauth-client-credentials/resource -H "Authorization: Bearer access_token"
+# Access the protected resource
+curl -i "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/resource" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}"
 ```
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, first source your `env.sh` script, and then run
+To remove the developer app, developer, API product, and proxy, source `env.sh` and run:
 
 ```bash
-./clean-up-oauth-client-credentials
+./clean-up-oauth-client-credentials.sh
 ```
