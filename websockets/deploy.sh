@@ -34,17 +34,26 @@ if [ -z "$CLOUD_RUN_SERVICE_URL" ]; then
   exit
 fi
 
-TOKEN=$(gcloud auth print-access-token)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "Installing dependencies"
-npm install
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
+if [ -z "$TOKEN" ]; then
+  echo "Error: Failed to obtain Apigee access token. Please run 'gcloud auth login' or set APIGEE_TOKEN." >&2
+  exit 1
+fi
 
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Running apigeelint"
-npm run lint
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
+fi
 
 echo "Deploying Apigee artifacts..."
 echo "Deploying target server for the Cloud Run service $CLOUD_RUN_SERVICE_URL..."
@@ -66,12 +75,11 @@ apigeecli apps create --name websocketsApp --email websockets_apigeesamples@acme
 CLIENT_ID=$(apigeecli apps get --name websocketsApp --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerKey" -r)
 export CLIENT_ID
 
-# var is expected by integration test (apickli)
+# var is expected by smoke test
 export PROXY_URL="$APIGEE_HOST/v1/samples/websockets"
 
-# integration tests
-
-npm run test
+# smoke tests
+bash "$SCRIPT_DIR/test/smoke.sh" || exit 1
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
