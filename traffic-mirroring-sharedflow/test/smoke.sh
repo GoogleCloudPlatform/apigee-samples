@@ -43,7 +43,7 @@ if [ "$STATUS" != "200" ]; then
 fi
 
 echo "2. Verifying response is non-blocking (< 1.5s despite 2s mirror delay)..."
-METRICS=$(curl -sS --max-time 10 -o "$BODY_FILE" -w "%{http_code} %{time_total}" -H "Content-Type: application/json" "$URL")
+METRICS=$(LC_ALL=C curl -sS --max-time 10 -o "$BODY_FILE" -w "%{http_code} %{time_total}" -H "Content-Type: application/json" "$URL")
 STATUS="${METRICS%% *}"
 DURATION="${METRICS#* }"
 if [ "$STATUS" != "200" ]; then
@@ -51,7 +51,11 @@ if [ "$STATUS" != "200" ]; then
   cat "$BODY_FILE" >&2
   exit 1
 fi
-if ! awk -v d="$DURATION" 'BEGIN { exit !(d < 1.5) }'; then
+if [[ ! "$DURATION" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+  echo "FAIL [non-blocking]: invalid duration value: '$DURATION'" >&2
+  exit 1
+fi
+if ! LC_ALL=C awk -v d="$DURATION" 'BEGIN { exit !(d < 1.5) }'; then
   echo "FAIL [non-blocking]: response took ${DURATION}s (>= 1.5s), suggesting blocking on mirror request" >&2
   exit 1
 fi

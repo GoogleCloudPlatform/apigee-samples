@@ -47,12 +47,20 @@ if [ -z "$TOKEN" ]; then
 fi
 
 echo "Deploying Traffic Mirroring Shared Flow"
-REV=$(apigeecli sharedflows create bundle -f "$SCRIPTPATH/sharedflowbundle" -n traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
+REV=$(apigeecli sharedflows create bundle -f "$SCRIPTPATH/sharedflowbundle" -n traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r 'try (.revision // empty) catch empty')
+if [ -z "$REV" ]; then
+  echo "Error: Failed to obtain revision for traffic-mirroring shared flow." >&2
+  exit 1
+fi
 apigeecli sharedflows deploy --wait --name traffic-mirroring --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
 
 echo " "
 echo "Deploying Example Proxy"
-REV=$(apigeecli apis create bundle -f "$SCRIPTPATH/example-proxy/apiproxy" -n traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
+REV=$(apigeecli apis create bundle -f "$SCRIPTPATH/example-proxy/apiproxy" -n traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r 'try (.revision // empty) catch empty')
+if [ -z "$REV" ]; then
+  echo "Error: Failed to obtain revision for traffic-mirror-example proxy." >&2
+  exit 1
+fi
 apigeecli apis deploy --wait --name traffic-mirror-example --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
 
 "$SCRIPTPATH/test/smoke.sh"

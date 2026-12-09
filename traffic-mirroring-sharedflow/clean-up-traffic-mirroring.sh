@@ -50,7 +50,7 @@ while IFS= read -r rev; do
   if [ -n "$rev" ]; then
     apigeecli apis undeploy --name traffic-mirror-example --env "$APIGEE_ENV" --rev "$rev" --org "$PROJECT" --token "$TOKEN" --disable-check
   fi
-done < <(printf '%s' "$PROXY_DEPLOYS" | jq -r 'if type == "object" and (.deployments | type == "array") then .deployments[].revision // empty else empty end')
+done < <(printf '%s' "$PROXY_DEPLOYS" | jq -r 'try (if type == "object" and (.deployments | type == "array") then .deployments[] | select(type == "object") | (.revision // empty) else empty end) catch empty')
 if apigeecli apis get --name traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
   apigeecli apis delete --name traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check
 else
@@ -63,7 +63,7 @@ while IFS= read -r rev; do
   if [ -n "$rev" ]; then
     apigeecli sharedflows undeploy --name traffic-mirroring --env "$APIGEE_ENV" --rev "$rev" --org "$PROJECT" --token "$TOKEN" --disable-check
   fi
-done < <(printf '%s' "$SF_DEPLOYS" | jq -r 'if type == "object" and (.deployments | type == "array") then .deployments[].revision // empty else empty end')
+done < <(printf '%s' "$SF_DEPLOYS" | jq -r 'try (if type == "object" and (.deployments | type == "array") then .deployments[] | select(type == "object") | (.revision // empty) else empty end) catch empty')
 if apigeecli sharedflows get --name traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
   apigeecli sharedflows delete --name traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check
 else
