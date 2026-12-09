@@ -54,7 +54,7 @@ if [ "$STATUS" != "204" ] && [ "$STATUS" != "200" ]; then
   echo "FAIL [cors-preflight]: expected 204 or 200, got $STATUS" >&2
   exit 1
 fi
-if ! grep -qi '^access-control-allow-origin: \*' "$HDR_FILE"; then
+if ! grep -qi '^access-control-allow-origin:[[:space:]]*\*' "$HDR_FILE"; then
   echo "FAIL [cors-preflight]: expected Access-Control-Allow-Origin: *" >&2
   cat "$HDR_FILE" >&2
   exit 1
