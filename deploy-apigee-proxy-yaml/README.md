@@ -11,7 +11,7 @@ For the legacy Maven-based pipeline, see [deploy-apigee-proxy](../deploy-apigee-
 * `cloudbuild.yaml`: Four-step Cloud Build pipeline that stages the parameterized template, imports a new proxy revision with `gcloud apigee apis import --from-template`, deploys and waits for `READY` state with `gcloud apigee apis deploy`, and runs `./test/smoke.sh` when `_APIGEE_HOST` is provided.
 * `deploy-apigee-proxy-yaml.sh`: Convenience script that enables Cloud Build if needed and triggers `gcloud builds submit`.
 * `test/smoke.sh`: Zero-dependency `curl` smoke test verifying HTTP `200`, JSON output, and response security headers.
-* `clean-up-deploy-apigee-proxy-yaml.sh`: Pure `gcloud` idempotent cleanup script that undeploys and deletes `sample-hello-cicd-yaml`.
+* `clean-up-deploy-apigee-proxy-yaml.sh`: Pure `gcloud` idempotent cleanup script that removes active deployments and deletes `sample-hello-cicd-yaml`.
 
 ## Prerequisites
 

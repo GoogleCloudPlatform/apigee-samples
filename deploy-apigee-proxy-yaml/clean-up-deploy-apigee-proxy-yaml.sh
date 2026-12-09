@@ -15,8 +15,8 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "${PROJECT:-}" ]; then
-  echo "No PROJECT variable set" >&2
+if [ -z "${PROJECT:-}" ] || [[ "$PROJECT" == \<*\> ]]; then
+  echo "Error: Please configure and source env.sh with your actual PROJECT before running." >&2
   exit 1
 fi
 

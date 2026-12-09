@@ -16,8 +16,9 @@ set -euo pipefail
 # limitations under the License.
 
 for var in PROJECT APIGEE_ENV APIGEE_HOST; do
-  if [ -z "${!var:-}" ]; then
-    echo "No $var variable set" >&2
+  val="${!var:-}"
+  if [ -z "$val" ] || [[ "$val" == \<*\> ]]; then
+    echo "Error: Please configure $var in env.sh with your actual value before running." >&2
     exit 1
   fi
 done
