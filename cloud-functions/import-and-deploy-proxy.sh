@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023-2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,41 +15,89 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-PROXY_NAME=cloud-function-http-trigger
-
-import_and_deploy_apiproxy() {
-    local proxy_name=$1 SA=$2 TOKEN
-    TOKEN=$(gcloud auth print-access-token)
-    echo "Import and deploy the proxy bundle..."
-    apigeecli apis create bundle -f "./bundle/${proxy_name}/apiproxy" -n "$proxy_name" --org "$APIGEE_PROJECT" --token "$TOKEN" --disable-check
-    apigeecli apis deploy --wait --name "$proxy_name" --ovr --org "$APIGEE_PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --sa "$SA" --disable-check
-}
-
-MISSING_ENV_VARS=()
-[[ -z "$APIGEE_PROJECT" ]] && MISSING_ENV_VARS+=('APIGEE_PROJECT')
-[[ -z "$APIGEE_ENV" ]] && MISSING_ENV_VARS+=('APIGEE_ENV')
-[[ -z "$APIGEE_HOST" ]] && MISSING_ENV_VARS+=('APIGEE_HOST')
-[[ -z "$CLOUD_FUNCTIONS_REGION" ]] && MISSING_ENV_VARS+=('CLOUD_FUNCTIONS_REGION')
-[[ -z "$CLOUD_FUNCTIONS_PROJECT" ]] && MISSING_ENV_VARS+=('CLOUD_FUNCTIONS_PROJECT')
-[[ -z "$CLOUD_FUNCTION_NAME" ]] && MISSING_ENV_VARS+=('CLOUD_FUNCTION_NAME')
-
-[[ ${#MISSING_ENV_VARS[@]} -ne 0 ]] && {
-    printf -v joined '%s,' "${MISSING_ENV_VARS[@]}"
-    printf "You must set these environment variables: %s\n" "${joined%,}"
+for var in APIGEE_PROJECT APIGEE_ENV APIGEE_HOST CLOUD_FUNCTIONS_REGION CLOUD_FUNCTIONS_PROJECT CLOUD_FUNCTION_NAME; do
+  if [ -z "${!var:-}" ]; then
+    echo "You must set environment variable: $var" >&2
     exit 1
-}
+  fi
+done
 
-echo "Running apigeelint"
-node_modules/apigeelint/cli.js --profile apigeex -e TD002,TD004 -s "./bundle/${PROXY_NAME}/apiproxy" -f table.js
+for cmd in gcloud curl jq awk; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
 
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-PROXY_SA_NAME=proxy-apigee-sample-sa-1
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="cloud-function-http-trigger"
+PROXY_SA_NAME="${PROXY_SA_NAME:-proxy-apigee-sample-sa-1}"
 PROXY_SA_EMAIL="${PROXY_SA_NAME}@${APIGEE_PROJECT}.iam.gserviceaccount.com"
 
-import_and_deploy_apiproxy "$PROXY_NAME" "$PROXY_SA_EMAIL"
+CF_URL=$(gcloud functions describe "$CLOUD_FUNCTION_NAME" \
+  --gen2 \
+  --region="$CLOUD_FUNCTIONS_REGION" \
+  --project="$CLOUD_FUNCTIONS_PROJECT" \
+  --format="value(serviceConfig.uri)")
+
+if [ -z "$CF_URL" ]; then
+  echo "Failed to resolve URL for Cloud Function $CLOUD_FUNCTION_NAME in $CLOUD_FUNCTIONS_REGION." >&2
+  exit 1
+fi
+
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
+mkdir -p "$TMP_DIR/features"
+cp "$SCRIPT_DIR/template.yaml" "$TMP_DIR/template.yaml"
+awk -v target_url="$CF_URL" '
+  { sub(/\r$/, "") }
+  /^[[:space:]]*default:[[:space:]]*TARGET_URL_TO_SET[[:space:]]*$/ {
+    sub(/TARGET_URL_TO_SET/, target_url)
+  }
+  { print }
+' "$SCRIPT_DIR/features/cloud-functions.yaml" >"$TMP_DIR/features/cloud-functions.yaml"
+
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$APIGEE_PROJECT" \
+  --from-template="$TMP_DIR/template.yaml" \
+  --format="value(revision)")
+
+gcloud beta apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$APIGEE_PROJECT" \
+  --service-account="$PROXY_SA_EMAIL" \
+  --override
+
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$APIGEE_PROJECT" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
+fi
+
+CF_URL="$CF_URL" "$SCRIPT_DIR/test/smoke.sh"
 
 echo " "
-echo "The proxy is deployed. "
+echo "The proxy is deployed!"
+echo "Test it with:"
+echo "curl -i \"https://${APIGEE_HOST%/}/v1/samples/cloud-function-http-trigger/hello-sample\""
