@@ -12,7 +12,6 @@ This sample demonstrates how Apigee can secure your [gRPC-Web](https://github.co
     * unzip
     * curl
     * jq
-    * npm
     * docker
     * protoc
     * xxd
@@ -82,11 +81,15 @@ Now that the Cloud Run service is deployed, let's build the Apigee proxy
 
 This will compile and build the Java [callout](../grpc-web/callout) to create a jar file which gets copied over to the proxy resources. The proxy will then be deployed to Apigee.
 
-Execute the cURL commands as prompted by the script
+Execute the smoke test or the cURL commands prompted by the script:
 
-First command should return a 200 response as its not a threat request.
+```bash
+./test/smoke.sh
+```
 
-However the second command should return a 400 response as it is a threat request.
+First request should return a 200 response as its not a threat request.
+
+However the second request should return a 400 response as it is a threat request.
 
 ## Cleanup
 
