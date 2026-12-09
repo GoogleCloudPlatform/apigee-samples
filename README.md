@@ -10,7 +10,6 @@
   - [ADK Samples with Apigee](#adk-samples-with-apigee)
     - [Prerequisites](#prerequisites)
     - [Samples](#samples-1)
-  - [Apigee and Model Context Protocol (MCP)](#apigee-and-model-context-protocol-mcp)
   - [Apigee API hub plugins](#apigee-api-hub-plugins)
   - [Modifying a sample proxy](#modifying-a-sample-proxy)
   - [Ask questions on the Community Forum](#ask-questions-on-the-community-forum)
@@ -140,14 +139,6 @@ You will need a GCP project with the following services enabled and provisioned:
 | [adk-auto-insurance-agent](adk-auto-insurance-agent) | A virtual assistant for auto insurance that uses Apigee API hub to provide APIs as tools. |
 
 For more information on ADK's Apigee API hub and Application Integration toolsets, see the [documentation](https://google.github.io/adk-docs/tools/google-cloud-tools/).
-
-## <a name="apigee-mcp-samples"></a>Apigee and Model Context Protocol (MCP)
-
-The [Model Context Protocol (MCP)](https://github.com/modelcontext/specification) standardizes how Large Language Models (LLMs) interact with external tools and APIs. Apigee can act as a powerful MCP provider, exposing managed APIs as tools for LLMs. This allows AI agents to leverage existing enterprise APIs securely and reliably through Apigee's governance and traffic management capabilities. The sample in this section demonstrates how to integrate Apigee with MCP.
-
-|     | Sample                   | Description                                                                                                                                                                                                                                                 | Open Notebook                                                                                                                                         |
-| --- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | [apigee-mcp](apigee-mcp) | Illustrates Apigee's role in the MCP ecosystem. Features an MCP server that discovers API specs from Apigee API hub, dynamically creates tools for LLMs, and exposes them through Apigee. An example CRM agent notebook demonstrates consuming these tools. | [![notebook](https://github.com/GoogleCloudPlatform/apigee-samples/blob/main/images/icon32.png?raw=true)](./apigee-mcp/notebooks/crm-agent-mcp.ipynb) |
 
 ## <a name="apigee-apihub-plugin-samples"></a>Apigee API hub plugins
 
