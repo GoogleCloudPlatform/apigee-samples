@@ -1,0 +1,123 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: cloud-logging
+displayName: Cloud Logging
+type: feature
+description: Injects proxy revision header, logs structured JSON entries asynchronously to Google Cloud Logging in PostClientFlow, and sanitizes faults.
+endpoints:
+  - name: default
+    basePath: /v1/samples/cloud-logging
+    routes:
+      - name: default
+        target: default
+    flows:
+      - name: PostFlow
+        mode: Response
+        steps:
+          - name: AM-Inject-Proxy-Revision-Header
+    postClientFlow:
+      name: PostClientFlow
+      mode: Response
+      steps:
+        - name: ML-CloudLogging
+    defaultFaultRule:
+      name: default-fault-rule
+      alwaysEnforce: true
+      steps:
+        - name: AM-Inject-Proxy-Revision-Header
+        - name: AM-HandleFault
+policies:
+  - name: AM-Inject-Proxy-Revision-Header
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Inject-Proxy-Revision-Header
+        DisplayName: AM-Inject-Proxy-Revision-Header
+        AssignVariable:
+          - Name: log_trace_id
+            Template: '{firstnonnull(request.header.x-trace-id,messageid)}'
+          - Name: log_response_reason
+            Template: "{firstnonnull(response.reason.phrase,'OK')}"
+        Set:
+          Headers:
+            Header:
+              metadata:
+                name: apiproxy
+              _text: '{apiproxy.name} r{apiproxy.revision}'
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+  - name: ML-CloudLogging
+    type: MessageLogging
+    content:
+      MessageLogging:
+        metadata:
+          async: 'false'
+          continueOnError: 'true'
+          enabled: 'true'
+          name: ML-CloudLogging
+        DisplayName: ML-CloudLogging
+        CloudLogging:
+          LogName: projects/{organization.name}/logs/apigee
+          Message:
+            metadata:
+              contentType: application/json
+            _text: '{"organization":"{organization.name}","environment":"{environment.name}","proxy":"{apiproxy.name}","verb":"{request.verb}","trace_id":"{escapeJSON(log_trace_id)}","response.code":"{response.status.code}","response.reason":"{escapeJSON(log_response_reason)}","response.content":"{escapeJSON(message.content)}","literal_value":"Hi! I am a literal value"}'
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response

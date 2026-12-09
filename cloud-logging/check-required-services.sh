@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,15 +15,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-source ./lib/utils.sh
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
+fi
 
-check_shell_variables
+if ! command -v gcloud >/dev/null 2>&1; then
+  echo "Required command not found: gcloud" >&2
+  exit 1
+fi
 
-SERVICES_OF_INTEREST=("logging.googleapis.com")
-for svc in "${SERVICES_OF_INTEREST[@]}"; do
-  if gcloud services list --enabled --project "$PROJECT" --format="value(config.name)" --filter="config.name=$svc" >/dev/null; then
-    printf "%s ENABLED\n" "$svc"
-  else
-    printf "%s NOT ENABLED\n" "$svc"
-  fi
-done
+svc="logging.googleapis.com"
+if [ -n "$(gcloud services list --enabled --project="$PROJECT" --filter="config.name=$svc" --format="value(config.name)")" ]; then
+  echo "$svc ENABLED"
+else
+  echo "$svc NOT ENABLED"
+fi

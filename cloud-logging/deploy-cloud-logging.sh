@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023-2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,60 +15,124 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-SA_BASE="example-cloudlogger-sa-"
-# shellcheck disable=SC2034
-PROXY_NAME="sample-cloud-logging"
-# shellcheck disable=SC2034
-scriptid="deploy-cloud-logging"
-
-source ./lib/utils.sh
-
-# ====================================================================
-
-check_shell_variables
-
-# shellcheck disable=SC2034
-TOKEN=$(gcloud auth print-access-token)
-
-# check and maybe enable services
-SERVICES_OF_INTEREST=("logging.googleapis.com")
-for svc in "${SERVICES_OF_INTEREST[@]}"; do
-  if gcloud services list --enabled --project "$PROJECT" --format="value(config.name)" --filter="config.name=$svc" >/dev/null; then
-    printf "%s is already enabled in the project...\n" "$svc"
-  else
-    printf "Attempting to enable %s...\n" "$svc"
-    if gcloud services enable logging --project="$PROJECT"; then
-      printf "  done.\n"
-    else
-      printf "%s is not enabled, and the attempt to enable it failed. Cannot proceed.\n" "$svc"
-      exit 1
-    fi
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
   fi
 done
 
-# Creating and deleting an SA by the same name, repeatedly, can cause problems.
-# This uses a random factor to uniquify the SA name.
-# shellcheck disable=SC2002
-rand_string=$(cat /dev/urandom | LC_CTYPE=C tr -cd '[:alnum:]' | head -c 6)
-SA_NAME="${SA_BASE}${rand_string}"
+for cmd in gcloud curl jq awk od; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
 
-create_service_account_and_grant_logWriter_role "$SA_NAME"
-# the above implicitly sets SA_EMAIL
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SA_BASE="example-cloudlogger-sa-"
+PROXY_NAME="sample-cloud-logging"
+SA_FILE="$SCRIPT_DIR/.sa_name"
 
-maybe_install_apigeecli
+gcloud config set project "$PROJECT"
 
-printf "Creating and Deploying Apigee sample-cloud-logging proxy...\n"
-maybe_import_and_deploy ./apiproxy "$SA_EMAIL" "force"
-
-# wait outside of the fn, in case there were multiple deploys
-# shellcheck disable=SC2154
-if [[ $need_wait -eq 1 ]]; then
-  printf "Waiting...\n"
-  wait
+if [ -z "$(gcloud services list --enabled --project="$PROJECT" --filter="config.name=logging.googleapis.com" --format="value(config.name)")" ]; then
+  echo "Enabling logging.googleapis.com..."
+  gcloud services enable logging.googleapis.com --project="$PROJECT"
+else
+  echo "logging.googleapis.com is already enabled."
 fi
 
-printf "\nAll the Apigee artifacts are successfully deployed!\n\n"
-printf "Generate some calls with:\n"
-printf "  curl -i https://%s/v1/samples/cloud-logging\n\n" "$APIGEE_HOST"
-printf "After that, make sure you read the logs from Cloud Logging with\n"
-printf "  gcloud logging read \"logName=projects/%s/logs/apigee\"\n" "$PROJECT"
+SA_NAME=""
+if [ -f "$SA_FILE" ]; then
+  CANDIDATE=$(tr -d '[:space:]' <"$SA_FILE")
+  if [ -n "$CANDIDATE" ] && gcloud iam service-accounts describe "${CANDIDATE}@${PROJECT}.iam.gserviceaccount.com" --project="$PROJECT" >/dev/null 2>&1; then
+    SA_NAME="$CANDIDATE"
+    echo "Reusing existing service account ${SA_NAME}@${PROJECT}.iam.gserviceaccount.com..."
+  fi
+fi
+
+if [ -z "$SA_NAME" ]; then
+  # Use a unique suffix to avoid cached tokens from deleted/recreated SAs with the same email.
+  RAND_HEX=$(od -An -tx1 -N3 /dev/urandom | tr -d ' \n')
+  SA_NAME="${SA_BASE}${RAND_HEX}"
+  SA_EMAIL="${SA_NAME}@${PROJECT}.iam.gserviceaccount.com"
+  echo "Creating service account $SA_EMAIL..."
+  gcloud iam service-accounts create "$SA_NAME" \
+    --display-name="Apigee Sample Cloud Logging SA" \
+    --project="$PROJECT"
+  printf "%s\n" "$SA_NAME" >"$SA_FILE"
+else
+  SA_EMAIL="${SA_NAME}@${PROJECT}.iam.gserviceaccount.com"
+fi
+
+echo "Granting roles/logging.logWriter to $SA_EMAIL..."
+IAM_BOUND=false
+attempts=0
+while ((attempts < 12)); do
+  if gcloud projects add-iam-policy-binding "$PROJECT" \
+    --member="serviceAccount:${SA_EMAIL}" \
+    --role="roles/logging.logWriter" \
+    --condition=None \
+    --quiet >/dev/null 2>&1; then
+    IAM_BOUND=true
+    break
+  fi
+  echo "Waiting for service account propagation before retrying IAM binding..."
+  sleep 5
+  attempts=$((attempts + 1))
+done
+if [ "$IAM_BOUND" != "true" ]; then
+  echo "Failed to bind roles/logging.logWriter for $SA_EMAIL on $PROJECT." >&2
+  exit 1
+fi
+
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$PROJECT" \
+  --from-template="$SCRIPT_DIR/template.yaml" \
+  --format="value(revision)")
+
+gcloud beta apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$PROJECT" \
+  --service-account="$SA_EMAIL" \
+  --override
+
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$PROJECT" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
+fi
+
+"$SCRIPT_DIR/test/smoke.sh"
+
+PROXY_URL="https://${APIGEE_HOST%/}/v1/samples/cloud-logging"
+echo " "
+echo "All the Apigee artifacts are successfully deployed!"
+echo " "
+echo "Generate calls with:"
+echo "  curl -i \"$PROXY_URL\""
+echo " "
+echo "Read the logs from Cloud Logging with:"
+echo "  gcloud logging read \"logName=projects/${PROJECT}/logs/apigee\" --project=\"$PROJECT\" --limit=5"

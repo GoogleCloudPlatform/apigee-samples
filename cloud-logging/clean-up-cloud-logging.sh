@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023-2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,80 +15,88 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
+fi
+
+for cmd in gcloud jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SA_BASE="example-cloudlogger-sa-"
 PROXY_NAME="sample-cloud-logging"
 
-delete_apiproxy() {
-  local proxy_name=$1
-  local ENVNAME REV OUTFILE NUM_DEPLOYS
-  printf "Checking Proxy %s\n" "${proxy_name}"
-  if apigeecli apis get --name "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
-    OUTFILE=$(mktemp /tmp/apigee-samples.apigeecli.out.XXXXXX)
-    if apigeecli apis listdeploy --name "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check >"$OUTFILE" 2>&1; then
-      NUM_DEPLOYS=$(jq -r '.deployments | length' "$OUTFILE")
-      if [[ $NUM_DEPLOYS -ne 0 ]]; then
-        echo "Undeploying ${proxy_name}"
-        for ((i = 0; i < NUM_DEPLOYS; i++)); do
-          ENVNAME=$(jq -r ".deployments[$i].environment" "$OUTFILE")
-          REV=$(jq -r ".deployments[$i].revision" "$OUTFILE")
-          apigeecli apis undeploy --name "${proxy_name}" --env "$ENVNAME" --rev "$REV" --org "$PROJECT" --token "$TOKEN" --disable-check
-        done
-      else
-        printf "  There are no deployments of %s to remove.\n" "${proxy_name}"
+gcloud config set project "$PROJECT"
+
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT" >/dev/null 2>&1; then
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$PROJECT" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$PROJECT"
       fi
-    fi
-    [[ -f "$OUTFILE" ]] && rm "$OUTFILE"
-
-    echo "Deleting proxy ${proxy_name}"
-    apigeecli apis delete --name "${proxy_name}" --org "$PROJECT" --token "$TOKEN" --disable-check
-
-  else
-    printf "  The proxy %s does not exist.\n" "${proxy_name}"
+    done <<<"$DEPLOYMENTS"
   fi
-}
-
-# ====================================================================
-
-MISSING_ENV_VARS=()
-[[ -z "$PROJECT" ]] && MISSING_ENV_VARS+=('PROJECT')
-[[ -z "$APIGEE_ENV" ]] && MISSING_ENV_VARS+=('APIGEE_ENV')
-
-[[ ${#MISSING_ENV_VARS[@]} -ne 0 ]] && {
-  printf -v joined '%s,' "${MISSING_ENV_VARS[@]}"
-  printf "You must set these environment variables: %s\n" "${joined%,}"
-  exit 1
-}
-
-TOKEN=$(gcloud auth print-access-token)
-
-maybe_install_apigeecli
-
-delete_apiproxy "${PROXY_NAME}"
-
-printf "Removing IAM Policy Bindings\n"
-ROLES_OF_INTEREST=("roles/logging.logWriter")
-for role in "${ROLES_OF_INTEREST[@]}"; do
-  printf "Checking role %s\n" "$role"
-  # shellcheck disable=SC2207
-  members=($(gcloud projects get-iam-policy "$PROJECT" --format=json |
-    jq --arg r "$role" '.bindings[] | select( .role == $r )' | jq --arg prefix "$SA_BASE" '.members[] | select(contains("serviceAccount:") and contains($prefix))' | sed -e 's/"//g'))
-
-  for member in "${members[@]}"; do
-    printf "  Removing IAM binding for %s\n" "$member"
-    gcloud projects remove-iam-policy-binding "${PROJECT}" \
-      --member="$member" \
-      --role="$role" >>/dev/null
-  done
-done
-
-printf "Checking service account(s)\n"
-mapfile -t ARR < <(gcloud iam service-accounts list --project "$PROJECT" --format="value(email)" | grep $SA_BASE)
-if [[ ${#ARR[@]} -gt 0 ]]; then
-  for sa in "${ARR[@]}"; do
-    printf "Deleting service account %s\n" "${sa}"
-    gcloud --quiet iam service-accounts delete "${sa}" --project "$PROJECT"
-  done
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$PROJECT" --quiet
 else
-  printf "  No service accounts to delete.\n"
+  echo "Proxy $PROXY_NAME does not exist."
 fi
-[[ -f "./.sa_name" ]] && rm -f ./.sa_name
+
+echo "Checking roles/logging.logWriter IAM bindings for ${SA_BASE}*..."
+MEMBERS=$(gcloud projects get-iam-policy "$PROJECT" --format=json |
+  jq -r --arg prefix "$SA_BASE" '
+    (.bindings // [])[]
+    | select(.role == "roles/logging.logWriter" and (.condition == null))
+    | (.members // [])[]
+    | select(startswith("serviceAccount:") and contains($prefix))
+  ')
+
+if [ -n "$MEMBERS" ]; then
+  while IFS= read -r member; do
+    if [ -n "$member" ]; then
+      echo "Removing roles/logging.logWriter binding for $member..."
+      gcloud projects remove-iam-policy-binding "$PROJECT" \
+        --member="$member" \
+        --role="roles/logging.logWriter" \
+        --condition=None \
+        --quiet >/dev/null
+    fi
+  done <<<"$MEMBERS"
+else
+  echo "No matching IAM bindings found."
+fi
+
+echo "Checking service accounts matching ${SA_BASE}*..."
+SAS=$(gcloud iam service-accounts list \
+  --project="$PROJECT" \
+  --filter="email:${SA_BASE}*" \
+  --format="value(email)" 2>/dev/null || true)
+
+if [ -n "$SAS" ]; then
+  while IFS= read -r sa; do
+    if [ -n "$sa" ]; then
+      echo "Deleting service account $sa..."
+      gcloud iam service-accounts delete "$sa" --project="$PROJECT" --quiet
+    fi
+  done <<<"$SAS"
+else
+  echo "No matching service accounts found."
+fi
+
+rm -f "$SCRIPT_DIR/.sa_name" "$SCRIPT_DIR/.apiproxy.shasum"
+
+echo "Cleanup complete!"
