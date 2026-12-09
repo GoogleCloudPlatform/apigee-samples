@@ -60,7 +60,7 @@ echo "Checking roles/logging.logWriter IAM bindings for ${SA_BASE}*..."
 MEMBERS=$(gcloud projects get-iam-policy "$PROJECT" --format=json |
   jq -r --arg prefix "$SA_BASE" '
     (.bindings // [])[]
-    | select(.role == "roles/logging.logWriter")
+    | select(.role == "roles/logging.logWriter" and (.condition == null))
     | (.members // [])[]
     | select(startswith("serviceAccount:") and contains($prefix))
   ')
@@ -72,6 +72,7 @@ if [ -n "$MEMBERS" ]; then
       gcloud projects remove-iam-policy-binding "$PROJECT" \
         --member="$member" \
         --role="roles/logging.logWriter" \
+        --condition=None \
         --quiet >/dev/null
     fi
   done <<<"$MEMBERS"

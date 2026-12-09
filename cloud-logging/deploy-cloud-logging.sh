@@ -73,6 +73,7 @@ while ((attempts < 12)); do
   if gcloud projects add-iam-policy-binding "$PROJECT" \
     --member="serviceAccount:${SA_EMAIL}" \
     --role="roles/logging.logWriter" \
+    --condition=None \
     --quiet >/dev/null 2>&1; then
     IAM_BOUND=true
     break
