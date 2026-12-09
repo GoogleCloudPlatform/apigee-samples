@@ -36,7 +36,6 @@ The WebSockets connection is closed when:
     * unzip
     * curl
     * jq
-    * npm
     * docker
 
 5. Make sure that the following GCP APIs are enabled:
@@ -172,10 +171,16 @@ source ./env.sh
 
 The script that deploys the Apigee API proxy, should have printed the proxy URL and API keys you will need to call the websockets API. If we open the Debug tool inside of Apigee we should be able to see that Apigee is receiving the request from the client and upgrading the protocol from HTTP to Websockets and sending the HTTP status code 101 (switching protocols). You will see this request in the Debug tool for every new connection that is opened. Any subsequent messages won’t show in the tool, since they are being transferred over websockets.
 
+To re-run the automated smoke test (with `PROXY_URL` and `CLIENT_ID` exported):
+
+```bash
+./test/smoke.sh
+```
+
 To call the API manually use wscat or another websockets client:
 
 ```bash
-wscat -c wss://$PROXY_URL?apikey=$CLIENT_ID_1
+wscat -c "wss://$PROXY_URL?apikey=$CLIENT_ID"
 ```
 
 ## Cleanup
