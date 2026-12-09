@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,128 +15,213 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-PROXY_NAME=apiproduct-operations
-OAUTH_CC_PROXY_NAME=apiproduct-operations-oauth2
-
-create_apiproduct() {
-  local product_name=$1
-  local ops_file="./configuration-data/operations-defn-${product_name}.json"
-  if apigeecli products get --name "${product_name}" --org "$PROJECT" --token "$TOKEN" --disable-check >>/dev/null 2>&1; then
-    printf "  The apiproduct %s already exists!\n" "${product_name}"
-  else
-    [[ ! -f "$ops_file" ]] && printf "missing operations definition file %s\n" "$ops_file" && exit 1
-    apigeecli products create --name "${product_name}" --display-name "${product_name}" \
-      --opgrp "$ops_file" \
-      --envs "$APIGEE_ENV" --approval auto \
-      --org "$PROJECT" --token "$TOKEN" --disable-check
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
   fi
-}
+done
 
-create_app() {
-  local product_name=$1
-  local developer=$2
-  local app_name=${product_name}-app
-  local KEYPAIR
-
-  local NUM_APPS
-  NUM_APPS=$(apigeecli apps get --name "${app_name}" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r .'| length')
-  if [[ $NUM_APPS -eq 0 ]]; then
-    mapfile -t KEYPAIR < <(apigeecli apps create --name "${app_name}" --email "${developer}" --prods "${product_name}" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r ".credentials[0] | .consumerKey,.consumerSecret")
-  else
-    # must not echo here, it corrupts the return value of the function.
-    # printf "  The app %s already exists!\n" ${app_name}
-    mapfile -t KEYPAIR < <(apigeecli apps get --name "${app_name}" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r ".[0].credentials[0] | .consumerKey,.consumerSecret")
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
   fi
-  echo "${KEYPAIR[@]}"
-}
+done
 
-import_and_deploy_apiproxy() {
-  local proxy_name=$1
-  REV=$(apigeecli apis create bundle -f "./bundles/${proxy_name}/apiproxy" -n "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-  apigeecli apis deploy --wait --name "$proxy_name" --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
-}
-
-[[ -z "$PROJECT" ]] && echo "No PROJECT variable set" && exit 1
-[[ -z "$APIGEE_ENV" ]] && echo "No APIGEE_ENV variable set" && exit 1
-[[ -z "$APIGEE_HOST" ]] && echo "No APIGEE_HOST variable set" && exit 1
-
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing dependencies"
-npm install
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Running apigeelint"
-node_modules/apigeelint/cli.js -s ./bundles/apiproduct-operations-oauth2/apiproxy -f table.js
-node_modules/apigeelint/cli.js -s ./bundles/apiproduct-operations/apiproxy -f table.js
-
-echo "Configuring Apigee artifacts..."
-
-echo "Importing and Deploying the Apigee proxies..."
-import_and_deploy_apiproxy "$PROXY_NAME"
-import_and_deploy_apiproxy "$OAUTH_CC_PROXY_NAME"
-
-echo "Creating API Products"
-create_apiproduct "apiproduct-operations-viewer"
-create_apiproduct "apiproduct-operations-creator"
-create_apiproduct "apiproduct-operations-admin"
-
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="apiproduct-operations"
+OAUTH_CC_PROXY_NAME="apiproduct-operations-oauth2"
 DEVELOPER_EMAIL="${PROXY_NAME}-apigeesamples@acme.com"
-printf "Creating Developer %s\n" "${DEVELOPER_EMAIL}"
-if apigeecli developers get --email "${DEVELOPER_EMAIL}" --org "$PROJECT" --token "$TOKEN" --disable-check >>/dev/null 2>&1; then
-  printf "  The developer already exists.\n"
-else
-  apigeecli developers create --user "${DEVELOPER_EMAIL}" --email "${DEVELOPER_EMAIL}" \
-    --first APIProduct --last SampleDeveloper \
-    --org "$PROJECT" --token "$TOKEN" --disable-check
+
+gcloud config set project "$PROJECT"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-echo "Checking and possibly Creating Developer Apps"
-# shellcheck disable=SC2046,SC2162
-IFS=$' ' read -a VIEWER_CLIENT_CREDS <<<$(create_app "apiproduct-operations-viewer" "${DEVELOPER_EMAIL}")
-# shellcheck disable=SC2046,SC2162
-IFS=$' ' read -a CREATOR_CLIENT_CREDS <<<$(create_app "apiproduct-operations-creator" "${DEVELOPER_EMAIL}")
-# shellcheck disable=SC2046,SC2162
-IFS=$' ' read -a ADMIN_CLIENT_CREDS <<<$(create_app "apiproduct-operations-admin" "${DEVELOPER_EMAIL}")
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
 
-# Must export. These vars are all expected by the integration tests (apickli).
+import_and_deploy_proxy() {
+  local proxy_name="$1"
+  local template_path="$SCRIPT_DIR/proxies/${proxy_name}/template.yaml"
+  echo "Importing and deploying $proxy_name from Apigee Feature Template..."
+  local rev
+  rev=$(gcloud apigee apis import "$proxy_name" \
+    --organization="$PROJECT" \
+    --from-template="$template_path" \
+    --format="value(revision)")
+
+  gcloud apigee apis deploy "$rev" \
+    --api="$proxy_name" \
+    --environment="$APIGEE_ENV" \
+    --organization="$PROJECT" \
+    --override
+
+  echo "Waiting for $proxy_name revision $rev to reach READY state..."
+  local ready=false
+  local attempts=0
+  local state
+  while ((attempts < 60)); do
+    state=$(gcloud apigee deployments describe "$rev" \
+      --api="$proxy_name" \
+      --environment="$APIGEE_ENV" \
+      --organization="$PROJECT" \
+      --format="value(state)" 2>/dev/null || true)
+    if [ "$state" = "READY" ]; then
+      ready=true
+      break
+    elif [ "$state" = "ERROR" ] || [ "$state" = "FAILED" ]; then
+      echo "Deployment of $proxy_name revision $rev failed with state: $state." >&2
+      exit 1
+    fi
+    sleep 2
+    attempts=$((attempts + 1))
+  done
+
+  if [ "$ready" != "true" ]; then
+    echo "Timed out waiting for $proxy_name revision $rev to become READY." >&2
+    exit 1
+  fi
+}
+
+ensure_apiproduct() {
+  local product_name="$1"
+  local ops_file="$SCRIPT_DIR/configuration-data/operations-defn-${product_name}.json"
+  if [ ! -f "$ops_file" ]; then
+    echo "Missing operations definition file: $ops_file" >&2
+    exit 1
+  fi
+  if apigeecli products get --name "$product_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+    echo "Updating API Product $product_name..."
+    apigeecli products update \
+      --name "$product_name" \
+      --display-name "$product_name" \
+      --opgrp "$ops_file" \
+      --envs "$APIGEE_ENV" \
+      --approval auto \
+      --org "$PROJECT" \
+      --token "$TOKEN" \
+      --disable-check >/dev/null
+  else
+    echo "Creating API Product $product_name..."
+    apigeecli products create \
+      --name "$product_name" \
+      --display-name "$product_name" \
+      --opgrp "$ops_file" \
+      --envs "$APIGEE_ENV" \
+      --approval auto \
+      --org "$PROJECT" \
+      --token "$TOKEN" \
+      --disable-check >/dev/null
+  fi
+}
+
+ensure_app() {
+  local product_name="$1"
+  local app_name="${product_name}-app"
+  local existing
+  existing=$(apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+  if ! printf '%s' "$existing" | jq -e --arg a "$app_name" 'type == "array" and any(.[]; .name == $a)' >/dev/null 2>&1; then
+    echo "Creating developer app $app_name..."
+    apigeecli apps create \
+      --name "$app_name" \
+      --email "$DEVELOPER_EMAIL" \
+      --prods "$product_name" \
+      --org "$PROJECT" \
+      --token "$TOKEN" \
+      --disable-check >/dev/null
+  else
+    echo "Reusing existing developer app $app_name..."
+  fi
+}
+
+get_app_credential() {
+  local app_name="$1"
+  local field="$2"
+  apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check |
+    jq -r --arg f "$field" 'if type == "array" then (try (.[0].credentials[0][$f] // empty) catch empty) else empty end'
+}
+
+import_and_deploy_proxy "$PROXY_NAME"
+import_and_deploy_proxy "$OAUTH_CC_PROXY_NAME"
+
+ensure_apiproduct "apiproduct-operations-viewer"
+ensure_apiproduct "apiproduct-operations-creator"
+ensure_apiproduct "apiproduct-operations-admin"
+
+if ! apigeecli developers get --email "$DEVELOPER_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  echo "Creating developer $DEVELOPER_EMAIL..."
+  apigeecli developers create \
+    --user "$DEVELOPER_EMAIL" \
+    --email "$DEVELOPER_EMAIL" \
+    --first APIProduct \
+    --last SampleDeveloper \
+    --org "$PROJECT" \
+    --token "$TOKEN" \
+    --disable-check >/dev/null
+else
+  echo "Reusing existing developer $DEVELOPER_EMAIL..."
+fi
+
+ensure_app "apiproduct-operations-viewer"
+ensure_app "apiproduct-operations-creator"
+ensure_app "apiproduct-operations-admin"
+
+VIEWER_CLIENT_ID=$(get_app_credential "apiproduct-operations-viewer-app" "consumerKey")
+VIEWER_CLIENT_SECRET=$(get_app_credential "apiproduct-operations-viewer-app" "consumerSecret")
+CREATOR_CLIENT_ID=$(get_app_credential "apiproduct-operations-creator-app" "consumerKey")
+CREATOR_CLIENT_SECRET=$(get_app_credential "apiproduct-operations-creator-app" "consumerSecret")
+ADMIN_CLIENT_ID=$(get_app_credential "apiproduct-operations-admin-app" "consumerKey")
+ADMIN_CLIENT_SECRET=$(get_app_credential "apiproduct-operations-admin-app" "consumerSecret")
+
+for cred in VIEWER_CLIENT_ID VIEWER_CLIENT_SECRET CREATOR_CLIENT_ID CREATOR_CLIENT_SECRET ADMIN_CLIENT_ID ADMIN_CLIENT_SECRET; do
+  if [ -z "${!cred}" ]; then
+    echo "Failed to retrieve $cred." >&2
+    exit 1
+  fi
+done
+
 export SAMPLE_PROXY_BASEPATH="/v1/samples/$PROXY_NAME"
-export VIEWER_CLIENT_ID=${VIEWER_CLIENT_CREDS[0]}
-export CREATOR_CLIENT_ID=${CREATOR_CLIENT_CREDS[0]}
-export ADMIN_CLIENT_ID=${ADMIN_CLIENT_CREDS[0]}
-export VIEWER_CLIENT_SECRET=${VIEWER_CLIENT_CREDS[1]}
-export CREATOR_CLIENT_SECRET=${CREATOR_CLIENT_CREDS[1]}
-export ADMIN_CLIENT_SECRET=${ADMIN_CLIENT_CREDS[1]}
+export VIEWER_CLIENT_ID
+export CREATOR_CLIENT_ID
+export ADMIN_CLIENT_ID
+export VIEWER_CLIENT_SECRET
+export CREATOR_CLIENT_SECRET
+export ADMIN_CLIENT_SECRET
 
-# run the integration tests
-npm run test
+"$SCRIPT_DIR/test/smoke.sh"
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed."
 echo " "
-echo "Copy/paste these statements into cloud shell to set variables for the"
-echo "API Keys and secrets. You need the CLIENT_SECRET variables only if you"
+echo "Copy/paste these statements into your shell to set variables for the"
+echo "API keys and secrets. You need the CLIENT_SECRET variables only if you"
 echo "will be using the access token examples."
 echo " "
-echo "  VIEWER_CLIENT_ID=$VIEWER_CLIENT_ID"
-echo "  CREATOR_CLIENT_ID=$CREATOR_CLIENT_ID"
-echo "  ADMIN_CLIENT_ID=$ADMIN_CLIENT_ID"
+echo "  export VIEWER_CLIENT_ID=$VIEWER_CLIENT_ID"
+echo "  export CREATOR_CLIENT_ID=$CREATOR_CLIENT_ID"
+echo "  export ADMIN_CLIENT_ID=$ADMIN_CLIENT_ID"
 echo ""
-echo "  VIEWER_CLIENT_SECRET=$VIEWER_CLIENT_SECRET"
-echo "  CREATOR_CLIENT_SECRET=$CREATOR_CLIENT_SECRET"
-echo "  ADMIN_CLIENT_SECRET=$ADMIN_CLIENT_SECRET"
-echo " "
+echo "  export VIEWER_CLIENT_SECRET=$VIEWER_CLIENT_SECRET"
+echo "  export CREATOR_CLIENT_SECRET=$CREATOR_CLIENT_SECRET"
+echo "  export ADMIN_CLIENT_SECRET=$ADMIN_CLIENT_SECRET"
 echo " "
 echo "-----------------------------"
 echo " "
-echo "To call the API manually, copy/paste the above lines to set variables, and"
-echo "then run requests, like the following:"
+echo "To call the API manually, set the variables above and run:"
 echo " "
-echo "curl -i -X GET https://${APIGEE_HOST}${SAMPLE_PROXY_BASEPATH}/apikey/users -H APIKEY:\$VIEWER_CLIENT_ID"
-echo "curl -i -X GET https://${APIGEE_HOST}${SAMPLE_PROXY_BASEPATH}/apikey/users -H APIKEY:\$CREATOR_CLIENT_ID"
-echo "curl -i -X POST https://${APIGEE_HOST}${SAMPLE_PROXY_BASEPATH}/apikey/users/1234 -d '' -H APIKEY:\$VIEWER_CLIENT_ID"
-echo "curl -i -X POST https://${APIGEE_HOST}${SAMPLE_PROXY_BASEPATH}/apikey/users/1234 -d '' -H APIKEY:\$CREATOR_CLIENT_ID"
+echo "curl -i -X GET \"https://${APIGEE_HOST%/}${SAMPLE_PROXY_BASEPATH}/apikey/users\" -H \"APIKEY:\$VIEWER_CLIENT_ID\""
+echo "curl -i -X GET \"https://${APIGEE_HOST%/}${SAMPLE_PROXY_BASEPATH}/apikey/users\" -H \"APIKEY:\$CREATOR_CLIENT_ID\""
+echo "curl -i -X POST \"https://${APIGEE_HOST%/}${SAMPLE_PROXY_BASEPATH}/apikey/users\" -d '' -H \"APIKEY:\$VIEWER_CLIENT_ID\""
+echo "curl -i -X POST \"https://${APIGEE_HOST%/}${SAMPLE_PROXY_BASEPATH}/apikey/users\" -d '' -H \"APIKEY:\$CREATOR_CLIENT_ID\""
 echo " "
