@@ -89,7 +89,7 @@ STATUS=$(curl -sS -D "$HDR_FILE" -o "$BODY_FILE" -w "%{http_code}" \
   "$OIDC_URL/login")
 assert_status "oidc-login" "$STATUS" "302"
 
-LOCATION=$(grep -i '^location:' "$HDR_FILE" | head -n 1 | sed -E 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r\n')
+LOCATION=$(grep -im 1 '^location:' "$HDR_FILE" | sed -E 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r\n' || true)
 AUTH_CODE=$(printf '%s' "$LOCATION" | sed -nE 's/.*[?&]code=([^&]+).*/\1/p')
 if [ -z "$AUTH_CODE" ]; then
   echo "FAIL [oidc-login]: could not extract authorization code from Location header: $LOCATION" >&2
