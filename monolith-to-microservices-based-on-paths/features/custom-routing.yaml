@@ -1,0 +1,300 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: custom-routing
+displayName: KVM-Driven Path Routing
+type: feature
+description: Matches inbound paths against KVM-defined patterns and routes traffic between Monolith and Microservice targets.
+parameters:
+  - name: MicroserviceTargetUrl
+    default: https://mocktarget.apigee.net/json
+  - name: LegacyTargetUrl
+    default: https://mocktarget.apigee.net/xml
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: CORS-CheckCORS
+        - name: KVM-GetAllPaths
+        - name: JS-ExtractPath
+        - name: RF-404
+          condition: (searchKey = "") or (searchKey = null)
+        - name: KVM-GetBackend
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: fault.name != "RaiseFault"
+targets:
+  - name: Microservice
+    flows:
+      - name: PreFlow
+        mode: Request
+        steps:
+          - name: AM-DisablePathSuffix
+    httpTargetConnection:
+      Properties:
+        Property:
+          - metadata:
+              name: connect.timeout.millis
+            _text: '15000'
+          - metadata:
+              name: io.timeout.millis
+            _text: '15000'
+      SSLInfo:
+        Enabled: true
+        Enforce: true
+        IgnoreValidationErrors: false
+      URL: '{MicroserviceTargetUrl}'
+  - name: Monolith
+    flows:
+      - name: PreFlow
+        mode: Request
+        steps:
+          - name: AM-DisablePathSuffix
+    httpTargetConnection:
+      Properties:
+        Property:
+          - metadata:
+              name: connect.timeout.millis
+            _text: '15000'
+          - metadata:
+              name: io.timeout.millis
+            _text: '15000'
+      SSLInfo:
+        Enabled: true
+        Enforce: true
+        IgnoreValidationErrors: false
+      URL: '{LegacyTargetUrl}'
+policies:
+  - name: CORS-CheckCORS
+    type: CORS
+    content:
+      CORS:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: CORS-CheckCORS
+        DisplayName: CORS-CheckCORS
+        AllowOrigins: '*'
+        AllowMethods: GET, PUT, POST, DELETE
+        AllowHeaders: origin, x-requested-with, accept, content-type
+        ExposeHeaders: '*'
+        MaxAge: '3628800'
+        AllowCredentials: false
+        GeneratePreflightResponse: true
+        IgnoreUnresolvedVariables: true
+  - name: KVM-GetAllPaths
+    type: KeyValueMapOperations
+    content:
+      KeyValueMapOperations:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          mapIdentifier: routing-rules
+          name: KVM-GetAllPaths
+        DisplayName: KVM-GetAllPaths
+        ExpiryTimeInSecs: '300'
+        Get:
+          metadata:
+            assignTo: allowedPaths
+          Key:
+            Parameter: allPaths
+        Scope: apiproxy
+  - name: JS-ExtractPath
+    type: Javascript
+    content:
+      Javascript:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: JS-ExtractPath
+          timeLimit: '200'
+        DisplayName: JS-ExtractPath
+        ResourceURL: jsc://pathMatcher.js
+  - name: RF-404
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-404
+        DisplayName: RF-404
+        IgnoreUnresolvedVariables: true
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":404,"message":"Invalid Path"}}'
+            StatusCode: '404'
+            ReasonPhrase: Invalid Path
+  - name: KVM-GetBackend
+    type: KeyValueMapOperations
+    content:
+      KeyValueMapOperations:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          mapIdentifier: routing-rules
+          name: KVM-GetBackend
+        DisplayName: KVM-GetBackend
+        ExpiryTimeInSecs: '300'
+        Get:
+          metadata:
+            assignTo: backend
+          Key:
+            Parameter:
+              metadata:
+                ref: searchKey
+        Scope: apiproxy
+  - name: AM-DisablePathSuffix
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-DisablePathSuffix
+        DisplayName: AM-DisablePathSuffix
+        AssignVariable:
+          Name: target.copy.pathsuffix
+          Value: 'false'
+        IgnoreUnresolvedVariables: true
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        IgnoreUnresolvedVariables: true
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: '{firstnonnull(error.status.code,''500'')}'
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+resources:
+  - name: pathMatcher.js
+    type: jsc
+    content: |
+      (function () {
+        'use strict';
+
+        var allowedPaths = context.getVariable('allowedPaths');
+        var rawPath = context.getVariable('proxy.pathsuffix');
+
+        if (!allowedPaths || !rawPath) {
+          context.setVariable('searchKey', '');
+          return;
+        }
+
+        var inputPath = String(rawPath).trim();
+        if (inputPath.indexOf('..') !== -1 || inputPath.indexOf('\\') !== -1) {
+          context.setVariable('searchKey', '');
+          return;
+        }
+
+        var rawPatterns = String(allowedPaths).split(',');
+        var patterns = [];
+        var i;
+        for (i = 0; i < rawPatterns.length; i++) {
+          var trimmed = rawPatterns[i].trim();
+          if (trimmed.length > 0) {
+            patterns.push(trimmed);
+          }
+        }
+
+        var match = '';
+        for (i = 0; i < patterns.length; i++) {
+          if (patterns[i] === inputPath) {
+            match = patterns[i];
+            break;
+          }
+        }
+
+        if (!match) {
+          var inputSegments = inputPath.split('/');
+          for (i = 0; i < patterns.length; i++) {
+            var pattern = patterns[i];
+            var patternSegments = pattern.split('/');
+            if (inputSegments.length !== patternSegments.length) {
+              continue;
+            }
+            var segmentMatch = true;
+            var j;
+            for (j = 0; j < patternSegments.length; j++) {
+              if (patternSegments[j] === '' && inputSegments[j] === '') {
+                continue;
+              }
+              if (patternSegments[j] === '*' && inputSegments[j] !== '') {
+                continue;
+              }
+              if (patternSegments[j] !== inputSegments[j]) {
+                segmentMatch = false;
+                break;
+              }
+            }
+            if (segmentMatch) {
+              match = pattern;
+              break;
+            }
+          }
+        }
+
+        context.setVariable('searchKey', match);
+      })();

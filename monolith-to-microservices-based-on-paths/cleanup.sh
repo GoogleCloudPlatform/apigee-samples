@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,31 +15,66 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT_ID" ]; then
-  echo "No PROJECT_ID variable set"
-  exit
+if [ -z "${PROJECT_ID:-}" ]; then
+  echo "No PROJECT_ID variable set" >&2
+  exit 1
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+PROXY_NAME="custom-routing"
+KVM_NAME="routing-rules"
+
+gcloud config set project "$PROJECT_ID"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
 
-TOKEN=$(gcloud auth print-access-token)
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT_ID" >/dev/null 2>&1; then
+  EXISTING_KVMS=$(apigeecli kvms list -p "$PROXY_NAME" -o "$PROJECT_ID" -t "$TOKEN" --disable-check 2>/dev/null || echo "[]")
+  if printf '%s' "$EXISTING_KVMS" | jq -e --arg k "$KVM_NAME" 'type == "array" and any(.[]; . == $k)' >/dev/null 2>&1; then
+    echo "Deleting proxy-scoped KVM $KVM_NAME..."
+    apigeecli kvms delete -o "$PROJECT_ID" -p "$PROXY_NAME" -n "$KVM_NAME" -t "$TOKEN" --disable-check >/dev/null
+  fi
 
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$PROJECT_ID" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$PROJECT_ID"
+      fi
+    done <<<"$DEPLOYMENTS"
+  fi
 
-echo "Undeploying proxy"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT_ID" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="custom-routing").revision' -r)
-apigeecli apis undeploy --name custom-routing --env "$APIGEE_ENV" --rev "$REV" --org "$PROJECT_ID" --token "$TOKEN"
-
-echo "Deleting proxy"
-apigeecli apis delete --name custom-routing --org "$PROJECT_ID" --token "$TOKEN"
-
-echo "Deleting KVMs"
-apigeecli kvms delete --org "$PROJECT_ID" -p custom-routing --name routing-rules --token "$TOKEN"
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$PROJECT_ID" --quiet
+else
+  echo "Proxy $PROXY_NAME does not exist."
+fi
 
 echo "DONE"

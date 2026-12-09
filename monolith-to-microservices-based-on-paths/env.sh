@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2024 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,10 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-export PROJECT_ID= # project/org where apigee is hosted
-export APIGEE_HOST= # e.g. api.mydomain.com
-export APIGEE_ENV= # e.g.dev or prod
-export MICROSERVICE_PATH= # add your own. Or use https://httpbin.org/get for experimentation
-export LEGACY_PATH= # add your own. Or use https://mocktarget.apigee.net for experimentation
-
-gcloud config set project "$PROJECT_ID"
+export PROJECT_ID="<GCP_PROJECT_ID>"
+export APIGEE_HOST="<APIGEE_DOMAIN_NAME>"
+export APIGEE_ENV="<APIGEE_ENVIRONMENT_NAME>"
+export MICROSERVICE_PATH="https://mocktarget.apigee.net/json"
+export LEGACY_PATH="https://mocktarget.apigee.net/xml"
