@@ -13,7 +13,6 @@ For this example we will be using Cloud Run to host a gRPC server and configure 
     * unzip
     * curl
     * jq
-    * npm
     * docker
 
 5. The following GCP APIs will be enabled:
@@ -74,7 +73,13 @@ Let's run the script that will create and deploy the resources necessary to test
 ./deploy.sh
 ```
 
-## Manually Testing the gRPC Proxy
+## Testing the gRPC Proxy
+
+To re-run the smoke test after deployment (with `PROXY_URL` and `CLIENT_ID` exported):
+
+```bash
+./test/smoke.sh
+```
 
 To manually test the proxy, make requests using grpcurl or another gRPC client:
 
