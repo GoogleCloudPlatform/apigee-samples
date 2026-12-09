@@ -1,0 +1,436 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: authorization-server-mock
+displayName: Mock OIDC Authorization Server Feature
+type: feature
+description: Implements mock /authorize, /login, /token, and /.well-known/jwks.json endpoints for local testing of JWT access token authorization.
+parameters: []
+defaultEndpoint:
+  flows:
+    - name: authorize
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/authorize") and (request.verb = "GET")
+      steps: []
+    - name: login
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/login") and (request.verb = "GET")
+      steps:
+        - name: AM-SetOAuthResponseType
+        - name: OAuth-GenerateAuthorizationCode
+    - name: token
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/token") and (request.verb = "POST")
+      steps:
+        - name: KVM-GetMockPrivateKey
+        - name: OAuth-GetCodeInfo
+        - name: OAuth-GenerateAccessToken
+        - name: AM-IssuerVars
+        - name: JWT-GenerateAccessToken
+        - name: JWT-GenerateIdToken
+    - name: jwks
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/.well-known/jwks.json") and (request.verb = "GET")
+      steps: []
+    - name: unknown-request
+      mode: Request
+      steps:
+        - name: RF-UnknownRequest
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-MockLoginRedirect
+          condition: (proxy.pathsuffix MatchesPath "/authorize") and (request.verb = "GET")
+        - name: AM-MockAuthZCodeResponse
+          condition: (proxy.pathsuffix MatchesPath "/login") and (request.verb = "GET")
+        - name: AM-TokenResponse
+          condition: (proxy.pathsuffix MatchesPath "/token") and (request.verb = "POST")
+        - name: AM-SetJwksObject
+          condition: (proxy.pathsuffix MatchesPath "/.well-known/jwks.json") and (request.verb = "GET")
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HardenFaultHeaders
+policies:
+  - name: AM-SetOAuthResponseType
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-SetOAuthResponseType
+        DisplayName: AM-SetOAuthResponseType
+        IgnoreUnresolvedVariables: false
+        AssignVariable:
+          Name: oauth_response_type
+          Value: code
+  - name: OAuth-GenerateAuthorizationCode
+    type: OAuthV2
+    content:
+      OAuthV2:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: OAuth-GenerateAuthorizationCode
+        DisplayName: OAuth-GenerateAuthorizationCode
+        Operation: GenerateAuthorizationCode
+        Attributes:
+          Attribute:
+            - metadata:
+                display: 'false'
+                name: subject.email
+              _text: john@example.com
+            - metadata:
+                display: 'false'
+                name: subject.emailVerified
+              _text: 'true'
+            - metadata:
+                display: 'false'
+                name: subject.displayName
+              _text: John Doe
+            - metadata:
+                display: 'false'
+                name: subject.scope
+                ref: request.queryparam.scope
+        ResponseType: oauth_response_type
+        ClientId: request.queryparam.client_id
+        Scope: request.queryparam.scope
+        GenerateResponse:
+          metadata:
+            enabled: 'false'
+  - name: KVM-GetMockPrivateKey
+    type: KeyValueMapOperations
+    content:
+      KeyValueMapOperations:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          mapIdentifier: mock-oidc-keys
+          name: KVM-GetMockPrivateKey
+        DisplayName: KVM-GetMockPrivateKey
+        Scope: environment
+        ExpiryTimeInSecs: '180'
+        Get:
+          metadata:
+            assignTo: private.mock_private_key
+          Key:
+            Parameter: private_key
+  - name: OAuth-GetCodeInfo
+    type: GetOAuthV2Info
+    content:
+      GetOAuthV2Info:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: OAuth-GetCodeInfo
+        DisplayName: OAuth-GetCodeInfo
+        AuthorizationCode:
+          metadata:
+            ref: request.formparam.code
+  - name: OAuth-GenerateAccessToken
+    type: OAuthV2
+    content:
+      OAuthV2:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: OAuth-GenerateAccessToken
+        DisplayName: OAuth-GenerateAccessToken
+        Operation: GenerateAccessToken
+        ExpiresIn: '300000'
+        SupportedGrantTypes:
+          GrantType: authorization_code
+        GenerateResponse:
+          metadata:
+            enabled: 'false'
+  - name: AM-IssuerVars
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-IssuerVars
+        DisplayName: AM-IssuerVars
+        IgnoreUnresolvedVariables: true
+        AssignVariable:
+          Name: custom_issuer
+          Template: 'https://{request.header.host}/'
+  - name: JWT-GenerateAccessToken
+    type: GenerateJWT
+    content:
+      GenerateJWT:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: JWT-GenerateAccessToken
+        DisplayName: JWT-GenerateAccessToken
+        IgnoreUnresolvedVariables: false
+        Algorithm: RS256
+        PrivateKey:
+          Value:
+            metadata:
+              ref: private.mock_private_key
+          Id: mock_key
+        Subject:
+          metadata:
+            ref: oauthv2accesstoken.OAuth-GenerateAccessToken.subject.email
+        Issuer:
+          metadata:
+            ref: custom_issuer
+        Audience:
+          metadata:
+            ref: oauthv2accesstoken.OAuth-GenerateAccessToken.client_id
+        ExpiresIn: 300s
+        AdditionalClaims:
+          Claim:
+            - metadata:
+                name: scope
+                ref: oauthv2accesstoken.OAuth-GenerateAccessToken.scope
+                type: string
+            - metadata:
+                name: azp
+                ref: oauthv2accesstoken.OAuth-GenerateAccessToken.access_token
+                type: string
+            - metadata:
+                name: client_id
+                ref: oauthv2accesstoken.OAuth-GenerateAccessToken.client_id
+                type: string
+        OutputVariable: oidcAccessToken
+  - name: JWT-GenerateIdToken
+    type: GenerateJWT
+    content:
+      GenerateJWT:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: JWT-GenerateIdToken
+        DisplayName: JWT-GenerateIdToken
+        IgnoreUnresolvedVariables: false
+        Algorithm: RS256
+        PrivateKey:
+          Value:
+            metadata:
+              ref: private.mock_private_key
+          Id: mock_key
+        Subject:
+          metadata:
+            ref: oauthv2accesstoken.OAuth-GenerateAccessToken.subject.email
+        Issuer:
+          metadata:
+            ref: custom_issuer
+        Audience:
+          metadata:
+            ref: oauthv2accesstoken.OAuth-GenerateAccessToken.client_id
+        ExpiresIn: 300s
+        AdditionalClaims:
+          Claim:
+            - metadata:
+                name: display_name
+                ref: oauthv2accesstoken.OAuth-GenerateAccessToken.subject.displayName
+                type: string
+            - metadata:
+                name: email
+                ref: oauthv2accesstoken.OAuth-GenerateAccessToken.subject.email
+                type: string
+            - metadata:
+                name: client_id
+                ref: oauthv2accesstoken.OAuth-GenerateAccessToken.client_id
+                type: string
+        OutputVariable: oidcIdToken
+  - name: AM-MockLoginRedirect
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockLoginRedirect
+        DisplayName: AM-MockLoginRedirect
+        IgnoreUnresolvedVariables: true
+        Set:
+          StatusCode: '302'
+          ReasonPhrase: Found
+          Headers:
+            Header:
+              - metadata:
+                  name: Location
+                _text: 'https://{request.header.host}/v1/samples/oidc/login?client_id={request.queryparam.client_id}&redirect_uri={request.queryparam.redirect_uri}&scope={request.queryparam.scope}&response_type={request.queryparam.response_type}'
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-MockAuthZCodeResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockAuthZCodeResponse
+        DisplayName: AM-MockAuthZCodeResponse
+        IgnoreUnresolvedVariables: true
+        Set:
+          StatusCode: '302'
+          ReasonPhrase: Found
+          Headers:
+            Header:
+              - metadata:
+                  name: Location
+                _text: 'https://developers.google.com/oauthplayground/?code={oauthv2authcode.OAuth-GenerateAuthorizationCode.code}&scope={oauthv2authcode.OAuth-GenerateAuthorizationCode.scope}'
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-TokenResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-TokenResponse
+        DisplayName: AM-TokenResponse
+        IgnoreUnresolvedVariables: true
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: Pragma
+                _text: no-cache
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"access_token":"{oidcAccessToken}","id_token":"{oidcIdToken}","expires_in":"{oauthv2accesstoken.OAuth-GenerateAccessToken.expires_in}","refresh_token":"{oauthv2accesstoken.OAuth-GenerateAccessToken.refresh_token}","refresh_token_expires_in":"{oauthv2accesstoken.OAuth-GenerateAccessToken.refresh_token_expires_in}"}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-SetJwksObject
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-SetJwksObject
+        DisplayName: AM-SetJwksObject
+        IgnoreUnresolvedVariables: false
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{propertyset.mock_configuration.jwk}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: RF-UnknownRequest
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-UnknownRequest
+        DisplayName: RF-UnknownRequest
+        IgnoreUnresolvedVariables: true
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":404,"message":"Unknown OIDC mock endpoint."}}'
+            StatusCode: '404'
+            ReasonPhrase: Not Found
+  - name: AM-HardenFaultHeaders
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HardenFaultHeaders
+        DisplayName: AM-HardenFaultHeaders
+        IgnoreUnresolvedVariables: true
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: Pragma
+                _text: no-cache

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,16 +16,14 @@
 
 export PROJECT="<GCP_PROJECT_ID>"
 export APIGEE_ENV="<APIGEE_ENVIRONMENT_NAME>"
-export APIGEE_HOST="<APIGEE_ENVIRONMENT_NAME>"
+export APIGEE_HOST="<APIGEE_DOMAIN_NAME>"
 
-# Uncomment and set values for the variables below if you want to bring
-# your own OIDC Identity Provider for testing purposes.
+# Uncomment and set values below if you want to bring your own OIDC Identity Provider
+# instead of deploying the built-in mock OIDC authorization server.
 #
-#export JWKS_URI="<IDP_PROVIDED_JWKS_ENDPOINT>"
-#export TOKEN_ISSUER="<IDP_PROVIDED_TOKEN_ISSUER_ID>"
-#export TOKEN_AUDIENCE="<IDP_PROVIDED_TOKEN_AUDIENCE>"
-#export TOKEN_CLIENT_ID_CLAIM="<CLIENT_IDENTIFIER_CLAIM_NAME>"
-#export IDP_APP_CLIENT_ID="<IDP_PROVIDED_APP_CLIENT_ID>"
-#export IDP_APP_CLIENT_SECRET="<IDP_PROVIDED_APP_CLIENT_SECRET>"
-
-gcloud config set project $PROJECT
+# export JWKS_URI="<IDP_PROVIDED_JWKS_ENDPOINT>"
+# export TOKEN_ISSUER="<IDP_PROVIDED_TOKEN_ISSUER_ID>"
+# export TOKEN_AUDIENCE="<IDP_PROVIDED_TOKEN_AUDIENCE>"
+# export TOKEN_CLIENT_ID_CLAIM="<CLIENT_IDENTIFIER_CLAIM_NAME>"
+# export IDP_APP_CLIENT_ID="<IDP_PROVIDED_APP_CLIENT_ID>"
+# export IDP_APP_CLIENT_SECRET="<IDP_PROVIDED_APP_CLIENT_SECRET>"
