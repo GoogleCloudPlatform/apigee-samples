@@ -149,7 +149,7 @@ get_app_credential() {
   local app_name="$1"
   local field="$2"
   apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check |
-    jq -r --arg f "$field" 'if type == "array" then (.[0].credentials[0][$f] // empty) else empty end'
+    jq -r --arg f "$field" 'if type == "array" then (try (.[0].credentials[0][$f] // empty) catch empty) else empty end'
 }
 
 import_and_deploy_proxy "$PROXY_NAME"

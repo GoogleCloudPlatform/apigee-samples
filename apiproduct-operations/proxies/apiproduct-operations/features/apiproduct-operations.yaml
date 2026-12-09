@@ -149,7 +149,7 @@ policies:
           Payload:
             metadata:
               contentType: application/json
-            _text: '{"status":"OK","token-expires_in":{expires_in},"system-timestamp":"{system.timestamp}","developer-app-name":"{developer.app.name}","developer-app-id":"{developer.app.id}","apiproduct-name":"{apiproduct.name}","apiproduct-operation-resource":"{apiproduct.operation.resource}","verb":"{request.verb}"}'
+            _text: '{"status":"OK","token-expires_in":{firstnonnull(expires_in,''0'')},"system-timestamp":"{system.timestamp}","developer-app-name":"{developer.app.name}","developer-app-id":"{developer.app.id}","apiproduct-name":"{apiproduct.name}","apiproduct-operation-resource":"{apiproduct.operation.resource}","verb":"{request.verb}"}'
           StatusCode: '200'
           ReasonPhrase: OK
         AssignTo:

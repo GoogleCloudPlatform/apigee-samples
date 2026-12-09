@@ -146,7 +146,7 @@ mint_token() {
     -d "grant_type=client_credentials" \
     "$OAUTH_URL/token")
   assert_status "mint-$label" "$status" "200"
-  assert_jq "mint-$label" '.token_type == "Bearer" and (.access_token | length > 0) and (.expires_in | type == "number")'
+  assert_jq "mint-$label" '.token_type == "Bearer" and (.access_token | length > 0) and (.expires_in | type == "number") and (.issued_at | type == "number" and . >= 1000000000 and . < 10000000000)'
   if ! grep -qi '^cache-control:.*no-store' "$HDR_FILE"; then
     echo "FAIL [mint-$label]: missing Cache-Control: no-store header on token response" >&2
     exit 1
@@ -167,7 +167,7 @@ assert_jq "token-unknown-resource" '.response.message == "that request was unkno
 echo "15. Viewer GET /token/users succeeds (200) and Creator rejected (401)..."
 STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -H "TOKEN: $VIEWER_TOKEN" "$BASE_URL/token/users")
 assert_status "token-viewer-list" "$STATUS" "200"
-assert_jq "token-viewer-list" '.status == "OK" and .verb == "GET" and .["apiproduct-operation-resource"] == "/*/users" and (has("request-header-token") | not)'
+assert_jq "token-viewer-list" '.status == "OK" and .verb == "GET" and (.["token-expires_in"] | type == "number") and .["apiproduct-operation-resource"] == "/*/users" and (has("request-header-token") | not)'
 
 STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -H "TOKEN: $CREATOR_TOKEN" "$BASE_URL/token/users")
 assert_status "token-creator-list-reject" "$STATUS" "401"
