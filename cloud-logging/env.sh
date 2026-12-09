@@ -1,4 +1,5 @@
-#!/bin/sh
+#!/bin/bash
+
 # Copyright 2023-2024 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,3 @@
 export PROJECT="<GCP_PROJECT_ID>"
 export APIGEE_ENV="<APIGEE_ENVIRONMENT_NAME>"
 export APIGEE_HOST="<APIGEE_DOMAIN_NAME>"
-
-gcloud config set project $PROJECT
