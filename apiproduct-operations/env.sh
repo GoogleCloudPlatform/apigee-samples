@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,11 +14,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# set the GCP project and the name of the Apigee environment
 export PROJECT="<GCP_PROJECT_ID>"
 export APIGEE_ENV="<APIGEE_ENVIRONMENT_NAME>"
-
-# specify the hostname at which your API proxies can be reached.
 export APIGEE_HOST="<APIGEE_DOMAIN_NAME>"
-
-gcloud config set project $PROJECT

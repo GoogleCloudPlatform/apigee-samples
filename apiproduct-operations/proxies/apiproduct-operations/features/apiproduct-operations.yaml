@@ -1,0 +1,186 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: apiproduct-operations
+displayName: API Product Operations
+type: feature
+description: Enforces API Product operation authorization using VerifyAPIKey or OAuthV2 VerifyAccessToken.
+parameters: []
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: VerifyApiKey-1
+          condition: proxy.pathsuffix ~~ "/apikey/users(/.*)?"
+        - name: OAuthV2-Verify-Access-Token-1
+          condition: proxy.pathsuffix ~~ "/token/users(/.*)?"
+        - name: RF-Unknown-Request
+          condition: 'not (proxy.pathsuffix ~~ "/token/users(/.*)?") and not (proxy.pathsuffix ~~ "/apikey/users(/.*)?")'
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-Response-for-Apikey
+          condition: proxy.pathsuffix MatchesPath "/apikey/**"
+        - name: AM-Response-for-Token
+          condition: proxy.pathsuffix MatchesPath "/token/**"
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HardenFaultHeaders
+policies:
+  - name: VerifyApiKey-1
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VerifyApiKey-1
+        DisplayName: VerifyApiKey-1
+        APIKey:
+          metadata:
+            ref: request.header.apikey
+  - name: OAuthV2-Verify-Access-Token-1
+    type: OAuthV2
+    content:
+      OAuthV2:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: OAuthV2-Verify-Access-Token-1
+        DisplayName: OAuthV2-Verify-Access-Token-1
+        Operation: VerifyAccessToken
+        AccessToken: request.header.token
+  - name: RF-Unknown-Request
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-Unknown-Request
+        DisplayName: RF-Unknown-Request
+        IgnoreUnresolvedVariables: true
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"response":{"message":"that request was unknown"}}'
+            StatusCode: '400'
+            ReasonPhrase: Bad Request
+  - name: AM-Response-for-Apikey
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Response-for-Apikey
+        DisplayName: AM-Response-for-Apikey
+        IgnoreUnresolvedVariables: true
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"status":"OK","system-timestamp":"{system.timestamp}","developer-app-name":"{developer.app.name}","developer-app-id":"{developer.app.id}","apiproduct-name":"{apiproduct.name}","apiproduct-operation-resource":"{verifyapikey.VerifyApiKey-1.apiproduct.operation.resource}","verb":"{request.verb}"}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-Response-for-Token
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Response-for-Token
+        DisplayName: AM-Response-for-Token
+        IgnoreUnresolvedVariables: true
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"status":"OK","token-expires_in":{expires_in},"system-timestamp":"{system.timestamp}","developer-app-name":"{developer.app.name}","developer-app-id":"{developer.app.id}","apiproduct-name":"{apiproduct.name}","apiproduct-operation-resource":"{apiproduct.operation.resource}","verb":"{request.verb}"}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-HardenFaultHeaders
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HardenFaultHeaders
+        DisplayName: AM-HardenFaultHeaders
+        IgnoreUnresolvedVariables: true
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store

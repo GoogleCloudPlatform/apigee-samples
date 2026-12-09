@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,103 +15,95 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-PROXY_NAME=apiproduct-operations
-OAUTH_CC_PROXY_NAME=apiproduct-operations-oauth2
-
-delete_product() {
-  local product_name=$1
-  if apigeecli products get --name "${product_name}" --org "$PROJECT" --token "$TOKEN" --disable-check >>/dev/null 2>&1; then
-    printf "Deleting API Product %s\n" "${product_name}"
-    apigeecli products delete --name "${product_name}" --org "$PROJECT" --token "$TOKEN" --disable-check
-  else
-    printf "  The apiproduct %s does not exist.\n" "${product_name}"
-  fi
-}
-
-delete_app() {
-  local developer_id=$1
-  local app_name=$2
-  printf "Checking Developer App %s\n" "${app_name}"
-  local NUM_APPS
-  NUM_APPS=$(apigeecli apps get --name "${app_name}" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r .'| length')
-  if [[ $NUM_APPS -eq 1 ]]; then
-    printf "Deleting Developer App %s\n" "${app_name}"
-    apigeecli apps delete --id "${developer_id}" --name "${app_name}" --org "$PROJECT" --token "$TOKEN"
-  else
-    printf "  The app %s does not exist for developer %s.\n" "${app_name}" "${developer_id}"
-  fi
-}
-
-delete_developer() {
-  local developer_email=$1
-  if apigeecli developers get --email "${developer_email}" --org "$PROJECT" --token "$TOKEN" --disable-check >>/dev/null 2>&1; then
-    apigeecli developers delete --email "${developer_email}" --org "$PROJECT" --token "$TOKEN" --disable-check
-  else
-    printf "  The developer %s does not exist.\n" "${developer_email}"
-  fi
-}
-
-delete_apiproxy() {
-  local proxy_name=$1
-  printf "Checking Proxy %s\n" "${proxy_name}"
-  if apigeecli apis get --name "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
-    OUTFILE=$(mktemp /tmp/apigee-samples.apigeecli.out.XXXXXX)
-    if apigeecli apis listdeploy --name "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check >"$OUTFILE" 2>&1; then
-      NUM_DEPLOYS=$(jq -r '.deployments | length' "$OUTFILE")
-      if [[ $NUM_DEPLOYS -ne 0 ]]; then
-        echo "Undeploying ${proxy_name}"
-        for ((i = 0; i < NUM_DEPLOYS; i++)); do
-          ENVNAME=$(jq -r ".deployments[$i].environment" "$OUTFILE")
-          REV=$(jq -r ".deployments[$i].revision" "$OUTFILE")
-          apigeecli apis undeploy --name "${proxy_name}" --env "$ENVNAME" --rev "$REV" --org "$PROJECT" --token "$TOKEN" --safeundeploy=false --disable-check
-        done
-      else
-        printf "  There are no deployments of %s to remove.\n" "${proxy_name}"
-      fi
-    fi
-    [[ -f "$OUTFILE" ]] && rm "$OUTFILE"
-
-    echo "Deleting proxy ${proxy_name}"
-    apigeecli apis delete --name "${proxy_name}" --org "$PROJECT" --token "$TOKEN" --disable-check
-
-  else
-    printf "  The proxy %s does not exist.\n" "${proxy_name}"
-  fi
-}
-
-[[ -z "$PROJECT" ]] && echo "No PROJECT variable set" && exit 1
-[[ -z "$APIGEE_ENV" ]] && echo "No APIGEE_ENV variable set" && exit 1
-[[ -z "$APIGEE_HOST" ]] && echo "No APIGEE_HOST variable set" && exit 1
-
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-DEVELOPER_EMAIL="${PROXY_NAME}-apigeesamples@acme.com"
-printf "Checking Developer %s\n" "${DEVELOPER_EMAIL}"
-if apigeecli developers get --email "${DEVELOPER_EMAIL}" --org "$PROJECT" --token "$TOKEN" --disable-check >>/dev/null 2>&1; then
-  echo "Checking Developer Apps"
-  DEVELOPER_ID=$(apigeecli developers get --email "${DEVELOPER_EMAIL}" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r .'developerId')
-  for apptype in "viewer" "creator" "admin"; do
-    delete_app "$DEVELOPER_ID" "apiproduct-operations-${apptype}-app"
-  done
-
-  echo "Deleting Developer"
-  delete_developer "${DEVELOPER_EMAIL}"
-else
-  printf "  The developer %s does not exist.\n" "${DEVELOPER_EMAIL}"
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
 fi
 
-echo "Checking API Products"
-for apptype in "viewer" "creator" "admin"; do
-  delete_product "apiproduct-operations-${apptype}"
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
 done
 
-delete_apiproxy "${PROXY_NAME}"
-delete_apiproxy "${OAUTH_CC_PROXY_NAME}"
+PROXY_NAME="apiproduct-operations"
+OAUTH_CC_PROXY_NAME="apiproduct-operations-oauth2"
+DEVELOPER_EMAIL="${PROXY_NAME}-apigeesamples@acme.com"
 
-echo " "
-echo "All the Apigee artifacts should have been removed."
-echo " "
+gcloud config set project "$PROJECT"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
+fi
+
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
+
+if DEV_JSON=$(apigeecli developers get --email "$DEVELOPER_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null); then
+  DEVELOPER_ID=$(printf '%s' "$DEV_JSON" | jq -r '.developerId // empty')
+  if [ -n "$DEVELOPER_ID" ]; then
+    for apptype in viewer creator admin; do
+      app_name="apiproduct-operations-${apptype}-app"
+      EXISTING=$(apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+      if printf '%s' "$EXISTING" | jq -e --arg a "$app_name" 'type == "array" and any(.[]; .name == $a)' >/dev/null 2>&1; then
+        echo "Deleting developer app $app_name..."
+        apigeecli apps delete --id "$DEVELOPER_ID" --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+      fi
+    done
+  fi
+  echo "Deleting developer $DEVELOPER_EMAIL..."
+  apigeecli developers delete --email "$DEVELOPER_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+else
+  echo "Developer $DEVELOPER_EMAIL does not exist."
+fi
+
+for apptype in viewer creator admin; do
+  product_name="apiproduct-operations-${apptype}"
+  if apigeecli products get --name "$product_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+    echo "Deleting API product $product_name..."
+    apigeecli products delete --name "$product_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+  else
+    echo "API product $product_name does not exist."
+  fi
+done
+
+delete_proxy() {
+  local proxy_name="$1"
+  if gcloud apigee apis describe "$proxy_name" --organization="$PROJECT" >/dev/null 2>&1; then
+    echo "Checking active deployments for $proxy_name..."
+    local deployments
+    deployments=$(gcloud apigee deployments list \
+      --api="$proxy_name" \
+      --organization="$PROJECT" \
+      --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+    if [ -n "$deployments" ]; then
+      while IFS=, read -r env rev; do
+        if [ -n "$env" ] && [ -n "$rev" ]; then
+          echo "Undeploying $proxy_name revision $rev from environment $env..."
+          gcloud apigee apis undeploy "$rev" \
+            --api="$proxy_name" \
+            --environment="$env" \
+            --organization="$PROJECT"
+        fi
+      done <<<"$deployments"
+    fi
+    echo "Deleting proxy $proxy_name..."
+    gcloud apigee apis delete "$proxy_name" --organization="$PROJECT" --quiet
+  else
+    echo "Proxy $proxy_name does not exist."
+  fi
+}
+
+delete_proxy "$PROXY_NAME"
+delete_proxy "$OAUTH_CC_PROXY_NAME"
+
+echo "Cleanup complete!"
