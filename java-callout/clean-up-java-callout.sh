@@ -52,7 +52,7 @@ while IFS= read -r rev; do
     echo "Undeploying $PROXY_NAME revision $rev from $APIGEE_ENV..."
     apigeecli apis undeploy --name "$PROXY_NAME" --env "$APIGEE_ENV" --rev "$rev" --org "$PROJECT" --token "$TOKEN" --disable-check
   fi
-done < <(printf '%s' "$DEPLOYMENTS" | jq -r --arg p "$PROXY_NAME" 'if type == "object" and (.deployments | type == "array") then .deployments[] | select(.apiProxy == $p) | .revision else empty end')
+done < <(printf '%s' "$DEPLOYMENTS" | jq -r --arg p "$PROXY_NAME" 'try (if type == "object" and (.deployments | type == "array") then .deployments[] | select(type == "object" and .apiProxy == $p) | (.revision // empty) else empty end) catch empty')
 
 if apigeecli apis get --name "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
   echo "Deleting proxy $PROXY_NAME..."

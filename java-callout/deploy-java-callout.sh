@@ -82,7 +82,11 @@ fi
 echo "Deploying Apigee artifacts..."
 
 echo "Importing and Deploying Apigee $PROXY_NAME proxy..."
-REV=$(apigeecli apis create bundle -f "$SCRIPT_DIR/apiproxy" -n "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
+REV=$(apigeecli apis create bundle -f "$SCRIPT_DIR/apiproxy" -n "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r 'try (.revision // empty) catch empty')
+if [ -z "$REV" ]; then
+  echo "Error: Failed to import proxy bundle or retrieve revision." >&2
+  exit 1
+fi
 
 apigeecli apis deploy --wait --name "$PROXY_NAME" --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
 
