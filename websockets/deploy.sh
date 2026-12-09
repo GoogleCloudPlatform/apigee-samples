@@ -42,6 +42,10 @@ TOKEN="${APIGEE_TOKEN:-}"
 if [ -z "$TOKEN" ]; then
   TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
+if [ -z "$TOKEN" ]; then
+  echo "Error: Failed to obtain Apigee access token. Please run 'gcloud auth login' or set APIGEE_TOKEN." >&2
+  exit 1
+fi
 
 if ! command -v apigeecli >/dev/null 2>&1; then
   export PATH="$PATH:$HOME/.apigeecli/bin"
@@ -75,7 +79,7 @@ export CLIENT_ID
 export PROXY_URL="$APIGEE_HOST/v1/samples/websockets"
 
 # smoke tests
-"$SCRIPT_DIR/test/smoke.sh"
+bash "$SCRIPT_DIR/test/smoke.sh" || exit 1
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"

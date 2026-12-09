@@ -35,6 +35,8 @@ fi
 
 BASE_URL="${PROXY_URL#https://}"
 BASE_URL="${BASE_URL#http://}"
+BASE_URL="${BASE_URL#wss://}"
+BASE_URL="${BASE_URL#ws://}"
 BASE_URL="https://${BASE_URL%/}"
 
 BODY_FILE=$(mktemp)
