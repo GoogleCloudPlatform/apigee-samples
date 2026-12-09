@@ -207,10 +207,10 @@ curl -i https://${APIGEE_HOST}/v1/samples/traffic-mirror/get
 # Check target server logs or Apigee analytics to verify mirror traffic
 ```
 
-You can also run the automated test suite:
+You can also run the automated smoke test:
 
 ```bash
-npm run test
+./test/smoke.sh
 ```
 
 ## Advanced Usage

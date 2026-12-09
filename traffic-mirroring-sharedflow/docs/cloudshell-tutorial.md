@@ -98,14 +98,12 @@ Navigate to **Develop > API Proxies** to see the `traffic-mirror-example` proxy.
 
 ---
 
-## Run Integration Tests
+## Run Smoke Tests
 
-The sample includes automated integration tests. Let's run them:
-
-Run the integration tests:
+The sample includes an automated smoke test script. Run it with:
 
 ```sh
-npm run test
+./test/smoke.sh
 ```
 
 The tests verify:

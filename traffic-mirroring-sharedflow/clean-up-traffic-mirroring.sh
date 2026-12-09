@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+
 # Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,37 +15,59 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for var in PROJECT APIGEE_ENV; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsSL https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
-
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing apigeecli"
-if ! command -v apigeecli &> /dev/null; then
-    echo "Installing apigeecli"
-    curl -L https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | sh -
-fi
-export PATH=$PATH:$HOME/.apigeecli/bin
 
 echo "Undeploying and deleting Example Proxy"
-DEPLOYED_REV=$(apigeecli apis listdeploy --name traffic-mirror-example --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check | jq .'deployments[0].revision' -r)
-if [ "$DEPLOYED_REV" != "null" ]; then
-  apigeecli apis undeploy --name traffic-mirror-example --env "$APIGEE_ENV" --rev "$DEPLOYED_REV" --org "$PROJECT" --token "$TOKEN"
+PROXY_DEPLOYS=$(apigeecli apis listdeploy --name traffic-mirror-example --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+while IFS= read -r rev; do
+  if [ -n "$rev" ]; then
+    apigeecli apis undeploy --name traffic-mirror-example --env "$APIGEE_ENV" --rev "$rev" --org "$PROJECT" --token "$TOKEN" --disable-check
+  fi
+done < <(printf '%s' "$PROXY_DEPLOYS" | jq -r 'if type == "object" and (.deployments | type == "array") then .deployments[].revision // empty else empty end')
+if apigeecli apis get --name traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  apigeecli apis delete --name traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check
+else
+  echo "Proxy traffic-mirror-example does not exist."
 fi
-apigeecli apis delete --name traffic-mirror-example --org "$PROJECT" --token "$TOKEN"
 
 echo "Undeploying and deleting Traffic Mirroring Shared Flow"
-DEPLOYED_REV=$(apigeecli sharedflows listdeploy --name traffic-mirroring --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check | jq .'deployments[0].revision' -r)
-if [ "$DEPLOYED_REV" != "null" ]; then
-  apigeecli sharedflows undeploy --name traffic-mirroring --env "$APIGEE_ENV" --rev "$DEPLOYED_REV" --org "$PROJECT" --token "$TOKEN"
+SF_DEPLOYS=$(apigeecli sharedflows listdeploy --name traffic-mirroring --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+while IFS= read -r rev; do
+  if [ -n "$rev" ]; then
+    apigeecli sharedflows undeploy --name traffic-mirroring --env "$APIGEE_ENV" --rev "$rev" --org "$PROJECT" --token "$TOKEN" --disable-check
+  fi
+done < <(printf '%s' "$SF_DEPLOYS" | jq -r 'if type == "object" and (.deployments | type == "array") then .deployments[].revision // empty else empty end')
+if apigeecli sharedflows get --name traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  apigeecli sharedflows delete --name traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check
+else
+  echo "Shared flow traffic-mirroring does not exist."
 fi
-apigeecli sharedflows delete --name traffic-mirroring --org "$PROJECT" --token "$TOKEN"
 
 echo "Clean up complete!"

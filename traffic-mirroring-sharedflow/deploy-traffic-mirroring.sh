@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+
 # Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,39 +15,47 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+SCRIPTPATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsSL https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
-
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
-fi
-
-TOKEN=$(gcloud auth print-access-token)
-SCRIPTPATH="$( cd "$(dirname "$0")" || exit >/dev/null 2>&1 ; pwd -P )"
-
-echo "Installing apigeecli"
-if ! command -v apigeecli &> /dev/null; then
-    echo "Installing apigeecli"
-    curl -L https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | sh -
-fi
-export PATH=$PATH:$HOME/.apigeecli/bin
 
 echo "Deploying Traffic Mirroring Shared Flow"
-REV=$(apigeecli sharedflows create bundle -f "$SCRIPTPATH/sharedflowbundle" -n traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-apigeecli sharedflows deploy --name traffic-mirroring --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
+REV=$(apigeecli sharedflows create bundle -f "$SCRIPTPATH/sharedflowbundle" -n traffic-mirroring --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
+apigeecli sharedflows deploy --wait --name traffic-mirroring --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
 
 echo " "
 echo "Deploying Example Proxy"
-REV=$(apigeecli apis create bundle -f "$SCRIPTPATH/example-proxy/apiproxy" -n traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-apigeecli apis deploy --wait --name traffic-mirror-example --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
+REV=$(apigeecli apis create bundle -f "$SCRIPTPATH/example-proxy/apiproxy" -n traffic-mirror-example --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
+apigeecli apis deploy --wait --name traffic-mirror-example --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
+
+"$SCRIPTPATH/test/smoke.sh"
 
 echo " "
 echo "============================="
