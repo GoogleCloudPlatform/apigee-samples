@@ -1,0 +1,152 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: property-set
+displayName: Property Set
+type: feature
+description: Builds a clean loopback JSON response from myProps.properties with AssignMessage, adds response headers via a strict ES5 IIFE JavaScript policy, and sanitizes faults.
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Response
+      steps:
+        - name: AM-SetResponseUsingPropertySet
+        - name: JS-SetHeadersUsingPropertySet
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+policies:
+  - name: AM-SetResponseUsingPropertySet
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-SetResponseUsingPropertySet
+        DisplayName: AM-SetResponseUsingPropertySet
+        Set:
+          Headers:
+            Header:
+              metadata:
+                name: X-Content-Type-Options
+              _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"foo":"{escapeJSON(propertyset.myProps.foo)}","message":"{escapeJSON(propertyset.myProps.message)}"}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: JS-SetHeadersUsingPropertySet
+    type: Javascript
+    content:
+      Javascript:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: JS-SetHeadersUsingPropertySet
+          timeLimit: '200'
+        DisplayName: JS-SetHeadersUsingPropertySet
+        ResourceURL: jsc://JS-SetHeadersUsingPropertySet.js
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+resources:
+  - name: myProps.properties
+    type: properties
+    content: |
+      # myProps.properties file
+      # General properties (store secrets in encrypted KVMs, never in property sets)
+      foo=bar
+      baz=biff
+
+      # Messages/notes/warnings
+      message=This is a basic message.
+      note_message=This is an important message.
+      error_message=This is an error message.
+  - name: JS-SetHeadersUsingPropertySet.js
+    type: jsc
+    content: |
+      /**
+       * Copyright 2026 Google LLC
+       *
+       * Licensed under the Apache License, Version 2.0 (the "License");
+       * you may not use this file except in compliance with the License.
+       * You may obtain a copy of the License at
+       *
+       *      https://www.apache.org/licenses/LICENSE-2.0
+       *
+       * Unless required by applicable law or agreed to in writing, software
+       * distributed under the License is distributed on an "AS IS" BASIS,
+       * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       * See the License for the specific language governing permissions and
+       * limitations under the License.
+       */
+      (function () {
+        'use strict';
+        var baz = context.getVariable('propertyset.myProps.baz');
+        var note = context.getVariable('propertyset.myProps.note_message');
+        if (baz !== null && baz !== undefined) {
+          context.setVariable('response.header.x-baz', String(baz));
+        }
+        if (note !== null && note !== undefined) {
+          context.setVariable('response.header.x-note', String(note));
+        }
+      })();
