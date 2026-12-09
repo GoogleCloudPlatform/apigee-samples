@@ -1,0 +1,122 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+substitutions:
+  _APIGEE_ENV: 'eval'
+  _APIGEE_HOST: ''
+  _PROXY_NAME: 'sample-hello-cicd-yaml'
+  _TARGET_URL: 'https://mocktarget.apigee.net/json'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    id: 'prepare-template'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        rm -rf /workspace/.staged-template
+        mkdir -p /workspace/.staged-template
+        cp -r features /workspace/.staged-template/features
+        awk -v target_url="$_TARGET_URL" '
+          { sub(/\r$$/, "") }
+          /^[[:space:]]*-[[:space:]]*name:[[:space:]]*TargetUrl[[:space:]]*$$/ { in_param = 1; print; next }
+          in_param && /^[[:space:]]*default:/ {
+            match($$0, /^[[:space:]]*/)
+            print substr($$0, 1, RLENGTH) "default: " target_url
+            in_param = 0
+            next
+          }
+          { print }
+        ' template.yaml > /workspace/.staged-template/template.yaml
+
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    id: 'import-proxy'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        echo "Importing $_PROXY_NAME from Apigee Feature Template..."
+        REV=$$(gcloud apigee apis import "$_PROXY_NAME" \
+          --organization="$PROJECT_ID" \
+          --from-template=/workspace/.staged-template/template.yaml \
+          --format="value(revision)")
+        if [ -z "$$REV" ]; then
+          echo "Error: Failed to import $_PROXY_NAME or retrieve revision." >&2
+          exit 1
+        fi
+        printf '%s' "$$REV" > /workspace/.revision
+        echo "Imported $_PROXY_NAME revision $$REV."
+
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    id: 'deploy-proxy'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        REV=$$(cat /workspace/.revision)
+        echo "Deploying $_PROXY_NAME revision $$REV to environment $_APIGEE_ENV..."
+        gcloud apigee apis deploy "$$REV" \
+          --api="$_PROXY_NAME" \
+          --environment="$_APIGEE_ENV" \
+          --organization="$PROJECT_ID" \
+          --override
+
+        echo "Waiting for $_PROXY_NAME revision $$REV to reach READY state..."
+        READY=false
+        attempts=0
+        while ((attempts < 60)); do
+          STATE=$$(gcloud apigee deployments describe "$$REV" \
+            --api="$_PROXY_NAME" \
+            --environment="$_APIGEE_ENV" \
+            --organization="$PROJECT_ID" \
+            --format="value(state)" 2>/dev/null || true)
+          if [ "$$STATE" = "READY" ]; then
+            READY=true
+            break
+          elif [ "$$STATE" = "ERROR" ] || [ "$$STATE" = "FAILED" ]; then
+            echo "Deployment of $_PROXY_NAME revision $$REV failed with state: $$STATE." >&2
+            exit 1
+          fi
+          sleep 2
+          attempts=$$((attempts + 1))
+        done
+
+        if [ "$$READY" != "true" ]; then
+          echo "Timed out waiting for $_PROXY_NAME revision $$REV to become READY." >&2
+          exit 1
+        fi
+        echo "Deployment of $_PROXY_NAME revision $$REV is READY."
+
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    id: 'smoke-test'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ -z "$_APIGEE_HOST" ]; then
+          echo "Skipping smoke tests because _APIGEE_HOST substitution was not provided."
+          exit 0
+        fi
+        APIGEE_HOST="$_APIGEE_HOST" bash ./test/smoke.sh
