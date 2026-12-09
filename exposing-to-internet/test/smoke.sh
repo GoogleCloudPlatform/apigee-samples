@@ -31,14 +31,16 @@ HOST="${HOST%/}"
 URL="https://${HOST}/healthz/ingress"
 
 BODY_FILE=$(mktemp)
-trap 'rm -f "$BODY_FILE"' EXIT
+ERR_FILE=$(mktemp)
+trap 'rm -f "$BODY_FILE" "$ERR_FILE"' EXIT
 
 echo "Verifying Apigee ingress healthcheck at $URL..."
 OK=false
 STATUS="000"
 attempts=0
 while ((attempts < 12)); do
-  STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -H "User-Agent: GoogleHC" "$URL" 2>/dev/null || echo "000")
+  STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -H "User-Agent: GoogleHC" "$URL" 2>"$ERR_FILE" || true)
+  STATUS="${STATUS:-000}"
   if [ "$STATUS" = "200" ] && grep -q "Apigee Ingress is healthy" "$BODY_FILE"; then
     OK=true
     break
@@ -50,7 +52,14 @@ done
 
 if [ "$OK" != "true" ]; then
   echo "FAIL [healthcheck]: expected HTTP 200 with 'Apigee Ingress is healthy', got HTTP $STATUS" >&2
-  cat "$BODY_FILE" >&2
+  if [ -s "$ERR_FILE" ]; then
+    echo "Curl error output:" >&2
+    cat "$ERR_FILE" >&2
+  fi
+  if [ -s "$BODY_FILE" ]; then
+    echo "Response body:" >&2
+    cat "$BODY_FILE" >&2
+  fi
   exit 1
 fi
 
