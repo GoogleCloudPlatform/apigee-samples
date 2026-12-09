@@ -34,13 +34,12 @@ if ! [ -x "$(command -v jq)" ]; then
   exit
 fi
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 #Create Load Balancer and Apigee backend
 echo "Installing apigeecli"
 curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
 export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Installing dependencies..."
-npm install
 
 TOKEN="$(gcloud auth print-access-token)"
 
@@ -150,9 +149,6 @@ done
 # Pause to allow TLS setup to complete
 sleep 30
 
-echo "Running apigeelint..."
-npm run lint
-
 echo "Deploying Apigee artifacts..."
 echo -n "Creating the gRPC target server..."
 GRPC_TARGET_SERVER_NAME="grpc-server"
@@ -183,11 +179,11 @@ apigeecli apps create --name grpcApp --email grpc_apigeesamples@acme.com --prods
 CLIENT_ID=$(apigeecli apps get --name grpcApp --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerKey" -r)
 export CLIENT_ID
 
-# var is expected by integration test (apickli)
+# var is expected by smoke test
 export PROXY_URL="$RUNTIME_HOST_ALIAS/helloworld.Greeter/SayHello"
 
-# integration tests
-npm run test
+# smoke tests
+"$SCRIPT_DIR/test/smoke.sh"
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
