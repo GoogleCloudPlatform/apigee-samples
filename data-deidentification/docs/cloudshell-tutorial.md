@@ -1,189 +1,72 @@
 # Data Masking in Apigee via the DLP API
 
-This sample shows how to use DLP Data De-Identification to mask
-sensitive data within an Apigee API Proxy.
-
-Let's get started!
+This sample shows how to call Cloud Data Loss Prevention (Sensitive Data Protection) from an Apigee API proxy to mask sensitive data in XML and JSON payloads.
 
 ---
 
 ## Set up your environment
 
-The following steps will set up your environment.
+1. Verify your Google Cloud credentials:
 
-## First, sign-in
+```sh
+gcloud auth print-access-token
+```
 
-1. Check your credentials.
+If you are not signed in, run `gcloud auth login`.
 
-   ```sh
-   gcloud auth print-access-token
-   ```
+2. Navigate to the `data-deidentification` directory:
 
-   If you see a token, then you're authenticated.
+```sh
+cd data-deidentification
+```
 
-   If you do not see a token, then
-   gcloud will advise you to login. Do so:
+3. Edit <walkthrough-editor-open-file filePath="data-deidentification/env.sh">env.sh</walkthrough-editor-open-file> to set `PROJECT`, `APIGEE_ENV`, and `APIGEE_HOST`, then source it:
 
-   ```sh
-   gcloud auth login
-   ```
-
-   When you do that, you _may_ see a warning, telling you:
-
-   > You are already authenticated with gcloud when running
-   > inside the Cloud Shell and so do not need to run this
-   > command. Do you wish to proceed anyway?
-
-   Ignore that :). Proceed anyway.
+```sh
+source ./env.sh
+```
 
 ---
 
-## Change to the correct directory, and set some variables
+## Provision and deploy
 
-2. Navigate to the `data-deidentification` directory in the Cloud shell.
+Run `./setup-data-deidentification.sh` to enable required APIs (if missing), create the DLP service account and IAM bindings, provision two Cloud DLP de-identification templates, import and deploy the Apigee Feature Template proxy via `gcloud`, and run the automated smoke tests:
 
-   ```sh
-   cd data-deidentification
-   ```
-
-   Edit the provided sample `env.sh` file, and set the environment variables there.
-
-   Click <walkthrough-editor-open-file
-   filePath="data-deidentification/env.sh">here</walkthrough-editor-open-file>
-   to open the file in the editor
-
-   Then, save your changes, and source the `env.sh` file in the Cloud Shell.
-
-   ```sh
-   source ./env.sh
-   ```
+```sh
+./setup-data-deidentification.sh
+```
 
 ---
 
-## Provision the assets for Apigee and DLP
+## Test XML and JSON masking
 
-3. Next, lets enable the required services in Google Cloud
+Mask URLs, phone numbers, and emails in XML:
 
-   ```sh
-   gcloud services enable iam.googleapis.com dlp.googleapis.com
-   ```
+```sh
+curl -i -X POST "https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-xml" \
+  -H "Content-Type: application/xml" -d @example-input.xml
+```
 
-4. And now, run the script to create and deploy the resources necessary to run
-   the data deidentification sample.
+Mask only email addresses in XML:
 
-   ```sh
-   ./setup-data-deidentification.sh
-   ```
+```sh
+curl -i -X POST "https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-xml?justemail=true" \
+  -H "Content-Type: application/xml" -d @example-input.xml
+```
 
-   This will take a few moments. The script creates and provisions the
-   necessary assets in your Google Cloud project to run the sample. It creates
-   two different de-identification templates, creates a Service Account and
-   applies the necessary permissions to that service account, configures the
-   sample API Proxy stored in the filesystem with the names of the
-   de-identification templates, runs apigeelint on the proxy, then imports and
-   deploys it.
+Mask URLs, phone numbers, and emails in JSON:
 
-   The script also tests that the deployment and configuration has been successful.
+```sh
+curl -i -X POST "https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-json" \
+  -H "Content-Type: application/json" -d @example-input.json
+```
 
-### But what is a de-identification template?
+Mask only email addresses in JSON:
 
-[The documentation](https://cloud.google.com/dlp/docs/concepts-templates) states:
-
-> Templates are useful for decoupling configuration information such as what you inspect for and how you de-identify it from the implementation of your requests.
-
-A de-identification template is configuration in DLP, telling it what
-kinds of information to de-identify, and how. This sample sets up two
-different templates: one that will mask URLs, phone, and email, with
-different masking for each one (for example don't mask @ or dot in email
-addresses, don't mask dot or dash in phone numbers...), and a second template
-that masks only email addresses.
-
----
-
-## Run the basic test for the APIs
-
-When the script finishes, it prints the proxy and app
-information you will need to run the commands below.
-
-1. To run the bundled tests, you need to set the required shell variable:
-
-   ```sh
-   export SAMPLE_PROXY_BASEPATH=/v1/samples/data-deidentification
-   ```
-
-2. Then run the tests:
-
-   ```sh
-   npm run test
-   ```
-
-## Test the APIs for masking XML
-
-3. You can also run your own tests, manually. Run the following command,
-   to send XML into the proxy to be masked.
-
-   ```sh
-   curl -i -X POST https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-xml \
-      -H content-type:application/xml -d @example-input.xml
-   ```
-
-   This request sends in the contents of an XML file as a payload.
-   The proxy will send that payload to DLP, and then capture the masked response.
-   The proxy sends back a response with the original XML and the masked version,
-   to allow you to compare and see the results.
-
-4. To mask that same payload with a different de-identification template,
-   use the `justemail=true` query parameter:
-
-   ```sh
-   curl -i -X POST https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-xml?justemail=true \
-      -H content-type:application/xml -d @example-input.xml
-   ```
-
-   You can see the result of this request masks only the email address.
-   This is because the DLP de-identification template used in this case,
-   is configured to mask only email addresses. When you use DLP in your systems,
-   you can define the templates that make sense for you.
-
-5. You can send any XML you like into the proxy. DLP will interpret the XML
-   and mask appropriately. Try different forms, like this:
-
-   ```sh
-   curl -i -X POST https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-xml \
-      -H content-type:application/xml -d '<root><addr>me@cymbalgroup.net</addr></root>'
-   ```
-
-## Test the APIs for masking JSON
-
-6. The proxy can also mask JSON.
-
-   ```sh
-   curl -i -X POST https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-json \
-      -H content-type:application/json -d @example-input.json
-   ```
-
-   This request sends in the contents of a JSON file as a payload.
-   The proxy will send that payload to DLP, and then capture the masked response.
-   The proxy sends back a response with the original JSON and the masked version.
-   You can see that the URL, Email, and Phone number have been masked.
-
-7. To mask that same payload with a different de-identification template,
-   again, use the `justemail=true` query parameter:
-
-   ```sh
-   curl -i -X POST https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-json?justemail=true \
-      -H content-type:application/json -d @example-input.json
-   ```
-
-   As with the XML version, you can see the result of this request masks only the email address.
-
-8. You can send any JSON you like into the proxy. DLP will mask appropriately. Try different forms, like this:
-
-   ```sh
-   curl -i -X POST https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-json \
-      -H content-type:application/json \
-      -d '{ "contact": { "phn": "412-563-7724", "email": "nate@cymbalgroup.com" } }'
-   ```
+```sh
+curl -i -X POST "https://${APIGEE_HOST}/v1/samples/data-deidentification/mask-json?justemail=true" \
+  -H "Content-Type: application/json" -d @example-input.json
+```
 
 ---
 
@@ -191,14 +74,13 @@ information you will need to run the commands below.
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully configured an Apigee proxy to call out to DLP to de-identify data.
+You have configured and tested Cloud DLP data de-identification from an Apigee proxy.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee
-Organization, first source your `env.sh` script, and then run:
+To remove the proxy, IAM bindings, service account, and sample DLP templates, source `env.sh` and run:
 
 ```bash
 ./clean-data-deidentification.sh

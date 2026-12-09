@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,122 +15,105 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-PROXY_NAME="data-deidentification"
-SA_NAME_PREFIX="samples-data-deid-"
-DLP="https://dlp.googleapis.com"
-
-delete_apiproxy() {
-  local proxy_name=$1
-  printf "Checking Proxy %s\n" "${proxy_name}"
-  if apigeecli apis get --name "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
-    OUTFILE=$(mktemp /tmp/apigee-samples.apigeecli.out.XXXXXX)
-    if apigeecli apis listdeploy --name "$proxy_name" --org "$PROJECT" --token "$TOKEN" --disable-check >"$OUTFILE" 2>&1; then
-      NUM_DEPLOYS=$(jq -r '.deployments | length' "$OUTFILE")
-      if [[ $NUM_DEPLOYS -ne 0 ]]; then
-        echo "Undeploying ${proxy_name}"
-        for ((i = 0; i < NUM_DEPLOYS; i++)); do
-          ENVNAME=$(jq -r ".deployments[$i].environment" "$OUTFILE")
-          REV=$(jq -r ".deployments[$i].revision" "$OUTFILE")
-          apigeecli apis undeploy --name "${proxy_name}" --env "$ENVNAME" --rev "$REV" --org "$PROJECT" --token "$TOKEN" --disable-check
-        done
-      else
-        printf "  There are no deployments of %s to remove.\n" "${proxy_name}"
-      fi
-    fi
-    [[ -f "$OUTFILE" ]] && rm "$OUTFILE"
-
-    echo "Deleting proxy ${proxy_name}"
-    apigeecli apis delete --name "${proxy_name}" --org "$PROJECT" --token "$TOKEN" --disable-check
-
-  else
-    printf "  The proxy %s does not exist.\n" "${proxy_name}"
-  fi
-}
-
-remove_sample_deid_templates() {
-  local ARR name OUTFILE nextPageToken="start" query=""
-
-  OUTFILE=$(mktemp /tmp/apigee-samples.data-deid.curl.out.XXXXXX)
-
-  # The template list can be paged, so we need to iterate.
-  while [[ -n $nextPageToken ]]; do
-
-    #echo "GET ${DLP}/v2/projects/${PROJECT}/deidentifyTemplates${query}"
-
-    # list the templates
-    curl -s -H "Authorization: Bearer $TOKEN" \
-      -H "x-goog-user-project: $PROJECT" \
-      -H 'content-type: application/json' \
-      -X GET "${DLP}/v2/projects/${PROJECT}/deidentifyTemplates${query}" >"$OUTFILE" 2>&1
-
-    # filter that list to select those with apigee-deid-sample in the description
-    mapfile -t ARR < <(jq -r '.deidentifyTemplates[]? | select( .description | test("^apigee-deid-sample.+") ) | .name ' "$OUTFILE")
-
-    if [[ ${#ARR[@]} -gt 0 ]]; then
-      # Delete those
-      for name in "${ARR[@]}"; do
-        echo "Delete DLP de-identify template ${name}"
-        curl -s -H "Authorization: Bearer $TOKEN" \
-          -H "x-goog-user-project: $PROJECT" \
-          -H 'content-type: application/json' \
-          -X DELETE "${DLP}/v2/${name}" >>/dev/null 2>&1
-      done
-    fi
-
-    # get the next page token
-    nextPageToken=$(jq -r '.nextPageToken | ""' "$OUTFILE")
-    if [[ -z $nextPageToken ]]; then
-      query=""
-    else
-      query="?pageToken=${nextPageToken}"
-    fi
-  done
-
-  [[ -f "$OUTFILE" ]] && rm "$OUTFILE"
-}
-
-[[ -z "$PROJECT" ]] && echo "No PROJECT variable set" && exit 1
-[[ -z "$APIGEE_ENV" ]] && echo "No APIGEE_ENV variable set" && exit 1
-[[ -z "$APIGEE_HOST" ]] && echo "No APIGEE_HOST variable set" && exit 1
-
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-delete_apiproxy "${PROXY_NAME}"
-
-echo "Removing IAM Policy Bindings"
-
-ROLES_OF_INTEREST=("roles/dlp.deidentifyTemplatesReader" "roles/dlp.user")
-for role in "${ROLES_OF_INTEREST[@]}"; do
-  printf "Checking role %s\n" "$role"
-  # shellcheck disable=SC2207
-  members=($(gcloud projects get-iam-policy "$PROJECT" --format=json |
-    jq --arg r "$role" '.bindings[] | select( .role == $r )' | jq --arg prefix "$SA_NAME_PREFIX" '.members[] | select(contains("serviceAccount:") and contains($prefix))' | sed -e 's/"//g'))
-
-  for member in "${members[@]}"; do
-    printf "  Removing IAM binding for %s\n" "$member"
-    gcloud projects remove-iam-policy-binding "${PROJECT}" \
-      --member="$member" \
-      --role="$role" >>/dev/null
-  done
-done
-
-echo "Removing service accounts"
-
-mapfile -t ARR < <(gcloud iam service-accounts list | grep $SA_NAME_PREFIX | sed -e 's/EMAIL: //')
-if [[ ${#ARR[@]} -gt 0 ]]; then
-  for sa in "${ARR[@]}"; do
-    echo "Deleting service account ${sa}"
-    gcloud --quiet iam service-accounts delete "${sa}"
-  done
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
 fi
 
-echo "Removing sample De-Identification templates"
-remove_sample_deid_templates
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
 
-echo " "
-echo "All the artifacts for this sample have now been removed."
-echo " "
+PROXY_NAME="data-deidentification"
+SA_NAME_PREFIX="samples-data-deid-"
+DLP_BASE="https://dlp.googleapis.com"
+
+gcloud config set project "$PROJECT"
+
+# Prefer ADC token for direct REST calls to dlp.googleapis.com (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
+
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT" >/dev/null 2>&1; then
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$PROJECT" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$PROJECT"
+      fi
+    done <<<"$DEPLOYMENTS"
+  fi
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$PROJECT" --quiet
+else
+  echo "Proxy $PROXY_NAME does not exist."
+fi
+
+echo "Checking project IAM bindings for ${SA_NAME_PREFIX}* service accounts..."
+POLICY_JSON=$(gcloud projects get-iam-policy "$PROJECT" --format=json)
+for role in roles/dlp.deidentifyTemplatesReader roles/dlp.user; do
+  while IFS= read -r member; do
+    if [ -n "$member" ]; then
+      echo "Removing IAM binding $role for $member..."
+      gcloud projects remove-iam-policy-binding "$PROJECT" \
+        --member="$member" \
+        --role="$role" \
+        --condition=None >/dev/null
+    fi
+  done < <(printf '%s' "$POLICY_JSON" | jq -r --arg r "$role" --arg p "$SA_NAME_PREFIX" '
+    (.bindings // [])[] | select(.role == $r) | (.members // [])[] |
+    select(startswith("serviceAccount:") and contains($p))
+  ')
+done
+
+echo "Checking service accounts with prefix $SA_NAME_PREFIX..."
+while IFS= read -r sa; do
+  if [ -n "$sa" ]; then
+    echo "Deleting service account $sa..."
+    gcloud iam service-accounts delete "$sa" --project="$PROJECT" --quiet
+  fi
+done < <(gcloud iam service-accounts list \
+  --project="$PROJECT" \
+  --filter="email~^${SA_NAME_PREFIX}" \
+  --format="value(email)")
+
+echo "Checking sample Cloud DLP de-identification templates..."
+NEXT_PAGE_TOKEN="start"
+QUERY=""
+while [ -n "$NEXT_PAGE_TOKEN" ]; do
+  RESP=$(curl -fsS \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "x-goog-user-project: $PROJECT" \
+    "${DLP_BASE}/v2/projects/${PROJECT}/deidentifyTemplates${QUERY}")
+  while IFS= read -r tmpl_name; do
+    if [ -n "$tmpl_name" ]; then
+      echo "Deleting DLP de-identification template $tmpl_name..."
+      curl -fsS -X DELETE \
+        -H "Authorization: Bearer $TOKEN" \
+        -H "x-goog-user-project: $PROJECT" \
+        "${DLP_BASE}/v2/${tmpl_name}" >/dev/null
+    fi
+  done < <(printf '%s' "$RESP" | jq -r '(.deidentifyTemplates // [])[] | select((.description // "") | startswith("apigee-deid-sample")) | .name')
+  NEXT_PAGE_TOKEN=$(printf '%s' "$RESP" | jq -r '.nextPageToken // empty')
+  if [ -n "$NEXT_PAGE_TOKEN" ]; then
+    QUERY="?pageToken=${NEXT_PAGE_TOKEN}"
+  else
+    QUERY=""
+  fi
+done
+
+echo "Cleanup complete!"
