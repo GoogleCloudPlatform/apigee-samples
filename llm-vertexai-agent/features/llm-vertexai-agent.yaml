@@ -1,0 +1,499 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-vertexai-agent
+displayName: LLM Vertex AI Agent Products API
+type: feature
+description: Serves an API-key-protected, OpenAPI-validated product catalog on a loopback proxy with isolated ES5 JavaScript and a fresh HTTP response that prevents request header reflection.
+parameters:
+  - name: ApigeeHost
+    displayName: Apigee Hostname
+    description: Hostname for the Apigee environment group serving this proxy.
+    default: APIGEE_HOST_TO_SET
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: CORS
+        - name: VA-Key
+        - name: OAS-Verify
+    - name: get-all-products
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/products") and (request.verb = "GET")
+    - name: get-a-product
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/products/{id}") and (request.verb = "GET")
+      steps:
+        - name: EV-GetProductId
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: JS-Products
+        - name: AM-BuildResponse
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+policies:
+  - name: CORS
+    type: CORS
+    content:
+      CORS:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: CORS
+        DisplayName: CORS
+        AllowOrigins: '{request.header.origin}'
+        AllowMethods: GET, PUT, POST, DELETE
+        AllowHeaders: origin, x-requested-with, accept, content-type, x-apikey
+        ExposeHeaders: '*'
+        MaxAge: '3628800'
+        AllowCredentials: false
+        GeneratePreflightResponse: true
+        IgnoreUnresolvedVariables: true
+  - name: VA-Key
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-Key
+        DisplayName: VA-Key
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: OAS-Verify
+    type: OASValidation
+    content:
+      OASValidation:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: OAS-Verify
+        DisplayName: OAS-Verify
+        Source: request
+        Options:
+          ValidateMessageBody: false
+          AllowUnspecifiedParameters:
+            Header: true
+            Query: false
+            Cookie: false
+        OASResource: oas://spec.yaml
+  - name: EV-GetProductId
+    type: ExtractVariables
+    content:
+      ExtractVariables:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: EV-GetProductId
+        DisplayName: EV-GetProductId
+        URIPath:
+          Pattern:
+            metadata:
+              ignoreCase: 'false'
+            _text: /products/{id}
+        IgnoreUnresolvedVariables: true
+        Source:
+          metadata:
+            clearPayload: 'false'
+          _text: request
+  - name: JS-Products
+    type: Javascript
+    content:
+      Javascript:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          timeLimit: '200'
+          name: JS-Products
+        DisplayName: JS-Products
+        ResourceURL: jsc://JS-Products.js
+  - name: AM-BuildResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-BuildResponse
+        DisplayName: AM-BuildResponse
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{products_response_body}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+resources:
+  - name: JS-Products.js
+    type: jsc
+    content: |
+      /**
+       * Copyright 2026 Google LLC
+       *
+       * Licensed under the Apache License, Version 2.0 (the "License");
+       * you may not use this file except in compliance with the License.
+       * You may obtain a copy of the License at
+       *
+       *      http://www.apache.org/licenses/LICENSE-2.0
+       *
+       * Unless required by applicable law or agreed to in writing, software
+       * distributed under the License is distributed on an "AS IS" BASIS,
+       * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       * See the License for the specific language governing permissions and
+       * limitations under the License.
+       */
+      (function () {
+        'use strict';
+
+        var catalog = {
+          products: [
+            {
+              id: 1,
+              name: 'Sunglasses',
+              description: 'Add a modern touch to your outfits with these sleek aviator sunglasses.',
+              price: 19,
+              categories: ['accessories']
+            },
+            {
+              id: 2,
+              name: 'Tank Top',
+              description: 'Perfectly cropped cotton tank, with a scooped neckline.',
+              price: 18,
+              categories: ['clothing', 'tops']
+            },
+            {
+              id: 3,
+              name: 'Watch',
+              description: 'This gold-tone stainless steel watch will work with most of your outfits.',
+              price: 109,
+              categories: ['accessories']
+            },
+            {
+              id: 4,
+              name: 'Loafers',
+              description: 'A neat addition to your summer wardrobe.',
+              price: 89,
+              categories: ['footwear']
+            },
+            {
+              id: 5,
+              name: 'Hairdryer',
+              description: 'This lightweight hairdryer has 3 heat and speed settings. It\'s perfect for travel.',
+              price: 24,
+              categories: ['hair', 'beauty']
+            },
+            {
+              id: 6,
+              name: 'Candle Holder',
+              description: 'This small but intricate candle holder is an excellent gift.',
+              price: 18,
+              categories: ['decor', 'home']
+            },
+            {
+              id: 7,
+              name: 'Salt & Pepper Shakers',
+              description: 'Add some flavor to your kitchen.',
+              price: 18,
+              categories: ['kitchen']
+            },
+            {
+              id: 8,
+              name: 'Bamboo Glass Jar',
+              description: 'This bamboo glass jar can hold 57 oz (1.7 l) and is perfect for any kitchen.',
+              price: 5,
+              categories: ['kitchen']
+            },
+            {
+              id: 9,
+              name: 'Mug',
+              description: 'A simple mug with a mustard interior.',
+              price: 8,
+              categories: ['kitchen']
+            }
+          ]
+        };
+
+        var pathsuffix = context.getVariable('proxy.pathsuffix');
+        var body;
+
+        if (pathsuffix === '/products' || pathsuffix === '/products/') {
+          body = JSON.stringify(catalog);
+        } else {
+          var matched = { products: [] };
+          var productId = context.getVariable('id');
+          if (productId !== null && productId !== '') {
+            var targetId = String(productId);
+            var list = catalog.products;
+            for (var i = 0; i < list.length; i++) {
+              if (String(list[i].id) === targetId) {
+                matched.products.push(list[i]);
+                break;
+              }
+            }
+          }
+          body = JSON.stringify(matched);
+        }
+
+        context.setVariable('products_response_body', body);
+      })();
+  - name: spec.yaml
+    type: oas
+    content: |
+      # Copyright 2026 Google LLC
+      #
+      # Licensed under the Apache License, Version 2.0 (the "License");
+      # you may not use this file except in compliance with the License.
+      # You may obtain a copy of the License at
+      #
+      #      http://www.apache.org/licenses/LICENSE-2.0
+      #
+      # Unless required by applicable law or agreed to in writing, software
+      # distributed under the License is distributed on an "AS IS" BASIS,
+      # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+      # See the License for the specific language governing permissions and
+      # limitations under the License.
+
+      openapi: 3.0.1
+      info:
+        title: Cymbal Products Catalog
+        description: Product service
+        termsOfService: https://cymbal.com/terms
+        contact:
+          email: someteam@cymbal.com
+        license:
+          name: Apache 2.0
+          url: http://www.apache.org/licenses/LICENSE-2.0.html
+        version: 1.0.0
+      servers:
+        - url: https://{ApigeeHost}/v1/samples/llm-vertexai-agent
+      tags:
+        - name: products
+          description: Products
+      paths:
+        '/products':
+          get:
+            tags:
+              - products
+            summary: Get Products
+            description: Get Products
+            operationId: get-all-products
+            responses:
+              '200':
+                description: successful operation
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Products'
+              '400':
+                description: Invalid request supplied
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '401':
+                description: Unauthorized
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '403':
+                description: Forbidden
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '404':
+                description: Not Found
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '429':
+                description: Too Many Requests
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+            security:
+              - api_key: []
+        '/products/{id}':
+          get:
+            tags:
+              - products
+            summary: Get a Product
+            description: Get a Product
+            operationId: get-product
+            parameters:
+              - name: id
+                in: path
+                description: ProductId
+                required: true
+                schema:
+                  type: integer
+                  example: 1
+            responses:
+              '200':
+                description: successful operation
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Products'
+              '400':
+                description: Invalid request supplied
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '401':
+                description: Unauthorized
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '403':
+                description: Forbidden
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '404':
+                description: Not Found
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+              '429':
+                description: Too Many Requests
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/ErrorResponse'
+            security:
+              - api_key: []
+      components:
+        schemas:
+          Products:
+            type: object
+            properties:
+              products:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          Product:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Daily Sunglasses
+              description:
+                type: string
+                example: "Seriously cool Men's Daily Sunglasses for only $19.90"
+              categories:
+                type: array
+                items:
+                  type: string
+                  example: "Style"
+              price:
+                type: number
+                example: 19
+          ErrorResponse:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 401
+                  message:
+                    type: string
+                    example: Request could not be processed.
+                required:
+                  - code
+                  - message
+            required:
+              - error
+        securitySchemes:
+          api_key:
+            type: apiKey
+            name: x-apikey
+            in: header
