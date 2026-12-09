@@ -30,7 +30,6 @@ Customers can connect an external load balancer to this attachment using a [PSC 
     * [gcloud SDK](https://cloud.google.com/sdk/docs/install)
     * curl
     * jq
-    * npm
 
 ## (QuickStart) Setup using CloudShell
 
@@ -69,20 +68,14 @@ Please note the script may take some time to complete while certificate provisio
 
 ## Testing
 
-To run the tests, first retrieve Node.js dependencies with:
-
-```bash
-npm install
-```
-
-Ensure the following environment variables have been set correctly:
+Ensure the following environment variable has been set correctly:
 
 * `RUNTIME_HOST_ALIAS`
 
-and then run the tests:
+and then run the smoke test:
 
 ```bash
-npm run test
+./test/smoke.sh
 ```
 
 ## Example Requests

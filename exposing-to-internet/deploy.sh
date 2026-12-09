@@ -46,6 +46,8 @@ function wait_for_operation() {
   done
 }
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "Installing apigeecli"
 curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
 export PATH=$PATH:$HOME/.apigeecli/bin
@@ -144,9 +146,9 @@ done
 # Pause to allow TLS setup to complete
 sleep 30
 
-echo "Installing dependencies and running tests..."
-npm install
-npm run test
+echo "Running smoke tests..."
+export RUNTIME_HOST_ALIAS
+"$SCRIPT_DIR/test/smoke.sh"
 
 echo "# To send an EXTERNAL test request, execute the following commands:"
 echo "export RUNTIME_HOST_ALIAS=$RUNTIME_HOST_ALIAS"
