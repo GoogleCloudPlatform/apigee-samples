@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,99 +15,199 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="oauth-client-credentials-with-scope"
+DEV_EMAIL="oauth-client-credentials-with-scope_apigeesamples@acme.com"
+PROD_READ="oauth-client-credentials-product-with-read-scope"
+PROD_WRITE="oauth-client-credentials-product-with-write-scope"
+APP_NAME_READ_SCOPE="oauth-client-credentials-app-with-read-scope"
+APP_NAME_WRITE_SCOPE="oauth-client-credentials-app-with-write-scope"
+
+gcloud config set project "$PROJECT"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$PROJECT" \
+  --from-template="$SCRIPT_DIR/template.yaml" \
+  --format="value(revision)")
+
+gcloud apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$PROJECT" \
+  --override
+
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$PROJECT" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
 fi
 
-TOKEN=$(gcloud auth print-access-token)
-APP_NAME_READ_SCOPE=oauth-client-credentials-app-with-read-scope
-APP_NAME_WRITE_SCOPE=oauth-client-credentials-app-with-write-scope
+ensure_scoped_product() {
+  local name="$1"
+  shift
+  local scope_flags=("$@")
+  if apigeecli products get --name "$name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+    echo "Updating API Product $name..."
+    apigeecli products update \
+      --name "$name" \
+      --display-name "$name" \
+      --opgrp "$SCRIPT_DIR/oauth-client-credentials-product-ops.json" \
+      --envs "$APIGEE_ENV" \
+      --approval auto \
+      --quota 10 \
+      --interval 1 \
+      --unit minute \
+      "${scope_flags[@]}" \
+      --org "$PROJECT" \
+      --token "$TOKEN" \
+      --disable-check >/dev/null
+  else
+    echo "Creating API Product $name..."
+    apigeecli products create \
+      --name "$name" \
+      --display-name "$name" \
+      --opgrp "$SCRIPT_DIR/oauth-client-credentials-product-ops.json" \
+      --envs "$APIGEE_ENV" \
+      --approval auto \
+      --quota 10 \
+      --interval 1 \
+      --unit minute \
+      "${scope_flags[@]}" \
+      --org "$PROJECT" \
+      --token "$TOKEN" \
+      --disable-check >/dev/null
+  fi
+}
 
-echo "Installing dependencies"
-npm install
+ensure_scoped_product "$PROD_READ" --scopes "read"
+ensure_scoped_product "$PROD_WRITE" --scopes "read" --scopes "write"
 
-echo "Running apigeelint"
-npm run lint
+if ! apigeecli developers get --email "$DEV_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  echo "Creating developer $DEV_EMAIL..."
+  apigeecli developers create \
+    --user testuser \
+    --email "$DEV_EMAIL" \
+    --first Test \
+    --last User \
+    --org "$PROJECT" \
+    --token "$TOKEN" \
+    --disable-check >/dev/null
+else
+  echo "Reusing existing developer $DEV_EMAIL..."
+fi
 
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
+ensure_app() {
+  local app_name="$1"
+  local prod_name="$2"
+  local existing
+  existing=$(apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+  if ! printf '%s' "$existing" | jq -e --arg a "$app_name" 'type == "array" and any(.[]; .name == $a)' >/dev/null 2>&1; then
+    echo "Creating developer app $app_name..."
+    apigeecli apps create \
+      --name "$app_name" \
+      --email "$DEV_EMAIL" \
+      --prods "$prod_name" \
+      --org "$PROJECT" \
+      --token "$TOKEN" \
+      --disable-check >/dev/null
+  else
+    echo "Reusing existing developer app $app_name..."
+  fi
+}
 
-echo "Deploying Apigee artifacts..."
+ensure_app "$APP_NAME_READ_SCOPE" "$PROD_READ"
+ensure_app "$APP_NAME_WRITE_SCOPE" "$PROD_WRITE"
 
-echo "Importing and Deploying Apigee oauth-client-credentials-with-scope proxy..."
-REV=$(apigeecli apis create bundle -f apiproxy -n oauth-client-credentials-with-scope --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-apigeecli apis deploy --wait --name oauth-client-credentials-with-scope --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
+get_app_cred() {
+  local app_name="$1"
+  local field="$2"
+  apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check |
+    jq -r --arg f "$field" 'if type == "array" then (.[0].credentials[0][$f] // empty) else empty end'
+}
 
-echo "Creating API Products"
-apigeecli products create --name oauth-client-credentials-product-with-read-scope --display-name "oauth-client-credentials-product-with-read-scope" --opgrp ./oauth-client-credentials-product-ops.json --envs "$APIGEE_ENV" --approval auto --quota 10 --interval 1 --unit minute --org "$PROJECT" --token "$TOKEN" --scopes "read"
-apigeecli products create --name oauth-client-credentials-product-with-write-scope --display-name "oauth-client-credentials-product-with-write-scope" --opgrp ./oauth-client-credentials-product-ops.json --envs "$APIGEE_ENV" --approval auto --quota 10 --interval 1 --unit minute --org "$PROJECT" --token "$TOKEN" --scopes "read" --scopes "write"
+APP_READ_SCOPE_CLIENT_ID=$(get_app_cred "$APP_NAME_READ_SCOPE" "consumerKey")
+APP_READ_SCOPE_CLIENT_SECRET=$(get_app_cred "$APP_NAME_READ_SCOPE" "consumerSecret")
+APP_WRITE_SCOPE_CLIENT_ID=$(get_app_cred "$APP_NAME_WRITE_SCOPE" "consumerKey")
+APP_WRITE_SCOPE_CLIENT_SECRET=$(get_app_cred "$APP_NAME_WRITE_SCOPE" "consumerSecret")
 
-echo "Creating Developer"
-apigeecli developers create --user testuser --email oauth-client-credentials-with-scope_apigeesamples@acme.com --first Test --last User --org "$PROJECT" --token "$TOKEN"
+for cred in APP_READ_SCOPE_CLIENT_ID APP_READ_SCOPE_CLIENT_SECRET APP_WRITE_SCOPE_CLIENT_ID APP_WRITE_SCOPE_CLIENT_SECRET; do
+  if [ -z "${!cred}" ]; then
+    echo "Failed to retrieve $cred." >&2
+    exit 1
+  fi
+done
 
-echo "Creating Developer Apps"
-apigeecli apps create --name $APP_NAME_READ_SCOPE --email oauth-client-credentials-with-scope_apigeesamples@acme.com --prods oauth-client-credentials-product-with-read-scope --org "$PROJECT" --token "$TOKEN" --disable-check
-apigeecli apps create --name $APP_NAME_WRITE_SCOPE --email oauth-client-credentials-with-scope_apigeesamples@acme.com --prods oauth-client-credentials-product-with-write-scope --org "$PROJECT" --token "$TOKEN" --disable-check
-
-APP_READ_SCOPE_CLIENT_ID=$(apigeecli apps get --name $APP_NAME_READ_SCOPE --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerKey" -r)
+export PROXY_URL="${APIGEE_HOST%/}/v1/samples/$PROXY_NAME"
 export APP_READ_SCOPE_CLIENT_ID
-APP_READ_SCOPE_CLIENT_SECRET=$(apigeecli apps get --name $APP_NAME_READ_SCOPE --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerSecret" -r)
 export APP_READ_SCOPE_CLIENT_SECRET
-
-APP_WRITE_SCOPE_CLIENT_ID=$(apigeecli apps get --name $APP_NAME_WRITE_SCOPE --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerKey" -r)
 export APP_WRITE_SCOPE_CLIENT_ID
-APP_WRITE_SCOPE_CLIENT_SECRET=$(apigeecli apps get --name $APP_NAME_WRITE_SCOPE --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."[0].credentials[0].consumerSecret" -r)
 export APP_WRITE_SCOPE_CLIENT_SECRET
 
-# var is expected by integration test (apickli)
-export PROXY_URL="$APIGEE_HOST/v1/samples/oauth-client-credentials-with-scope"
-
-# integration tests
-npm run test
+"$SCRIPT_DIR/test/smoke.sh"
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
 echo " "
 echo "Your Proxy URL is: https://$PROXY_URL"
-echo "Your app client id with read scope is: $APP_READ_SCOPE_CLIENT_ID"
-echo "Your app client secret with read scope is: $APP_READ_SCOPE_CLIENT_SECRET"
-echo " "
-echo "Your app client id with write scope is: $APP_WRITE_SCOPE_CLIENT_ID"
-echo "Your app client secret with write scope is: $APP_WRITE_SCOPE_CLIENT_SECRET"
-echo " "
-echo "-----------------------------"
-echo " "
-echo "Generating a read scope token using $APP_NAME_READ_SCOPE credentials"
-READ_TOKEN=$(curl -s POST https://"$PROXY_URL"/token -u "$APP_READ_SCOPE_CLIENT_ID":"$APP_READ_SCOPE_CLIENT_SECRET" -d "grant_type=client_credentials&scope=read" | jq ."access_token" -r)
-export READ_TOKEN
-echo " "
-echo "Then, to access the protected resource, run the following curl commands"
-echo " "
-echo "curl -s GET https://$PROXY_URL/resource -H \"Authorization: Bearer $READ_TOKEN\" | jq ."
-echo " "
-echo "curl -s -X POST https://$PROXY_URL/resource -H \"Authorization: Bearer $READ_TOKEN\" | jq ."
+echo "Read-scope app client id: $APP_READ_SCOPE_CLIENT_ID"
+echo "Read-scope app client secret: $APP_READ_SCOPE_CLIENT_SECRET"
+echo "Write-scope app client id: $APP_WRITE_SCOPE_CLIENT_ID"
+echo "Write-scope app client secret: $APP_WRITE_SCOPE_CLIENT_SECRET"
 echo " "
 echo "-----------------------------"
 echo " "
-echo "Generating a write scope token using $APP_NAME_WRITE_SCOPE credentials"
-WRITE_TOKEN=$(curl -s POST https://"$PROXY_URL"/token -u "$APP_WRITE_SCOPE_CLIENT_ID":"$APP_WRITE_SCOPE_CLIENT_SECRET" -d "grant_type=client_credentials&scope=write" | jq ."access_token" -r)
-export WRITE_TOKEN
+echo "To obtain a read-scoped token:"
+echo "curl -sS -X POST \"https://$PROXY_URL/token\" -u \"$APP_READ_SCOPE_CLIENT_ID:$APP_READ_SCOPE_CLIENT_SECRET\" -d \"grant_type=client_credentials&scope=read\""
 echo " "
-echo "Then, to access the protected resource, run the following curl commands"
-echo " "
-echo "curl -s GET https://$PROXY_URL/resource -H \"Authorization: Bearer $WRITE_TOKEN\" | jq ."
-echo " "
-echo "curl -s -X POST https://$PROXY_URL/resource -H \"Authorization: Bearer $WRITE_TOKEN\" | jq ."
+echo "To obtain a write-scoped token:"
+echo "curl -sS -X POST \"https://$PROXY_URL/token\" -u \"$APP_WRITE_SCOPE_CLIENT_ID:$APP_WRITE_SCOPE_CLIENT_SECRET\" -d \"grant_type=client_credentials&scope=write\""
 echo " "
