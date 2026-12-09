@@ -1,88 +1,70 @@
 # Monolith to Microservice Migration based on Paths
 
-This sample shows how Apigee can be used as a facade to facilitate the migration from a monolith to a microservice architecture.
+This sample shows how Apigee acts as a strangler-fig facade to route paths dynamically between a legacy monolith and migrated microservices using a proxy-scoped KVM.
 
-Let's get started!
+---
 
 ## Setup instructions
 
-1. Navigate to the 'monolith-to-microservices-based-on-paths' directory in the Cloud Shell.
+1. Navigate to the `monolith-to-microservices-based-on-paths` directory:
 
-   ```bash
-   cd monolith-to-microservices-based-on-paths
-   ```
+```bash
+cd monolith-to-microservices-based-on-paths
+```
 
-2. Ensure you have an active GCP account selected in the Cloud shell
+2. Ensure you have an active Google Cloud account selected:
 
-   ```bash
-   gcloud auth login
-   ```
+```bash
+gcloud auth login
+```
 
-3. Edit the `env.sh` and configure the ENV vars specific to your installation. Click <walkthrough-editor-open-file filePath="monolith-to-microservices-based-on-paths/env.sh">here</walkthrough-editor-open-file> to open the file in the editor.
+3. Edit <walkthrough-editor-open-file filePath="monolith-to-microservices-based-on-paths/env.sh">env.sh</walkthrough-editor-open-file> to configure `PROJECT_ID`, `APIGEE_HOST`, `APIGEE_ENV`, `MICROSERVICE_PATH`, and `LEGACY_PATH`, then source it:
 
-   - `PROJECT_ID` the project where your Apigee organization is located.
-   - `APIGEE_HOST` the externally reachable hostname of the Apigee environment group that contains APIGEE_ENV without https://
-   - `APIGEE_ENV` the Apigee environment where the demo resources should be created.
-   - `MICROSERVICE_PATH` is the destination URL (preceded with http:// or https://) of the modern, new destination. If just testing, you can use https://httpbin.org/get
-   - `LEGACY_PATH` is the destination URL (preceded with http:// or https://) of the monolith, legacy destination. If just testing, you can use https://httpbin.org/get
+```bash
+source ./env.sh
+```
 
-   Now source the `env.sh` file
+---
 
-   ```bash
-   source ./env.sh
-   ```
+## Deploy Apigee Proxy and Seed KVM
 
-## Deploy Apigee Proxy
-
-Now, let's deploy the sample proxy with the script below. It will also create the proxy-scoped KVM - but empty.
+Run `./setup.sh` to import and deploy the `custom-routing` Apigee Feature Template proxy via `gcloud`, create and populate the proxy-scoped `routing-rules` KVM from `proxy__custom-routing__routing-rules__kvmfile__0.json_sample`, and run the automated smoke tests:
 
 ```bash
 ./setup.sh
 ```
 
-Check the output of the script. Notice it won't populate the KVM file for you. In the local folder, you can see a sample KVM content file (ending with \_sample). Feel free to copy
-the contents of it if you are just testing. Consider adding your own paths for your real use-case.
+---
 
-After you are done, please execute the following command to import the file into the KVM in Apigee:
+## Test the Functionality
 
-```bash
-TOKEN=$(gcloud auth print-access-token)
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-apigeecli kvms entries import -p custom-routing -m routing-rules -f ./proxy__custom-routing__routing-rules__kvmfile__0.json -o $PROJECT_ID -t $TOKEN > /dev/null 2>&1
-
-```
-
-Now, you can go check the state of the KVM in Apigee with:
+Send requests to unrecognized, migrated, and legacy paths:
 
 ```bash
+# Unrecognized path -> HTTP 404
+curl -i "https://${APIGEE_HOST}/v1/samples/custom-routing/invalid-path"
 
-apigeecli kvms entries list -p custom-routing -m routing-rules -o $PROJECT_ID -t $TOKEN
+# Migrated path -> Microservice target
+curl -i "https://${APIGEE_HOST}/v1/samples/custom-routing/migrated"
+
+# Legacy path -> Monolith target
+curl -i "https://${APIGEE_HOST}/v1/samples/custom-routing/still/legacy"
 ```
 
-As you migrate new paths, the idea is to update this file, adding a new entry for the migrated path, and re-importing the KVM.
-
-This can be done without re-deploying the proxy! This is the power of Apigee KVMs.
-
-## Test the functionality
-
-Now, let's test with a few curl calls - invalid paths, migrated paths and legacy paths. Adapt the paths for your own where needed.
+You can inspect or update entries in the `routing-rules` KVM at runtime without redeploying the proxy:
 
 ```bash
-curl -i https://${APIGEE_HOST}/v1/samples/custom-routing/invalid-path
+TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+apigeecli kvms entries list -p custom-routing -m routing-rules -o "$PROJECT_ID" -t "$TOKEN"
 ```
 
-```bash
-curl -i https://${APIGEE_HOST}/v1/samples/custom-routing/migrated
-```
-
-```bash
-curl
-```
+---
 
 ## Conclusion & Cleanup
 
-If you want to clean up the artifacts from this example in your project, first source your env.sh script, and then run:
+<walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
+
+To remove all provisioned artifacts, source `env.sh` and run:
 
 ```bash
 ./cleanup.sh
