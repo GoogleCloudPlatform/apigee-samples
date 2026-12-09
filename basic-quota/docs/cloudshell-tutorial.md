@@ -1,7 +1,7 @@
 # Basic Quota
 
 ---
-This sample shows how to implement a dynamic API consumption limit using Apigee's [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy) policy.
+This sample shows how to implement dynamic per-app API consumption limits using Apigee's [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy) policy, deployed from an Apigee Feature Template using `gcloud`.
 
 Let's get started!
 
@@ -9,23 +9,23 @@ Let's get started!
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in Cloud Shell:
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the `basic-quota` directory in the Cloud shell.
+Navigate to the `basic-quota` directory:
 
 ```sh
 cd basic-quota
 ```
 
-Edit the provided sample `env.sh` file, and set the environment variables there.
+Edit `env.sh` to set `PROJECT`, `APIGEE_HOST`, and `APIGEE_ENV`.
 
-Click <walkthrough-editor-open-file filePath="basic-quota/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
+Click <walkthrough-editor-open-file filePath="basic-quota/env.sh">here</walkthrough-editor-open-file> to open the file in the editor.
 
-Then, source the `env.sh` file in the Cloud shell.
+Source `env.sh`:
 
 ```sh
 source ./env.sh
@@ -35,51 +35,36 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, let's create and deploy the Apigee resources necessary to test the quota policy.
+Import and deploy the `basic-quota` proxy, create the two API products (`basic-quota-trial` and `basic-quota-premium`), developer, and apps, and run the smoke tests:
 
 ```sh
 ./deploy-basic-quota.sh
 ```
 
-This script creates a sample API Proxy, a Developer, two API products, and two Apps. The script also tests that the deployment and configuration has been successful.
-
 ### Test the APIs
 
-The script that deploys the Apigee API proxies prints the proxy and app information you will need to run the commands below.
-
-Set the proxy URL:
+Export the two app keys printed by the deployment script:
 
 ```sh
-export PROXY_URL=<replace with script output>
+export CLIENT_ID_1=<trial app key>
+export CLIENT_ID_2=<premium app key>
 ```
 
-Set the trial app key:
+Call the proxy repeatedly with the trial key (wait up to one minute after the smoke test resets the counter):
 
 ```sh
-export CLIENT_ID_1=<replace with script output>
+curl -i -H "x-apikey: $CLIENT_ID_1" "https://$APIGEE_HOST/v1/samples/basic-quota"
 ```
 
-Set the premium app key:
+Observe how `available` and `used` update on each call, and how the 11th request within one minute returns HTTP `429 Too Many Requests`.
+
+Next, call the proxy with the premium key:
 
 ```sh
-export CLIENT_ID_2=<replace with script output>
+curl -i -H "x-apikey: $CLIENT_ID_2" "https://$APIGEE_HOST/v1/samples/basic-quota"
 ```
 
-Run the following command several times in succession:
-
-```sh
-curl https://$APIGEE_HOST/v1/samples/basic-quota?apikey=$CLIENT_ID_1
-```
-
-Observe how the `available` and `used` values in the response payload update on each request made. On the eleventh request, observe the [429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) status code and payload indicating the quota has been exceeded. Wait up to a minute and repeat the command again. Observe how the counter has reset and requests begin to succeed again.
-
-Next, repeat the command using the second application key:
-
-```sh
-curl https://$APIGEE_HOST/v1/samples/basic-quota?apikey=$CLIENT_ID_2
-```
-
-Observe the new, larger value in the `allowed` field contained in the response payload. The `allowed` value is applied dynamically based on the API product configuration.
+Observe that `allowed` is `1000` (driven dynamically by the `basic-quota-premium` product) and its counter is isolated from the trial app.
 
 ---
 
@@ -87,13 +72,13 @@ Observe the new, larger value in the `allowed` field contained in the response p
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented a dynamic API consumption quota limit.
+Congratulations! You have implemented a dynamic per-app API quota limit in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, first source your `env.sh` script, and then run
+To remove all artifacts from your Apigee organization, source `env.sh` and run:
 
 ```bash
 ./clean-up-basic-quota.sh
