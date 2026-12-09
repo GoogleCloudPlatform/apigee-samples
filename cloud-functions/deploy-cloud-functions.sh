@@ -35,12 +35,25 @@ CF_SA_EMAIL="${CF_SA_NAME}@${CLOUD_FUNCTIONS_PROJECT}.iam.gserviceaccount.com"
 PROXY_SA_NAME="${PROXY_SA_NAME:-proxy-apigee-sample-sa-1}"
 PROXY_SA_EMAIL="${PROXY_SA_NAME}@${APIGEE_PROJECT}.iam.gserviceaccount.com"
 
-for svc in artifactregistry.googleapis.com iam.googleapis.com cloudfunctions.googleapis.com run.googleapis.com cloudbuild.googleapis.com logging.googleapis.com; do
-  if [ -z "$(gcloud services list --enabled --project="$CLOUD_FUNCTIONS_PROJECT" --filter="config.name=$svc" --format="value(config.name)")" ]; then
-    echo "Enabling $svc in $CLOUD_FUNCTIONS_PROJECT..."
-    gcloud services enable "$svc" --project="$CLOUD_FUNCTIONS_PROJECT"
+REQUIRED_SVCS=(
+  artifactregistry.googleapis.com
+  iam.googleapis.com
+  cloudfunctions.googleapis.com
+  run.googleapis.com
+  cloudbuild.googleapis.com
+  logging.googleapis.com
+)
+ENABLED_SVCS=$(gcloud services list --enabled --project="$CLOUD_FUNCTIONS_PROJECT" --format="value(config.name)")
+MISSING_SVCS=()
+for svc in "${REQUIRED_SVCS[@]}"; do
+  if ! printf '%s\n' "$ENABLED_SVCS" | grep -Fxq "$svc"; then
+    MISSING_SVCS+=("$svc")
   fi
 done
+if [ "${#MISSING_SVCS[@]}" -gt 0 ]; then
+  echo "Enabling required APIs in $CLOUD_FUNCTIONS_PROJECT: ${MISSING_SVCS[*]}..."
+  gcloud services enable "${MISSING_SVCS[@]}" --project="$CLOUD_FUNCTIONS_PROJECT"
+fi
 
 if ! gcloud iam service-accounts describe "$CF_SA_EMAIL" --project="$CLOUD_FUNCTIONS_PROJECT" >/dev/null 2>&1; then
   echo "Creating Cloud Function service account $CF_SA_EMAIL..."
