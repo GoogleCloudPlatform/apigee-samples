@@ -56,7 +56,11 @@ if [ "$STATUS" != "200" ]; then
   exit 1
 fi
 
-jq -e '.foo == "bar" and .message == "This is a basic message."' "$TMP_DIR/body" >/dev/null
+if ! jq -e '.foo == "bar" and .message == "This is a basic message."' "$TMP_DIR/body" >/dev/null; then
+  echo "Unexpected JSON payload from property-set proxy:" >&2
+  cat "$TMP_DIR/body" >&2
+  exit 1
+fi
 
 X_BAZ=$(header_value "$TMP_DIR/headers" "x-baz")
 X_NOTE=$(header_value "$TMP_DIR/headers" "x-note")
