@@ -1,7 +1,8 @@
 # Basic Caching
 
 ---
-This sample shows how to implement caching using Apigee's [ResponseCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/response-cache-policy), [PopulateCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/populate-cache-policy), and [LookupCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy) policies.
+
+This sample shows how to implement caching using Apigee's [ResponseCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/response-cache-policy), [PopulateCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/populate-cache-policy), and [LookupCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy) policies defined with Apigee Feature Templates (`template.yaml` and `features/basic-caching.yaml`) and deployed with `gcloud`.
 
 Let's get started!
 
@@ -9,23 +10,23 @@ Let's get started!
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in Cloud Shell:
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the `basic-caching` directory in the Cloud shell.
+Navigate to the `basic-caching` directory:
 
 ```sh
 cd basic-caching
 ```
 
-Edit the provided sample `env.sh` file, and set the environment variables there.
+Edit `env.sh` and set `PROJECT`, `APIGEE_HOST`, and `APIGEE_ENV`:
 
-Click <walkthrough-editor-open-file filePath="basic-caching/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
+Click <walkthrough-editor-open-file filePath="basic-caching/env.sh">here</walkthrough-editor-open-file> to open the file in the editor.
 
-Then, source the `env.sh` file in the Cloud shell.
+Source `env.sh`:
 
 ```sh
 source ./env.sh
@@ -35,31 +36,25 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, let's create and deploy the Apigee resources necessary to test the caching policies.
+Deploy the proxy and run the CLI smoke tests:
 
 ```sh
 ./deploy-basic-caching.sh
 ```
 
-This will not only deploy the proxy but also run the tests.
+### Test the API
 
-### Test the APIs
-
-The script that deploys the Apigee API proxies prints the proxy and app information you will need to run the commands below.
-
-Run the following command make the request:
+Send a first request and observe `served-from-cache: false`:
 
 ```sh
-curl -w "%{time_total}\n" -so /dev/null "https://$APIGEE_HOST/v1/samples/basic-caching?q=google%20cloud&country=us"
+curl -i "https://$APIGEE_HOST/v1/samples/basic-caching?q=google%20cloud&country=us"
 ```
 
-Observe the response time output to the console. Run the following command to make another request:
+Send the same request again and observe `served-from-cache: true` along with the `cached-on` timestamp header:
 
 ```sh
-curl -w "%{time_total}\n" -so /dev/null "https://$APIGEE_HOST/v1/samples/basic-caching?q=google%20cloud&country=us"
+curl -i "https://$APIGEE_HOST/v1/samples/basic-caching?q=google%20cloud&country=us"
 ```
-
-Observe that this time, the response time is lower than that of the previous request.
 
 ---
 
@@ -67,13 +62,13 @@ Observe that this time, the response time is lower than that of the previous req
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented caching in your API!
+You have implemented and verified response caching with Apigee Feature Templates!
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
 ## Cleanup
 
-If you want to clean up the artifacts from this example in your Apigee Organization, ensure the `PROJECT`, `APIGEE_HOST`, and `APIGEE_ENV` environment variables have been set as described in Setup environment, and then run the following command.
+Source `env.sh` and run:
 
 ```bash
 ./clean-up-basic-caching.sh
