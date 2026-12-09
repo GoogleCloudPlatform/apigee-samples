@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Copyright 2025 Google LLC
 #
@@ -14,33 +15,50 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-#echo "Enabling APIs..."
-#gcloud services enable cloudbuild.googleapis.com
+for var in PROJECT APIGEE_ENV; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+PROXY_NAME="java-callout"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
+DEPLOYMENTS=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+while IFS= read -r rev; do
+  if [ -n "$rev" ]; then
+    echo "Undeploying $PROXY_NAME revision $rev from $APIGEE_ENV..."
+    apigeecli apis undeploy --name "$PROXY_NAME" --env "$APIGEE_ENV" --rev "$rev" --org "$PROJECT" --token "$TOKEN" --disable-check
+  fi
+done < <(printf '%s' "$DEPLOYMENTS" | jq -r --arg p "$PROXY_NAME" 'try (if type == "object" and (.deployments | type == "array") then .deployments[] | select(type == "object" and .apiProxy == $p) | (.revision // empty) else empty end) catch empty')
+
+if apigeecli apis get --name "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  echo "Deleting proxy $PROXY_NAME..."
+  apigeecli apis delete --name "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check
+else
+  echo "Proxy $PROXY_NAME does not exist."
 fi
 
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Undeploying java-callout"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="java-callout").revision' -r)
-apigeecli apis undeploy --name java-callout --env "$APIGEE_ENV" --rev "$REV" --org "$PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy java-callout"
-apigeecli apis delete --name java-callout --org "$PROJECT" --token "$TOKEN"
+echo "Cleanup complete!"

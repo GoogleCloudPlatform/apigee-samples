@@ -18,7 +18,7 @@ Refer to Java Callout Policy Documentation for supported Java version informatio
     * unzip
     * curl
     * jq
-    * npm
+    * mvn (Maven)
 
    Cloud Shell is sufficient, and has all of these preconfigured, but you can use your own workstation.
 
@@ -66,10 +66,18 @@ Use the following GCP CloudShell tutorial, and follow the instructions.
    ```
 
 ## Test the API
-Make a call to the deployed java-callout proxy
-  ```bash
-   curl -i https://$APIGEE_HOST/v1/samples/java-callout
-   ```
+
+Run the automated smoke test:
+
+```bash
+./test/smoke.sh
+```
+
+Or make a manual call to the deployed java-callout proxy:
+
+```bash
+curl -i https://$APIGEE_HOST/v1/samples/java-callout
+```
 > _If you want, consider also checking the call in the [Debug](https://cloud.google.com/apigee/docs/api-platform/debug/trace) view_
 
 ***Successful deployment of the proxy will return a “Hello, World!” response.***
