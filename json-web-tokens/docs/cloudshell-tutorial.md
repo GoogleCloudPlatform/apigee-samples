@@ -1,5 +1,7 @@
 # JSON Web Tokens
 
+<!-- cspell:ignore OAEP -->
+
 ---
 This sample shows how to generate and verify signed (`RS256`) and encrypted (`RSA-OAEP-256` / `A128GCM`) JWTs using Apigee JWT policies backed by an encrypted environment KVM.
 

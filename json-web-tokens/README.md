@@ -1,5 +1,7 @@
 # JSON Web Tokens
 
+<!-- cspell:ignore OAEP -->
+
 This sample demonstrates generating and verifying digitally signed (`RS256`) and encrypted (`RSA-OAEP-256` / `A128GCM`) JSON Web Tokens using Apigee's [JWT policies](https://cloud.google.com/apigee/docs/api-platform/reference/policies/jwt-policies-overview).
 
 The proxy is authored as an Apigee Feature Template (`template.yaml` and `features/json-web-tokens.yaml`) and deployed with `gcloud` (using `apigeecli` for encrypted environment KVM provisioning).

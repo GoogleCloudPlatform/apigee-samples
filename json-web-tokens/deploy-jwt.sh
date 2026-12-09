@@ -59,8 +59,8 @@ else
 fi
 
 EXISTING_ENTRIES=$(apigeecli kvms entries list --org "$PROJECT" --env "$APIGEE_ENV" --map "$KVM_NAME" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
-HAS_PRIV=$(printf '%s' "$EXISTING_ENTRIES" | jq -r '((.keyValueEntries // []) | any(.[]; .name == "rsa_privatekey"))')
-HAS_PUB=$(printf '%s' "$EXISTING_ENTRIES" | jq -r '((.keyValueEntries // []) | any(.[]; .name == "rsa_publickey"))')
+HAS_PRIV=$(printf '%s' "$EXISTING_ENTRIES" | jq -r 'if type == "object" and (.keyValueEntries | type == "array") then any(.keyValueEntries[]; .name == "rsa_privatekey") else false end')
+HAS_PUB=$(printf '%s' "$EXISTING_ENTRIES" | jq -r 'if type == "object" and (.keyValueEntries | type == "array") then any(.keyValueEntries[]; .name == "rsa_publickey") else false end')
 
 if [ "$HAS_PRIV" != "true" ] || [ "$HAS_PUB" != "true" ]; then
   KEY_DIR=$(mktemp -d)
