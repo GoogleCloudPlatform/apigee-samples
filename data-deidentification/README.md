@@ -1,5 +1,7 @@
 # Data De-Identification in Apigee
 
+<!-- cspell:ignore Deidentify -->
+
 This sample demonstrates how to invoke [Cloud Data Loss Prevention (Sensitive Data Protection)](https://cloud.google.com/dlp/docs/deidentify-sensitive-data) from an Apigee API proxy using `ServiceCallout` with `GoogleAccessToken` authentication to mask PII (emails, phone numbers, and URLs) in XML and JSON payloads.
 
 The proxy is authored as an Apigee Feature Template (`template.yaml` and `features/data-deidentification.yaml`) with parameterized DLP template resource names (`ProjectId`, `DeidentifyTemplate1`, `DeidentifyTemplate2`) and deployed purely with `gcloud` (no `apigeecli` or `npm` required).

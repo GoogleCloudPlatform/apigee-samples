@@ -59,7 +59,8 @@ fi
 SA_EMAIL=$(gcloud iam service-accounts list \
   --project="$PROJECT" \
   --filter="email~^${SA_NAME_PREFIX}" \
-  --format="value(email)" | head -n 1 || true)
+  --format="value(email)" \
+  --limit=1)
 
 if [ -z "$SA_EMAIL" ]; then
   RAND_HEX=$(od -An -tx1 -N3 /dev/urandom | tr -d ' \n')
@@ -95,7 +96,7 @@ echo "Granting DLP roles to $SA_EMAIL..."
 bind_project_role "roles/dlp.deidentifyTemplatesReader"
 bind_project_role "roles/dlp.user"
 
-WHOAMI=$(gcloud auth list --filter="status:ACTIVE" --format="value(account)" | head -n 1)
+WHOAMI=$(gcloud auth list --filter="status:ACTIVE" --format="value(account)" --limit=1)
 if [ -n "$WHOAMI" ]; then
   echo "Granting roles/iam.serviceAccountUser on $SA_EMAIL to $WHOAMI..."
   attempts=0
@@ -134,7 +135,7 @@ ensure_deid_template() {
   local target_desc
   target_desc=$(jq -r '.deidentifyTemplate.description' "$template_file")
   local existing_name
-  existing_name=$(list_deid_templates | jq -r --arg d "$target_desc" '(.deidentifyTemplates // []) | map(select(.description == $d)) | .[0].name // empty')
+  existing_name=$(list_deid_templates | jq -r --arg d "$target_desc" 'if type == "object" then first((.deidentifyTemplates // [])[] | select(.description == $d) | .name) // empty else empty end')
   if [ -n "$existing_name" ]; then
     echo "Reusing existing DLP template: $existing_name" >&2
     echo "$existing_name"
