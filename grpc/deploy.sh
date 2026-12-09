@@ -183,7 +183,7 @@ export CLIENT_ID
 export PROXY_URL="$RUNTIME_HOST_ALIAS/helloworld.Greeter/SayHello"
 
 # smoke tests
-"$SCRIPT_DIR/test/smoke.sh"
+"$SCRIPT_DIR/test/smoke.sh" || exit 1
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
