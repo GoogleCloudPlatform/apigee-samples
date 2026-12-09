@@ -18,6 +18,7 @@
 # using apigeelint.
 
 set -e
+shopt -s nullglob
 
 #add any proxy that needs to be excluded. Needs review before adding any exclusions
 proxyExclusions=(
