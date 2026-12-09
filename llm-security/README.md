@@ -1,5 +1,7 @@
 # llm-security
 
+> **Deprecation notice:** This v1 sample uses `ServiceCallout` policies and `apigeecli` and is superseded by [llm-security-v2](../llm-security-v2/), which uses Apigee's native `SanitizeUserPrompt` and `SanitizeModelResponse` policies, Apigee Feature Templates (YAML), and `gcloud`. For new deployments, use [llm-security-v2](../llm-security-v2/).
+
 This is a sample Apigee proxy to demonstrate the security capabilities of Apigee
 with [Model Armor](https://docs.cloud.google.com/model-armor/overview) to secure
 the user prompts. In this sample, we are using
