@@ -1,5 +1,5 @@
 /**
- * Copyright 2024 Google LLC
+ * Copyright 2026 Google LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,11 +15,10 @@
  */
 
 import functions from "@google-cloud/functions-framework";
-import df from "dateformat";
 
-// Register an HTTP function with the Functions Framework that will be executed
-// when you make an HTTP request to the deployed function's endpoint.
+// Register an HTTP function with the Functions Framework that executes
+// when an HTTP request arrives at the deployed function endpoint.
 functions.http("hello-sample", (_req, res) => {
-  const stamp = df(new Date(), "[yyyy/mm/dd HH:MM:ss.l]");
-  res.header("content-type", "text/plain").send(`${stamp} Hello, World!\n`);
+  const stamp = `[${new Date().toISOString()}]`;
+  res.header("content-type", "text/plain; charset=utf-8").send(`${stamp} Hello, World!\n`);
 });

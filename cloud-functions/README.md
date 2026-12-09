@@ -1,59 +1,65 @@
 # Connect to Cloud Function from an Apigee Proxy
 
-This sample demonstrates how to connect to a Cloud Function (gen2) from an Apigee API Proxy.
+This sample demonstrates how to invoke a private Cloud Function (2nd gen) from an Apigee API proxy using `GoogleIDToken` authentication, authored as an Apigee Feature Template (`template.yaml` and `features/cloud-functions.yaml`) and deployed with `gcloud`.
 
-[Cloud Functions](https://cloud.google.com/functions) is Google Cloud's
-Functions-as-a-Service offering.
-
-This sample will use a Cloud Function that responds to HTTP calls.  In this
-sample, the Cloud Function runs with the identity of a specific service account,
-and the Apigee proxy that invokes it, runs with the identity of a different
-service account.
+In this sample, the Cloud Function runs with the identity of its own service account (`cf-apigee-sample-sa-1`), and the Apigee proxy runs with a separate invoker service account (`proxy-apigee-sample-sa-1`).
 
 ## Prerequisites
 
 1. [Provision Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro)
-
-2. Access to import and deploy proxies to Apigee, and deploy Cloud Functions
-
+2. Access to import and deploy proxies to Apigee, manage IAM service accounts, and deploy Cloud Functions (2nd gen)
 3. Configure [external access](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) for API traffic to your Apigee X instance
-
-## Using this Sample
-
-There are two ways to use this sample:
-
-1. Click a link to follow the guided tutorial that relies on GCP Cloud Shell.
-
-2. Follow the steps Manually in  your own terminal.
-
-The two following sections provide the guidance for these respective options.
-You only need one!
+4. Make sure the following tools are available in your terminal's `$PATH` (Cloud Shell has these preconfigured):
+   * [Google Cloud CLI (`gcloud`)](https://cloud.google.com/sdk/docs/install)
+   * `curl`
+   * `jq`
+   * `awk`
 
 ## Option 1: Cloud Shell Guided Tutorial
 
-Click the link to follow a tutorial that runs right within GCP
-Cloud Shell. Follow the instructions as shown on the right hand side of your
-browser window.
-
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=cloud-functions/docs/cloudshell-tutorial.md)
 
-## Option 2: Manual steps in your own Terminal
+## Option 2: Automated Setup in Your Terminal
 
-You will need to open a Linux-like terminal in order to follow these steps. The
-Debian variant in [Google Cloud Shell](https://shell.cloud.google.com/) works;
-MacOS works; sorry, Powershell does not. This sample demonstrates how to connect
-to a Cloud Function from an Apigee Proxy.
+1. Clone the `apigee-samples` repo and switch to `cloud-functions`:
 
-Make sure the following tools are available in your terminal's PATH
+```bash
+git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
+cd apigee-samples/cloud-functions
+```
 
-  * [gcloud SDK](https://cloud.google.com/sdk/docs/install)
-  * unzip
-  * curl
-  * jq
-  * npm
+2. Edit `env.sh` to set `APIGEE_PROJECT`, `APIGEE_ENV`, `APIGEE_HOST`, `CLOUD_FUNCTIONS_REGION`, and `CLOUD_FUNCTIONS_PROJECT`, then source it:
 
-Cloud Shell has all of these pre-configured. If you use your own machine, you
-will need to install these yourself.
+```bash
+source ./env.sh
+```
 
-After you've insured the pre-requisites are in order, you can get started. Follow the
-steps in [Manual-Steps.md](./Manual-Steps.md).
+3. Deploy both service accounts, the private Cloud Function (`nodejs22`), the IAM invoker binding, and the Apigee Feature Template proxy (plus smoke tests):
+
+```bash
+./deploy-cloud-functions.sh
+```
+
+To walk through each step individually (including unauthenticated vs. authenticated IAM verification), follow [Manual-Steps.md](./Manual-Steps.md).
+
+## Testing the Proxy
+
+Re-run the smoke test suite at any time:
+
+```bash
+./test/smoke.sh
+```
+
+Or test manually with `curl`:
+
+```bash
+curl -i "https://$APIGEE_HOST/v1/samples/cloud-function-http-trigger/hello-sample"
+```
+
+## Cleanup
+
+To remove the Apigee proxy, Cloud Function, and both service accounts, source `env.sh` and run:
+
+```bash
+./clean-cloud-functions.sh
+```
