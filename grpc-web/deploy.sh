@@ -83,16 +83,12 @@ echo "Setting the Backend Service in the proxy..."
 TARGET_1="./bundle/apiproxy/targets/default.xml"
 replace_element_text "URL" "${BACKEND_SERVICE}" "${TARGET_1}"
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "Building the Java callout"
 cd callout || exit
 ./build-jar.sh
 cd ..
-
-echo "Installing npm dependencies..."
-npm install
-
-echo "Running apigeelint..."
-npm run lint
 
 echo "Installing apigeecli"
 curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
@@ -108,6 +104,13 @@ REV=$(apigeecli apis create bundle -f bundle/apiproxy -n $PROXY_NAME --org "$PRO
 apigeecli apis deploy --wait --name $PROXY_NAME --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
 
 export PROXY_URL="$APIGEE_HOST/v1/samples/grpc-web"
+export PAYLOAD_1
+export PAYLOAD_2
+
+if ! bash "$SCRIPT_DIR/test/smoke.sh"; then
+  echo "Smoke test failed!" >&2
+  exit 1
+fi
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
