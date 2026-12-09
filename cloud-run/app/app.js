@@ -1,5 +1,5 @@
 /**
- * Copyright 2023 Google LLC
+ * Copyright 2026 Google LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,15 +14,20 @@
  * limitations under the License.
  */
 
-const express = require('express');
-const app = express();
+const http = require('http');
 
-app.get('/', (req, res) => {
-  res.send(`Mocktarget Service`);
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || '/').split('?')[0];
+  if (req.method === 'GET' && urlPath === '/') {
+    res.writeHead(200, {'Content-Type': 'text/plain; charset=utf-8'});
+    res.end('Mocktarget Service');
+    return;
+  }
+  res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'});
+  res.end('Not Found');
 });
 
-const port = process.env.PORT || 8080;
-app.listen(port, () => {
+const port = Number(process.env.PORT) || 8080;
+server.listen(port, () => {
   console.log(`mocktarget: listening on port ${port}`);
 });
-

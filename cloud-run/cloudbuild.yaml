@@ -1,4 +1,4 @@
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,52 +13,102 @@
 # limitations under the License.
 
 steps:
-  - id: 'Build Container Image'
-    name: 'gcr.io/cloud-builders/docker:latest'
-    dir: 'app'
-    args: ['build', '-t', 'gcr.io/${PROJECT_ID}/${_SERVICE}', '.'] # Tag docker image with git commit sha
-  - id: 'Push Container Image'
-    name: 'gcr.io/cloud-builders/docker:latest'
-    args: ['push', 'gcr.io/${PROJECT_ID}/${_SERVICE}']
-  - id: 'Deploy to Cloud Run'
-    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: gcloud
-    args: ['run', 'deploy', '${_SERVICE}', '--image', 'gcr.io/${PROJECT_ID}/${_SERVICE}', '--region', '${_REGION}', '--no-allow-unauthenticated']
-  - name: 'gcr.io/cloud-builders/gcloud'
-    id: variables
+  - id: 'Deploy Cloud Run Service'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE}'
+      - '--source=app'
+      - '--region=${_REGION}'
+      - '--project=${PROJECT_ID}'
+      - '--no-allow-unauthenticated'
+      - '--quiet'
+  - id: 'Configure IAM and Deploy Apigee Proxy'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
     entrypoint: 'bash'
     args:
-      - -c
+      - '-euo'
+      - 'pipefail'
+      - '-c'
       - |
-        export build_token=\"$(gcloud auth application-default \
-          print-access-token)\"
-        # write all "build_" variables to the persistent volume "/workspace"
-        env | grep "^build_" > /workspace/build_vars
-        gcloud run services describe ${_SERVICE} --region=${_REGION} --format 'value(status.url)'  > /workspace/cloudrunendpoint
-        gcloud iam service-accounts create run-mock-target-sa \
-          --project "$PROJECT_ID" || true
-        gcloud run services add-iam-policy-binding ${_SERVICE} \
-          --region ${_REGION} \
-          --member serviceAccount:run-mock-target-sa@"$PROJECT_ID".iam.gserviceaccount.com \
-          --role roles/run.invoker \
-          --platform managed
-  - name: 'gcr.io/cloud-builders/mvn'
-    id: "Package bundle"
-    entrypoint: 'bash'
-    args:
-      - -c
-      - |
-        target_url=$(cat /workspace/cloudrunendpoint)
-        sed -i "s|@TARGETURL@|$target_url|" ./apiproxy/targets/default.xml
-        mvn -f pom.xml -ntp process-resources apigee-enterprise:configure \
-          -Pdev -DgoogleTokenEmail=run-mock-target-sa@$PROJECT_ID.iam.gserviceaccount.com -Dorg=$PROJECT_ID -Denv=$_APIGEE_TEST_ENV
-  - name: 'gcr.io/cloud-builders/mvn'
-    id: "Deploy bundle"
-    entrypoint: 'bash'
-    args:
-      - -c
-      - |
-        # Read environment variables from disk
-        source /workspace/build_vars &&
-        mvn -f pom.xml -ntp apigee-enterprise:deploy -Pdev -Dorg=$PROJECT_ID \
-        -DgoogleTokenEmail=run-mock-target-sa@$PROJECT_ID.iam.gserviceaccount.com -Denv=$_APIGEE_TEST_ENV -Dbearer=${build_token}
+        SA_NAME="run-mock-target-sa"
+        SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+        CLOUD_RUN_URL=$(gcloud run services describe "${_SERVICE}" \
+          --region="${_REGION}" \
+          --project="${PROJECT_ID}" \
+          --format="value(status.url)")
+
+        if ! gcloud iam service-accounts describe "$SA_EMAIL" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+          gcloud iam service-accounts create "$SA_NAME" \
+            --display-name="Apigee Cloud Run Invoker Sample SA" \
+            --project="${PROJECT_ID}"
+        fi
+
+        IAM_BOUND=false
+        attempts=0
+        while ((attempts < 12)); do
+          if gcloud run services add-iam-policy-binding "${_SERVICE}" \
+            --region="${_REGION}" \
+            --project="${PROJECT_ID}" \
+            --member="serviceAccount:${SA_EMAIL}" \
+            --role="roles/run.invoker" \
+            --quiet >/dev/null 2>&1; then
+            IAM_BOUND=true
+            break
+          fi
+          sleep 5
+          attempts=$((attempts + 1))
+        done
+        if [ "$IAM_BOUND" != "true" ]; then
+          echo "Failed to bind roles/run.invoker for $SA_EMAIL" >&2
+          exit 1
+        fi
+
+        TMP_DIR=$(mktemp -d)
+        trap 'rm -rf "$TMP_DIR"' EXIT
+        mkdir -p "$TMP_DIR/features"
+        cp template.yaml "$TMP_DIR/template.yaml"
+        awk -v target_url="$CLOUD_RUN_URL" '
+          { sub(/\r$/, "") }
+          /^[[:space:]]*default:[[:space:]]*TARGET_URL_TO_SET[[:space:]]*$/ {
+            sub(/TARGET_URL_TO_SET/, target_url)
+          }
+          { print }
+        ' features/cloud-run.yaml >"$TMP_DIR/features/cloud-run.yaml"
+
+        REV=$(gcloud apigee apis import sample-cloud-run \
+          --organization="${PROJECT_ID}" \
+          --from-template="$TMP_DIR/template.yaml" \
+          --format="value(revision)")
+
+        gcloud beta apigee apis deploy "$REV" \
+          --api=sample-cloud-run \
+          --environment="${_APIGEE_TEST_ENV}" \
+          --organization="${PROJECT_ID}" \
+          --service-account="$SA_EMAIL" \
+          --override
+
+        READY=false
+        attempts=0
+        while ((attempts < 60)); do
+          STATE=$(gcloud apigee deployments describe "$REV" \
+            --api=sample-cloud-run \
+            --environment="${_APIGEE_TEST_ENV}" \
+            --organization="${PROJECT_ID}" \
+            --format="value(state)" 2>/dev/null || true)
+          if [ "$STATE" = "READY" ]; then
+            READY=true
+            break
+          elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+            echo "Deployment failed with state: $STATE" >&2
+            exit 1
+          fi
+          sleep 2
+          attempts=$((attempts + 1))
+        done
+        if [ "$READY" != "true" ]; then
+          echo "Timed out waiting for sample-cloud-run revision $REV to become READY." >&2
+          exit 1
+        fi

@@ -1,4 +1,4 @@
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,10 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM node:12-alpine3.11
+FROM node:22-alpine
 WORKDIR /usr/src/app
-COPY package*.json ./
-RUN npm install --only=production
-COPY . ./
-CMD [ "node", "app.js" ]
-
+COPY package.json app.js ./
+USER node
+EXPOSE 8080
+CMD ["node", "app.js"]
