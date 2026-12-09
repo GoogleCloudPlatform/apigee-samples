@@ -1,0 +1,353 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: data-deidentification
+displayName: Cloud DLP Masking
+type: feature
+description: Validates XML/JSON content types, invokes Cloud DLP content:deidentify via ServiceCallout with GoogleAccessToken and strict TLS, and returns clean loopback responses.
+parameters:
+  - name: ProjectId
+    default: PROJECT_ID_TO_SET
+  - name: DeidentifyTemplate1
+    default: TEMPLATE_1_TO_SET
+  - name: DeidentifyTemplate2
+    default: TEMPLATE_2_TO_SET
+defaultEndpoint:
+  flows:
+    - name: mask-xml
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/mask-xml") and (request.verb = "POST")
+      steps:
+        - name: RF-Invalid-Content-Type-XML
+          condition: 'not (request.header.content-type ~~ "(?i)^(text|application)/xml(\s*;.*)?$")'
+        - name: SC-DLP-DeIdentify-Template2
+          condition: request.queryparam.justemail = "true"
+        - name: SC-DLP-DeIdentify-Template1
+          condition: request.queryparam.justemail != "true"
+        - name: AM-Extract-Masked-Data
+    - name: mask-json
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/mask-json") and (request.verb = "POST")
+      steps:
+        - name: RF-Invalid-Content-Type-JSON
+          condition: 'not (request.header.content-type ~~ "(?i)^application/json(\s*;.*)?$")'
+        - name: SC-DLP-DeIdentify-Template2
+          condition: request.queryparam.justemail = "true"
+        - name: SC-DLP-DeIdentify-Template1
+          condition: request.queryparam.justemail != "true"
+        - name: AM-Extract-Masked-Data
+    - name: unknown-request
+      mode: Request
+      steps:
+        - name: RF-Unknown-Request
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-Response-XML
+          condition: (proxy.pathsuffix MatchesPath "/mask-xml") and (request.verb = "POST")
+        - name: AM-Response-JSON
+          condition: (proxy.pathsuffix MatchesPath "/mask-json") and (request.verb = "POST")
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: fault.name != "RaiseFault"
+policies:
+  - name: RF-Invalid-Content-Type-XML
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-Invalid-Content-Type-XML
+        DisplayName: RF-Invalid-Content-Type-XML
+        IgnoreUnresolvedVariables: true
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":"415.01","message":"pass content-type:text/xml or content-type:application/xml."}}'
+            StatusCode: '415'
+            ReasonPhrase: Unsupported Media Type
+  - name: RF-Invalid-Content-Type-JSON
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-Invalid-Content-Type-JSON
+        DisplayName: RF-Invalid-Content-Type-JSON
+        IgnoreUnresolvedVariables: true
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":"415.02","message":"pass content-type:application/json."}}'
+            StatusCode: '415'
+            ReasonPhrase: Unsupported Media Type
+  - name: RF-Unknown-Request
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-Unknown-Request
+        DisplayName: RF-Unknown-Request
+        IgnoreUnresolvedVariables: true
+        FaultResponse:
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":404.01,"message":"that request was unknown"}}'
+            StatusCode: '404'
+            ReasonPhrase: Not Found
+  - name: SC-DLP-DeIdentify-Template1
+    type: ServiceCallout
+    content:
+      ServiceCallout:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SC-DLP-DeIdentify-Template1
+        DisplayName: SC-DLP-DeIdentify-Template1
+        Request:
+          metadata:
+            clearPayload: 'true'
+            variable: dlpRequest
+          IgnoreUnresolvedVariables: false
+          Set:
+            Verb: POST
+            Headers:
+              Header:
+                - metadata:
+                    name: x-goog-user-project
+                  _text: '{ProjectId}'
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"inspectConfig":{"infoTypes":[{"name":"EMAIL_ADDRESS"},{"name":"PHONE_NUMBER"},{"name":"URL"}]},"deidentifyTemplateName":"{DeidentifyTemplate1}","item":{"value":"{escapeJSON(request.content)}"}}'
+            Path: 'v2/projects/{ProjectId}/content:deidentify'
+        Response: dlpResponse
+        Timeout: '15000'
+        HTTPTargetConnection:
+          Authentication:
+            GoogleAccessToken:
+              Scopes:
+                Scope: https://www.googleapis.com/auth/cloud-platform
+          SSLInfo:
+            Enabled: true
+            Enforce: true
+            IgnoreValidationErrors: false
+          Properties:
+            Property:
+              - metadata:
+                  name: success.codes
+                _text: 2xx
+          URL: https://dlp.googleapis.com
+  - name: SC-DLP-DeIdentify-Template2
+    type: ServiceCallout
+    content:
+      ServiceCallout:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SC-DLP-DeIdentify-Template2
+        DisplayName: SC-DLP-DeIdentify-Template2
+        Request:
+          metadata:
+            clearPayload: 'true'
+            variable: dlpRequest
+          IgnoreUnresolvedVariables: false
+          Set:
+            Verb: POST
+            Headers:
+              Header:
+                - metadata:
+                    name: x-goog-user-project
+                  _text: '{ProjectId}'
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"inspectConfig":{"infoTypes":[{"name":"EMAIL_ADDRESS"},{"name":"PHONE_NUMBER"},{"name":"URL"}]},"deidentifyTemplateName":"{DeidentifyTemplate2}","item":{"value":"{escapeJSON(request.content)}"}}'
+            Path: 'v2/projects/{ProjectId}/content:deidentify'
+        Response: dlpResponse
+        Timeout: '15000'
+        HTTPTargetConnection:
+          Authentication:
+            GoogleAccessToken:
+              Scopes:
+                Scope: https://www.googleapis.com/auth/cloud-platform
+          SSLInfo:
+            Enabled: true
+            Enforce: true
+            IgnoreValidationErrors: false
+          Properties:
+            Property:
+              - metadata:
+                  name: success.codes
+                _text: 2xx
+          URL: https://dlp.googleapis.com
+  - name: AM-Extract-Masked-Data
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Extract-Masked-Data
+        DisplayName: AM-Extract-Masked-Data
+        IgnoreUnresolvedVariables: false
+        AssignVariable:
+          - Name: json_query
+            Value: $.item.value
+          - Name: private.masked_content
+            Template: '{jsonPath(json_query,dlpResponse.content)}'
+  - name: AM-Response-XML
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Response-XML
+        DisplayName: AM-Response-XML
+        IgnoreUnresolvedVariables: true
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/xml
+            _text: '<mask-result><original-request>{request.content}</original-request><masked-version>{private.masked_content}</masked-version></mask-result>'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-Response-JSON
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-Response-JSON
+        DisplayName: AM-Response-JSON
+        IgnoreUnresolvedVariables: true
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"original":{request.content},"masked":{private.masked_content}}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        IgnoreUnresolvedVariables: true
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"De-identification request could not be processed."}}'
+          StatusCode: '{firstnonnull(error.status.code,''500'')}'
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
