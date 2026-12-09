@@ -1,0 +1,207 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: basic-quota
+displayName: Basic Quota
+type: feature
+description: Verifies API keys from x-apikey header or apikey query parameter, enforces isolated per-app product-driven quotas, builds clean loopback responses, and handles quota faults via AssignMessage.
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: AM-ResolveApiKey
+        - name: VA-VerifyKey
+        - name: Q-ImposeQuota
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-SuccessfulResponse
+  faultRules:
+    - name: QuotaViolation
+      condition: fault.name = "QuotaViolation"
+      steps:
+        - name: AM-QuotaError
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+policies:
+  - name: AM-ResolveApiKey
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ResolveApiKey
+        DisplayName: AM-ResolveApiKey
+        AssignVariable:
+          Name: private.resolved_apikey
+          Template: '{firstnonnull(request.header.x-apikey,request.queryparam.apikey)}'
+        IgnoreUnresolvedVariables: true
+  - name: VA-VerifyKey
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-VerifyKey
+        DisplayName: VA-VerifyKey
+        APIKey:
+          metadata:
+            ref: private.resolved_apikey
+  - name: Q-ImposeQuota
+    type: Quota
+    content:
+      Quota:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: Q-ImposeQuota
+        DisplayName: Q-ImposeQuota
+        Allow:
+          metadata:
+            count: '20'
+            countRef: verifyapikey.VA-VerifyKey.apiproduct.developer.quota.limit
+        Interval:
+          metadata:
+            ref: verifyapikey.VA-VerifyKey.apiproduct.developer.quota.interval
+          _text: '1'
+        TimeUnit:
+          metadata:
+            ref: verifyapikey.VA-VerifyKey.apiproduct.developer.quota.timeunit
+          _text: minute
+        Identifier:
+          metadata:
+            ref: verifyapikey.VA-VerifyKey.client_id
+        Distributed: true
+        Synchronous: true
+  - name: AM-SuccessfulResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-SuccessfulResponse
+        DisplayName: AM-SuccessfulResponse
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"status":"success","allowed":"{ratelimit.Q-ImposeQuota.allowed.count}","available":"{ratelimit.Q-ImposeQuota.available.count}","used":"{ratelimit.Q-ImposeQuota.used.count}"}'
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: false
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-QuotaError
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-QuotaError
+        DisplayName: AM-QuotaError
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"status":"quota exceeded","limit":"{verifyapikey.VA-VerifyKey.apiproduct.developer.quota.limit}","interval":"{verifyapikey.VA-VerifyKey.apiproduct.developer.quota.interval}","timeUnit":"{verifyapikey.VA-VerifyKey.apiproduct.developer.quota.timeunit}","expiry":"{ratelimit.Q-ImposeQuota.expiry.time}"}'
+          StatusCode: '429'
+          ReasonPhrase: Too Many Requests
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: '{"error":{"code":{firstnonnull(error.status.code,''500'')},"message":"Request could not be processed."}}'
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
