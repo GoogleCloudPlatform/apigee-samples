@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,30 +15,41 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+if ! command -v gcloud >/dev/null 2>&1; then
+  echo "Required command not found: gcloud" >&2
+  exit 1
 fi
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
+PROXY_NAME="threat-protection"
+
+gcloud config set project "$PROJECT"
+
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT" >/dev/null 2>&1; then
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$PROJECT" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$PROJECT"
+      fi
+    done <<<"$DEPLOYMENTS"
+  fi
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$PROJECT" --quiet
+else
+  echo "Proxy $PROXY_NAME does not exist."
 fi
 
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Undeploying proxy"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="threat-protection").revision' -r)
-apigeecli apis undeploy --name threat-protection --env "$APIGEE_ENV" --rev "$REV" --org "$PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy"
-apigeecli apis delete --name threat-protection --org "$PROJECT" --token "$TOKEN"
+echo "Cleanup complete!"
