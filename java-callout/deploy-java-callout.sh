@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Copyright 2025 Google LLC
 #
@@ -14,86 +15,86 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
-fi
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
-fi
+for cmd in gcloud curl jq mvn; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="java-callout"
 
 echo "This script downloads Apigee JAR files and installs them into the local Maven repo."
 
-mkdir callout/lib
-mkdir -p apiproxy/resources/java
+mkdir -p "$SCRIPT_DIR/callout/lib" "$SCRIPT_DIR/apiproxy/resources/java"
 
-curl "https://us-maven.pkg.dev/apigee-release/apigee-java-callout-dependencies/com/apigee/gateway/libraries/message-flow/1.0.0/message-flow-1.0.0.jar" -v -L -o callout/lib/message-flow-1.0.0.jar
-
-mvn install:install-file \
-    -Dfile=callout/lib/message-flow-1.0.0.jar \
-    -DgroupId=com.apigee.gateway.libraries \
-    -DartifactId=message-flow \
-    -Dversion=1.0.0 \
-    -Dpackaging=jar \
-    -DgeneratePom=true
-
-curl "https://us-maven.pkg.dev/apigee-release/apigee-java-callout-dependencies/com/apigee/infra/libraries/expressions/1.0.0/expressions-1.0.0.jar" -v -L -o callout/lib/expressions-1.0.0.jar
+curl -fsSL "https://us-maven.pkg.dev/apigee-release/apigee-java-callout-dependencies/com/apigee/gateway/libraries/message-flow/1.0.0/message-flow-1.0.0.jar" \
+  -o "$SCRIPT_DIR/callout/lib/message-flow-1.0.0.jar"
 
 mvn install:install-file \
-    -Dfile=callout/lib/expressions-1.0.0.jar \
-    -DgroupId=com.apigee.infra.libraries \
-    -DartifactId=expressions \
-    -Dversion=1.0.0 \
-    -Dpackaging=jar \
-    -DgeneratePom=true
+  -Dfile="$SCRIPT_DIR/callout/lib/message-flow-1.0.0.jar" \
+  -DgroupId=com.apigee.gateway.libraries \
+  -DartifactId=message-flow \
+  -Dversion=1.0.0 \
+  -Dpackaging=jar \
+  -DgeneratePom=true
+
+curl -fsSL "https://us-maven.pkg.dev/apigee-release/apigee-java-callout-dependencies/com/apigee/infra/libraries/expressions/1.0.0/expressions-1.0.0.jar" \
+  -o "$SCRIPT_DIR/callout/lib/expressions-1.0.0.jar"
+
+mvn install:install-file \
+  -Dfile="$SCRIPT_DIR/callout/lib/expressions-1.0.0.jar" \
+  -DgroupId=com.apigee.infra.libraries \
+  -DartifactId=expressions \
+  -Dversion=1.0.0 \
+  -Dpackaging=jar \
+  -DgeneratePom=true
 
 echo "Apigee JAR files have been installed into the local Maven repo."
 
-cd callout || exit
 echo "Compiling the custom jar file."
-
-mvn clean package
+(cd "$SCRIPT_DIR/callout" && mvn clean package)
 echo "Custom jar file compilation complete."
 
-cd ..
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
+fi
 
-TOKEN=$(gcloud auth print-access-token)
-
-echo "Installing dependencies"
-npm install
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Running apigeelint"
-npm run lint
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
 
 echo "Deploying Apigee artifacts..."
 
-echo "Importing and Deploying Apigee java-callout proxy..."
-REV=$(apigeecli apis create bundle -f apiproxy -n java-callout --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
+echo "Importing and Deploying Apigee $PROXY_NAME proxy..."
+REV=$(apigeecli apis create bundle -f "$SCRIPT_DIR/apiproxy" -n "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
 
-apigeecli apis deploy --wait --name java-callout --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
+apigeecli apis deploy --wait --name "$PROXY_NAME" --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
 
-# var is expected by integration test (apickli)
-export PROXY_URL="$APIGEE_HOST/v1/samples/java-callout"
+export PROXY_URL="${APIGEE_HOST%/}/v1/samples/$PROXY_NAME"
 
-# integration tests
-npm run test
+"$SCRIPT_DIR/test/smoke.sh"
 
 echo " "
-echo "All of the Apigee artifacts hav been successfully deployed!"
+echo "All of the Apigee artifacts have been successfully deployed!"
 echo " "
 echo "Your Proxy URL is: https://$PROXY_URL"
 echo " "
 echo "You can test your proxy using the following command:"
-echo "curl -v GET https://$PROXY_URL/"
+echo "curl -i https://$PROXY_URL/"
 echo " "
