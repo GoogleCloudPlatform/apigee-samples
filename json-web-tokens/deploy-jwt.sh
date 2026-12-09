@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,87 +15,138 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq openssl; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROXY_NAME="json-web-tokens"
+KVM_NAME="jwt-keys"
+
+gcloud config set project "$PROJECT"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
-if [ -z "$APIGEE_HOST" ]; then
-  echo "No APIGEE_HOST variable set"
-  exit
+echo "Ensuring encrypted environment KVM $KVM_NAME exists..."
+EXISTING_KVMS=$(apigeecli kvms list --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check 2>/dev/null || echo "[]")
+if ! printf '%s' "$EXISTING_KVMS" | jq -e --arg k "$KVM_NAME" 'type == "array" and any(.[]; . == $k)' >/dev/null 2>&1; then
+  apigeecli kvms create --org "$PROJECT" --env "$APIGEE_ENV" --name "$KVM_NAME" --token "$TOKEN" --disable-check >/dev/null
+else
+  echo "Reusing existing KVM $KVM_NAME..."
 fi
 
-if ! [ -x "$(command -v jq)" ]; then
-  echo "jq command is not on your PATH"
-  exit
+EXISTING_ENTRIES=$(apigeecli kvms entries list --org "$PROJECT" --env "$APIGEE_ENV" --map "$KVM_NAME" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+HAS_PRIV=$(printf '%s' "$EXISTING_ENTRIES" | jq -r 'if type == "object" and (.keyValueEntries | type == "array") then any(.keyValueEntries[]; .name == "rsa_privatekey") else false end')
+HAS_PUB=$(printf '%s' "$EXISTING_ENTRIES" | jq -r 'if type == "object" and (.keyValueEntries | type == "array") then any(.keyValueEntries[]; .name == "rsa_publickey") else false end')
+
+if [ "$HAS_PRIV" != "true" ] || [ "$HAS_PUB" != "true" ]; then
+  KEY_DIR=$(mktemp -d)
+  chmod 700 "$KEY_DIR"
+  trap 'rm -rf "$KEY_DIR"' EXIT
+
+  echo "Generating RSA-2048 keypair in temporary directory..."
+  openssl genrsa -out "$KEY_DIR/private.pem" 2048 2>/dev/null
+  openssl rsa -in "$KEY_DIR/private.pem" -pubout -out "$KEY_DIR/public.pem" 2>/dev/null
+
+  PRIV_PEM=$(cat "$KEY_DIR/private.pem")
+  PUB_PEM=$(cat "$KEY_DIR/public.pem")
+
+  if [ "$HAS_PRIV" = "true" ]; then
+    apigeecli kvms entries update --org "$PROJECT" --env "$APIGEE_ENV" --map "$KVM_NAME" --key rsa_privatekey --value "$PRIV_PEM" --token "$TOKEN" --disable-check >/dev/null
+  else
+    apigeecli kvms entries create --org "$PROJECT" --env "$APIGEE_ENV" --map "$KVM_NAME" --key rsa_privatekey --value "$PRIV_PEM" --token "$TOKEN" --disable-check >/dev/null
+  fi
+
+  if [ "$HAS_PUB" = "true" ]; then
+    apigeecli kvms entries update --org "$PROJECT" --env "$APIGEE_ENV" --map "$KVM_NAME" --key rsa_publickey --value "$PUB_PEM" --token "$TOKEN" --disable-check >/dev/null
+  else
+    apigeecli kvms entries create --org "$PROJECT" --env "$APIGEE_ENV" --map "$KVM_NAME" --key rsa_publickey --value "$PUB_PEM" --token "$TOKEN" --disable-check >/dev/null
+  fi
+else
+  echo "Reusing existing RSA keypair in KVM $KVM_NAME..."
 fi
 
-if ! [ -x "$(command -v openssl)" ]; then
-  echo "openssl command is not on your PATH"
-  exit
+echo "Importing and deploying $PROXY_NAME from Apigee Feature Template..."
+REV=$(gcloud apigee apis import "$PROXY_NAME" \
+  --organization="$PROJECT" \
+  --from-template="$SCRIPT_DIR/template.yaml" \
+  --format="value(revision)")
+
+gcloud apigee apis deploy "$REV" \
+  --api="$PROXY_NAME" \
+  --environment="$APIGEE_ENV" \
+  --organization="$PROJECT" \
+  --override
+
+echo "Waiting for $PROXY_NAME revision $REV to reach READY state..."
+READY=false
+attempts=0
+while ((attempts < 60)); do
+  STATE=$(gcloud apigee deployments describe "$REV" \
+    --api="$PROXY_NAME" \
+    --environment="$APIGEE_ENV" \
+    --organization="$PROJECT" \
+    --format="value(state)" 2>/dev/null || true)
+  if [ "$STATE" = "READY" ]; then
+    READY=true
+    break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE." >&2
+    exit 1
+  fi
+  sleep 2
+  attempts=$((attempts + 1))
+done
+
+if [ "$READY" != "true" ]; then
+  echo "Timed out waiting for $PROXY_NAME revision $REV to become READY." >&2
+  exit 1
 fi
 
-TOKEN=$(gcloud auth print-access-token)
+export PROXY_URL="${APIGEE_HOST%/}/v1/samples/$PROXY_NAME"
 
-echo "Installing dependencies"
-npm install
-
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
-
-echo "Running apigeelint"
-npm run lint
-
-echo "Deploying Apigee artifacts..."
-
-echo "Importing and Deploying Apigee json-web-tokens proxy..."
-REV=$(apigeecli apis create bundle -f apiproxy -n json-web-tokens --org "$PROJECT" --token "$TOKEN" --disable-check | jq ."revision" -r)
-apigeecli apis deploy --wait --name json-web-tokens --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN"
-
-echo "Generating keypair..."
-openssl genrsa -out private.pem 2048
-openssl rsa -in private.pem -pubout -out public.pem
-
-echo "Creating KVMs..."
-apigeecli kvms create --org "$PROJECT" --env "$APIGEE_ENV" --name jwt-keys --token "$TOKEN"
-apigeecli kvms entries create --org "$PROJECT" --env "$APIGEE_ENV" --map jwt-keys create --key rsa_privatekey --value "$(cat private.pem)" --token "$TOKEN"
-apigeecli kvms entries create --org "$PROJECT" --env "$APIGEE_ENV" --map jwt-keys create --key rsa_publickey --value "$(cat public.pem)" --token "$TOKEN"
-
-# var is expected by integration test (apickli)
-export PROXY_URL="$APIGEE_HOST/v1/samples/json-web-tokens"
-
-# integration tests
-npm run test
+"$SCRIPT_DIR/test/smoke.sh"
 
 echo " "
 echo "All the Apigee artifacts are successfully deployed!"
 echo " "
 echo "Your Proxy URL is: https://$PROXY_URL"
 echo "Run:"
-echo "export PROXY_URL=$PROXY_URL"
+echo "export PROXY_URL=\"$PROXY_URL\""
 echo "----------------------------------------------------------------"
 echo " "
-echo "To generate a signed JWT run the following request:"
+echo "Generate a signed JWT:"
+echo "curl -i -X POST \"https://$PROXY_URL/generate-signed\""
 echo " "
-echo "curl -x POST https://$PROXY_URL/generate-signed"
+echo "Verify a signed JWT:"
+echo "curl -i -X POST \"https://$PROXY_URL/verify-signed\" -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode 'JWT=<JWT>'"
 echo " "
-echo "To verify the signed JWT run the following request"
-echo "using the token value generated above:"
+echo "Generate an encrypted JWT:"
+echo "curl -i -X POST \"https://$PROXY_URL/generate-encrypted\""
 echo " "
-echo "curl -v GET https://$PROXY_URL/verify-signed -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode 'JWT=<JWT>'"
-echo " "
-echo "To generate an encrypted JWT run the following request:"
-echo " "
-echo "curl -v GET https://$PROXY_URL/generate-encrypted"
-echo " "
-echo "To verify the encrypted JWT run the following request"
-echo "using the token value generated above:"
-echo " "
-echo "curl -v GET https://$PROXY_URL/verify-encrypted -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode 'JWT=<JWT>'"
+echo "Verify an encrypted JWT:"
+echo "curl -i -X POST \"https://$PROXY_URL/verify-encrypted\" -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode 'JWT=<JWT>'"
 echo " "
