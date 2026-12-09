@@ -5,9 +5,9 @@ This sample shows how to implement a composite API (mashup) using Apigee's [Serv
 ## How It Works
 
 1. Validates that a single non-empty `near` query parameter was provided (`400 Bad Request` otherwise).
-2. Calls the keyless [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) via `SC-Geocode` (`ServiceCallout`) to resolve the city name into coordinates.
+2. Calls the keyless [geocoding API](https://open-meteo.com/en/docs/geocoding-api) via `SC-Geocode` (`ServiceCallout`) to resolve the city name into coordinates.
 3. Extracts `lat` and `lon` from `geocodeResponse` via `EV-Geocode` (`ExtractVariables`), returning `404 Not Found` if no matching location exists.
-4. Rewrites the outbound target request via `AM-Target` (`AssignMessage`) and queries the [Open-Meteo Forecast API](https://open-meteo.com/en/docs) for the current temperature.
+4. Rewrites the outbound target request via `AM-Target` (`AssignMessage`) and queries the [weather forecast API](https://open-meteo.com/en/docs) for the current temperature.
 
 ## Prerequisites
 

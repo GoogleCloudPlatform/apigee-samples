@@ -27,16 +27,18 @@ defaultEndpoint:
         - name: RF-MissingNearParam
           condition: request.queryparam.near = null or request.queryparam.near = "" or request.queryparam.near.values.count > 1
         - name: SC-Geocode
+        - name: RF-GeocodeUnavailable
+          condition: geocodeResponse.status.code != 200
         - name: EV-Geocode
           condition: geocodeResponse.status.code = 200
         - name: RF-LocationNotFound
-          condition: lat = null or lat = "" or lon = null or lon = ""
+          condition: geocodeResponse.status.code = 200 and (lat = null or lat = "" or lon = null or lon = "")
   defaultFaultRule:
     name: default-fault-rule
     alwaysEnforce: true
     steps:
       - name: AM-HandleFault
-        condition: raisefault.RF-MissingNearParam.failed != true and raisefault.RF-LocationNotFound.failed != true
+        condition: raisefault.RF-MissingNearParam.failed != true and raisefault.RF-GeocodeUnavailable.failed != true and raisefault.RF-LocationNotFound.failed != true
 defaultTarget:
   flows:
     - name: PreFlow
@@ -106,6 +108,40 @@ policies:
         Timeout: '10000'
         HTTPTargetConnection:
           URL: https://geocoding-api.open-meteo.com/v1/search
+  - name: RF-GeocodeUnavailable
+    type: RaiseFault
+    content:
+      RaiseFault:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: RF-GeocodeUnavailable
+        DisplayName: RF-GeocodeUnavailable
+        FaultResponse:
+          Remove:
+            Headers:
+              Header:
+                - metadata:
+                    name: Server
+                - metadata:
+                    name: X-Powered-By
+          Set:
+            Headers:
+              Header:
+                - metadata:
+                    name: X-Content-Type-Options
+                  _text: nosniff
+                - metadata:
+                    name: Cache-Control
+                  _text: no-store
+            Payload:
+              metadata:
+                contentType: application/json
+              _text: '{"error":{"code":502,"message":"Upstream geocoding service returned an unexpected response."}}'
+            StatusCode: '502'
+            ReasonPhrase: Bad Gateway
+        IgnoreUnresolvedVariables: true
   - name: EV-Geocode
     type: ExtractVariables
     content:

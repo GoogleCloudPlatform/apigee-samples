@@ -38,7 +38,11 @@ if [ "$STATUS" != "200" ]; then
   cat "$TMP_DIR/body1" >&2
   exit 1
 fi
-jq -e '(.latitude | type == "number") and (.longitude | type == "number") and (.current.temperature | type == "number")' "$TMP_DIR/body1" >/dev/null
+if ! jq -e '(.latitude | type == "number") and (.longitude | type == "number") and (.current.temperature | type == "number")' "$TMP_DIR/body1" >/dev/null; then
+  echo "Unexpected JSON payload for near=Chicago:" >&2
+  cat "$TMP_DIR/body1" >&2
+  exit 1
+fi
 
 echo "2. Testing missing near query parameter returns HTTP 400..."
 STATUS=$(curl -sS -o "$TMP_DIR/body2" -w "%{http_code}" "${BASE_URL}/temperature")
@@ -47,7 +51,11 @@ if [ "$STATUS" != "400" ]; then
   cat "$TMP_DIR/body2" >&2
   exit 1
 fi
-jq -e '.error.code == 400' "$TMP_DIR/body2" >/dev/null
+if ! jq -e '.error.code == 400' "$TMP_DIR/body2" >/dev/null; then
+  echo "Unexpected JSON error payload for missing near parameter:" >&2
+  cat "$TMP_DIR/body2" >&2
+  exit 1
+fi
 
 echo "3. Testing unknown location returns HTTP 404..."
 STATUS=$(curl -sS -o "$TMP_DIR/body3" -w "%{http_code}" "${BASE_URL}/temperature?near=zzzznotarealplace99999")
@@ -56,6 +64,10 @@ if [ "$STATUS" != "404" ]; then
   cat "$TMP_DIR/body3" >&2
   exit 1
 fi
-jq -e '.error.code == 404' "$TMP_DIR/body3" >/dev/null
+if ! jq -e '.error.code == 404' "$TMP_DIR/body3" >/dev/null; then
+  echo "Unexpected JSON error payload for unknown location:" >&2
+  cat "$TMP_DIR/body3" >&2
+  exit 1
+fi
 
 echo "All composite-api smoke tests passed."
