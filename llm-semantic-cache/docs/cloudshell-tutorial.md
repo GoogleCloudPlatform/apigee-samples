@@ -1,5 +1,7 @@
 # Semantic Cache
 
+> **Deprecation notice:** This v1 sample is superseded by [llm-semantic-cache-v2](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2), which uses Apigee's native `SemanticCacheLookup` and `SemanticCachePopulate` policies, Apigee Feature Templates (YAML), and `gcloud`.
+
 This sample performs a cache lookup of responses on Apigee's Cache layer and Vector Search as an embeddings database. It operates by comparing the vector proximity of the prompt to prior requests and using a configurable similarity score threshold.
 
 Let's get started!

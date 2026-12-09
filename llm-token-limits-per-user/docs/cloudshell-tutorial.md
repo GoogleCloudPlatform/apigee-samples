@@ -1,5 +1,7 @@
 # Token Limits
 
+> **Deprecation notice:** This v1 sample uses the standard `Quota` policy and `apigeecli`. For new deployments, start with [llm-token-limits-v2](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2), which uses Apigee's native `LLMTokenQuota` policy (supporting per-user counters via the `Identifier` element), Apigee Feature Templates (YAML), and `gcloud`.
+
 This sample creates tiered Products to limit and control the token consumption, with a per-user focus. It also captures token metrics that are aggregated on a report.
 
 Let's get started!

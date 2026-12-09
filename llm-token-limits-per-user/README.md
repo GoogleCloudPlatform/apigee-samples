@@ -2,6 +2,8 @@
 
 ## [Token Limits Per User Sample](llm_token_limits_per_user.ipynb)
 
+> **Deprecation notice:** This v1 sample uses the standard `Quota` policy and `apigeecli`. For new deployments, start with [llm-token-limits-v2](../llm-token-limits-v2/), which uses Apigee's native `LLMTokenQuota` policy, Apigee Feature Templates (YAML), and `gcloud`. To scope token quotas per user in `LLMTokenQuota`, configure an `Identifier` element referencing your user identifier flow variable.
+
 Every interaction with an LLM consumes tokens, therefore, LLM token management plays a crucial role in maintaining platform-level control and visibility over the consumption of tokens across LLM providers and consumers.
 
 Apigee's API Products, when applied to token consumption, allows you to effectively manage token usage by setting limits on the number of tokens consumed per LLM consumer. This policy leverages the token usage metrics provided by an LLM, enabling real-time monitoring and enforcement of limits.
