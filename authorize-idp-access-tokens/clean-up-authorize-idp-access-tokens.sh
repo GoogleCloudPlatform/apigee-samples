@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,60 +15,112 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "$PROJECT" ]; then
-  echo "No PROJECT variable set"
-  exit
+for var in PROJECT APIGEE_ENV; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
+
+for cmd in gcloud curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
+
+PROXY_NAME="sample-authorize-idp-access-tokens"
+MOCK_PROXY_NAME="authorization-server-mock"
+PRODUCT_NAME="authz-idp-acccess-tokens-sample-product"
+DEV_EMAIL="authz-idp-acccess-tokens_apigeesamples@acme.com"
+APP_NAME="authz-idp-acccess-tokens-sample-app"
+MOCK_KVM_NAME="mock-oidc-keys"
+
+gcloud config set project "$PROJECT"
+
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
 fi
 
-if [ -z "$APIGEE_ENV" ]; then
-  echo "No APIGEE_ENV variable set"
-  exit
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
-TOKEN=$(gcloud auth print-access-token)
-APP_NAME=authz-idp-acccess-tokens-sample-app
+if DEV_JSON=$(apigeecli developers get --email "$DEV_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null); then
+  DEVELOPER_ID=$(printf '%s' "$DEV_JSON" | jq -r '.developerId // empty')
+  if [ -n "$DEVELOPER_ID" ]; then
+    EXISTING_APP=$(apigeecli apps get --name "$APP_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+    if printf '%s' "$EXISTING_APP" | jq -e --arg a "$APP_NAME" 'type == "array" and any(.[]; .name == $a)' >/dev/null 2>&1; then
+      echo "Deleting developer app $APP_NAME..."
+      apigeecli apps delete --id "$DEVELOPER_ID" --name "$APP_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+    fi
+  fi
+  echo "Deleting developer $DEV_EMAIL..."
+  apigeecli developers delete --email "$DEV_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+else
+  echo "Developer $DEV_EMAIL does not exist."
+fi
 
-echo "Installing apigeecli"
-curl -s https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
-export PATH=$PATH:$HOME/.apigeecli/bin
+if apigeecli products get --name "$PRODUCT_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+  echo "Deleting API product $PRODUCT_NAME..."
+  apigeecli products delete --name "$PRODUCT_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+else
+  echo "API product $PRODUCT_NAME does not exist."
+fi
 
-echo "Deleting Developer App"
-DEVELOPER_ID=$(apigeecli developers get --email authz-idp-acccess-tokens_apigeesamples@acme.com --org "$PROJECT" --token "$TOKEN" --disable-check | jq .'developerId' -r)
-apigeecli apps delete --id "$DEVELOPER_ID" --name $APP_NAME --org "$PROJECT" --token "$TOKEN"
+delete_proxy() {
+  local proxy_name="$1"
+  if gcloud apigee apis describe "$proxy_name" --organization="$PROJECT" >/dev/null 2>&1; then
+    echo "Checking active deployments for $proxy_name..."
+    local deployments
+    deployments=$(gcloud apigee deployments list \
+      --api="$proxy_name" \
+      --organization="$PROJECT" \
+      --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+    if [ -n "$deployments" ]; then
+      while IFS=, read -r env rev; do
+        if [ -n "$env" ] && [ -n "$rev" ]; then
+          echo "Undeploying $proxy_name revision $rev from environment $env..."
+          gcloud apigee apis undeploy "$rev" \
+            --api="$proxy_name" \
+            --environment="$env" \
+            --organization="$PROJECT"
+        fi
+      done <<<"$deployments"
+    fi
+    echo "Deleting proxy $proxy_name..."
+    gcloud apigee apis delete "$proxy_name" --organization="$PROJECT" --quiet
+  else
+    echo "Proxy $proxy_name does not exist."
+  fi
+}
 
-echo "Deleting Developer"
-apigeecli developers delete --email authz-idp-acccess-tokens_apigeesamples@acme.com --org "$PROJECT" --token "$TOKEN"
+delete_proxy "$PROXY_NAME"
+delete_proxy "$MOCK_PROXY_NAME"
 
-echo "Deleting API Products"
-apigeecli products delete --name authz-idp-acccess-tokens-sample-product --org "$PROJECT" --token "$TOKEN"
+EXISTING_RES=$(apigeecli res list --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+for res_name in idp_configuration mock_configuration; do
+  if printf '%s' "$EXISTING_RES" | jq -e --arg n "$res_name" '(.resourceFile // []) | any(.[]; .name == $n and .type == "properties")' >/dev/null 2>&1; then
+    echo "Deleting environment property set $res_name..."
+    apigeecli res delete --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --name "$res_name" --type properties --disable-check >/dev/null
+  else
+    echo "Environment property set $res_name does not exist."
+  fi
+done
 
-echo "Undeploying sample-authorize-idp-access-tokens proxy"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="sample-authorize-idp-access-tokens").revision' -r)
-apigeecli apis undeploy --name sample-authorize-idp-access-tokens --env "$APIGEE_ENV" --rev "$REV" --org "$PROJECT" --token "$TOKEN"
+EXISTING_KVMS=$(apigeecli kvms list --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check 2>/dev/null || echo "[]")
+if printf '%s' "$EXISTING_KVMS" | jq -e --arg k "$MOCK_KVM_NAME" 'type == "array" and any(.[]; . == $k)' >/dev/null 2>&1; then
+  echo "Deleting environment KVM $MOCK_KVM_NAME..."
+  apigeecli kvms delete --org "$PROJECT" --env "$APIGEE_ENV" --name "$MOCK_KVM_NAME" --token "$TOKEN" --disable-check >/dev/null
+else
+  echo "KVM $MOCK_KVM_NAME does not exist."
+fi
 
-echo "Deleting proxy sample-authorize-idp-access-tokens proxy"
-apigeecli apis delete --name sample-authorize-idp-access-tokens --org "$PROJECT" --token "$TOKEN"
-
-echo "Undeploying authorize-idp-access-tokens sharedflow"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --sharedflows true --disable-check | jq .'deployments[]| select(.apiProxy=="authorize-idp-access-tokens").revision' -r)
-apigeecli sharedflows undeploy --name authorize-idp-access-tokens --env "$APIGEE_ENV" --rev "$REV" --org "$PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy authorize-idp-access-tokens sharedflow"
-apigeecli sharedflows delete --name authorize-idp-access-tokens --org "$PROJECT" --token "$TOKEN"
-
-echo "Deleting IdP config environment property set..."
-apigeecli res delete --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --name idp_configuration --type properties
-
-rm idp_configuration.properties
-
-echo "Undeploying authorization-server-mock proxy"
-REV=$(apigeecli envs deployments get --env "$APIGEE_ENV" --org "$PROJECT" --token "$TOKEN" --disable-check | jq .'deployments[]| select(.apiProxy=="authorization-server-mock").revision' -r)
-apigeecli apis undeploy --name authorization-server-mock --env "$APIGEE_ENV" --rev "$REV" --org "$PROJECT" --token "$TOKEN"
-
-echo "Deleting proxy authorization-server-mock proxy"
-apigeecli apis delete --name authorization-server-mock --org "$PROJECT" --token "$TOKEN"
-
-echo "Deleting mock config environment property set..."
-apigeecli res delete --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --name mock_configuration --type properties
-
-rm mock_configuration.properties
+echo "Cleanup complete!"
