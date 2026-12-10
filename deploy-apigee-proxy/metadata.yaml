@@ -18,14 +18,14 @@ summary: Deprecated legacy Maven proxy deployment sample superseded by deploy-ap
 status: deprecated
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Deprecated; use deploy-apigee-proxy-yaml instead.
 format: xml-proxy
 submodules:
-- cicd
+  - cicd
 policies: []
 superseded_by: deploy-apigee-proxy-yaml
 cleanup_script: clean-up-deploy-apigee-proxy.sh

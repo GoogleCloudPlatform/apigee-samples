@@ -14,24 +14,26 @@
 
 id: llm-proxy-mode-and-prompt-limits
 title: LLM Proxy Mode and Prompt Token Limits
-summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.
+summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode
+  and provider-native LLMResponse error formatting.
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
-- security
+  - performance-ai
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: false
-  compatibility_note: PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only.
+  compatibility_note: PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM
+    and LLMResponse formatting are Apigee X only.
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- LLMTokenQuota
-- PromptTokenLimit
-- VerifyAPIKey
+  - AssignMessage
+  - LLMTokenQuota
+  - PromptTokenLimit
+  - VerifyAPIKey
 deploy_script: deploy-llm-proxy-mode.sh
 cleanup_script: clean-up-llm-proxy-mode.sh
 smoke_test: test/smoke.sh

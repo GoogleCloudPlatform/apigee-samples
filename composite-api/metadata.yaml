@@ -19,19 +19,19 @@ summary: Aggregates responses from multiple upstream services into a single JSON
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- ExtractVariables
-- RaiseFault
-- ServiceCallout
+  - AssignMessage
+  - ExtractVariables
+  - RaiseFault
+  - ServiceCallout
 deploy_script: deploy-composite-api.sh
 cleanup_script: clean-up-composite-api.sh
 smoke_test: test/smoke.sh

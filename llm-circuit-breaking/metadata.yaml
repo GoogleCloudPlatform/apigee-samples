@@ -19,22 +19,22 @@ summary: Protects Vertex AI LLM endpoints with rolling-window quota circuit brea
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
-- operations-analytics
+  - performance-ai
+  - operations-analytics
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid (requires Vertex AI access).
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- DataCapture
-- ExtractVariables
-- Quota
-- RaiseFault
-- ServiceCallout
+  - AssignMessage
+  - DataCapture
+  - ExtractVariables
+  - Quota
+  - RaiseFault
+  - ServiceCallout
 deploy_script: deploy-llm-circuit-breaking.sh
 cleanup_script: undeploy-llm-circuit-breaking.sh
 smoke_test: test/smoke.sh

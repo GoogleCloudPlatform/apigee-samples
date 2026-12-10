@@ -19,18 +19,18 @@ summary: Reads externalized configuration key-value pairs from Apigee Property S
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
-- getting-started
+  - dev-experience
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- Javascript
+  - AssignMessage
+  - Javascript
 deploy_script: deploy.sh
 cleanup_script: clean-up.sh
 smoke_test: test/smoke.sh

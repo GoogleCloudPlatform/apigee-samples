@@ -19,20 +19,20 @@ summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discover
 status: active
 scope: advanced-solution
 lenses:
-- discovery-agentic
+  - discovery-agentic
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI.
 format: xml-proxy
 submodules:
-- api-hub
-- ai-gateway
+  - api-hub
+  - ai-gateway
 policies:
-- AssignMessage
-- CORS
-- ExtractVariables
-- Javascript
-- VerifyAPIKey
+  - AssignMessage
+  - CORS
+  - ExtractVariables
+  - Javascript
+  - VerifyAPIKey
 deploy_script: deploy-adk-auto-insurance-agent.sh
 cleanup_script: cleanup-adk-auto-insurance-agent.sh

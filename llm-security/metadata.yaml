@@ -18,27 +18,27 @@ summary: Deprecated v1 Model Armor ServiceCallout sample superseded by llm-secur
 status: deprecated
 scope: functional-reference
 lenses:
-- security
-- performance-ai
+  - security
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Deprecated; use llm-security-v2 with native Model Armor policies instead.
 format: xml-sharedflow
 submodules:
-- ai-gateway
-- security
+  - ai-gateway
+  - security
 policies:
-- AssignMessage
-- CORS
-- ExtractVariables
-- FlowCallout
-- Javascript
-- KeyValueMapOperations
-- OASValidation
-- RaiseFault
-- ServiceCallout
-- VerifyAPIKey
+  - AssignMessage
+  - CORS
+  - ExtractVariables
+  - FlowCallout
+  - Javascript
+  - KeyValueMapOperations
+  - OASValidation
+  - RaiseFault
+  - ServiceCallout
+  - VerifyAPIKey
 superseded_by: llm-security-v2
 deploy_script: deploy-llm-security.sh
 cleanup_script: clean-up-llm-security.sh

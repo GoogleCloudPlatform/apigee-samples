@@ -19,15 +19,15 @@ summary: Secures Apigee-to-backend connections with mutual TLS using Apigee Keys
 status: active
 scope: advanced-solution
 lenses:
-- security
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: xml-proxy
 submodules:
-- security
-- networking
+  - security
+  - networking
 policies: []
 deploy_script: deploy-sample.sh
 cleanup_script: clean-up-sample.sh

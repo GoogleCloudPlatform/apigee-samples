@@ -19,24 +19,24 @@ summary: Validates JWKS-signed JWT access tokens from an external Identity Provi
 status: active
 scope: functional-reference
 lenses:
-- security
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
-- security
+  - core-proxy
+  - security
 policies:
-- AssignMessage
-- GenerateJWT
-- GetOAuthV2Info
-- KeyValueMapOperations
-- OAuthV2
-- RaiseFault
-- VerifyAPIKey
-- VerifyJWT
+  - AssignMessage
+  - GenerateJWT
+  - GetOAuthV2Info
+  - KeyValueMapOperations
+  - OAuthV2
+  - RaiseFault
+  - VerifyAPIKey
+  - VerifyJWT
 deploy_script: deploy-authorize-idp-access-tokens.sh
 cleanup_script: clean-up-authorize-idp-access-tokens.sh
 smoke_test: test/smoke.sh

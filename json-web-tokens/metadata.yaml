@@ -19,22 +19,22 @@ summary: Generates and validates signed HS256/RS256 JSON Web Tokens using Apigee
 status: active
 scope: functional-reference
 lenses:
-- security
-- getting-started
+  - security
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
-- security
+  - core-proxy
+  - security
 policies:
-- AssignMessage
-- GenerateJWT
-- KeyValueMapOperations
-- RaiseFault
-- VerifyJWT
+  - AssignMessage
+  - GenerateJWT
+  - KeyValueMapOperations
+  - RaiseFault
+  - VerifyJWT
 deploy_script: deploy-jwt.sh
 cleanup_script: clean-up-jwt.sh
 smoke_test: test/smoke.sh

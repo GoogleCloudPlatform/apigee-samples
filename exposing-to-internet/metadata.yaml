@@ -19,14 +19,14 @@ summary: Provisions a Google Cloud External Application Load Balancer and manage
 status: active
 scope: advanced-solution
 lenses:
-- operations-analytics
+  - operations-analytics
 platforms:
   apigee_x: true
   apigee_hybrid: false
   compatibility_note: Apigee X only (provisions GCP PSC NEG and External HTTPS Load Balancer).
 format: networking
 submodules:
-- networking
+  - networking
 policies: []
 deploy_script: deploy.sh
 cleanup_script: clean-up.sh

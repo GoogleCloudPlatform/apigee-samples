@@ -71,6 +71,7 @@ get_sa_roles() {
     --flatten="bindings[].members" \
     --filter="bindings.members:${sa_email}" \
     --format="value(bindings.role)" 2>/dev/null)
+  # shellcheck disable=SC2034
   ref_array=("${collected_roles[@]}")
 }
 

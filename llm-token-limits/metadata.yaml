@@ -18,20 +18,20 @@ summary: Deprecated v1 LLM token quota sample superseded by llm-token-limits-v2.
 status: deprecated
 scope: functional-reference
 lenses:
-- performance-ai
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Deprecated; use llm-token-limits-v2 instead.
 format: xml-proxy
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- DataCapture
-- ExtractVariables
-- Quota
-- VerifyAPIKey
+  - AssignMessage
+  - DataCapture
+  - ExtractVariables
+  - Quota
+  - VerifyAPIKey
 superseded_by: llm-token-limits-v2
 deploy_script: deploy-llm-token-limits.sh
 cleanup_script: undeploy-llm-token-limits.sh

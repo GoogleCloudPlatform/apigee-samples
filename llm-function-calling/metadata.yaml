@@ -18,21 +18,21 @@ summary: Exposes a managed Apigee API proxy as a verified tool endpoint for Gemi
 status: active
 scope: functional-reference
 lenses:
-- discovery-agentic
-- performance-ai
+  - discovery-agentic
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- CORS
-- ExtractVariables
-- Javascript
-- VerifyAPIKey
+  - AssignMessage
+  - CORS
+  - ExtractVariables
+  - Javascript
+  - VerifyAPIKey
 deploy_script: deploy-llm-function-calling.sh
 cleanup_script: clean-up-llm-function-calling.sh
 smoke_test: test/smoke.sh

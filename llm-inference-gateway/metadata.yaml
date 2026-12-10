@@ -18,18 +18,18 @@ summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway
 status: active
 scope: advanced-solution
 lenses:
-- performance-ai
-- security
+  - performance-ai
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster).
 format: xml-proxy
 submodules:
-- ai-gateway
-- networking
+  - ai-gateway
+  - networking
 policies:
-- ExtractVariables
-- Quota
-- VerifyAPIKey
+  - ExtractVariables
+  - Quota
+  - VerifyAPIKey
 deploy_script: deploy-apigee-llm.sh

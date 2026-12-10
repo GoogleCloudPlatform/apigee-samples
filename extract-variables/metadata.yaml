@@ -18,19 +18,19 @@ summary: Extracts query, header, and JSON fields with ExtractVariables and trans
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
-- getting-started
+  - dev-experience
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- ExtractVariables
-- XMLToJSON
+  - AssignMessage
+  - ExtractVariables
+  - XMLToJSON
 deploy_script: deploy.sh
 cleanup_script: clean-up.sh
 smoke_test: test/smoke.sh

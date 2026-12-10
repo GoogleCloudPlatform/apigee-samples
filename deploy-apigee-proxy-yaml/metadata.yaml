@@ -19,18 +19,18 @@ summary: Zero-Node CI/CD pipeline importing and deploying an Apigee Feature Temp
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
-- getting-started
+  - dev-experience
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- cicd
-- core-proxy
+  - cicd
+  - core-proxy
 policies:
-- AssignMessage
+  - AssignMessage
 deploy_script: deploy-apigee-proxy-yaml.sh
 cleanup_script: clean-up-deploy-apigee-proxy-yaml.sh
 smoke_test: test/smoke.sh

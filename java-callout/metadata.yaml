@@ -19,16 +19,16 @@ summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy 
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: java-callout
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- JavaCallout
+  - JavaCallout
 deploy_script: deploy-java-callout.sh
 cleanup_script: clean-up-java-callout.sh
 smoke_test: test/smoke.sh

@@ -19,12 +19,12 @@ summary: Configures the built-in system-aws-apigateway plugin plus optional Even
 status: active
 scope: plugin
 lenses:
-- discovery-agentic
+  - discovery-agentic
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Requires Apigee API hub and an AWS API Gateway account.
 format: apihub-plugin
 submodules:
-- api-hub
+  - api-hub
 policies: []

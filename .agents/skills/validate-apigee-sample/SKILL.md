@@ -3,7 +3,7 @@ name: validate-apigee-sample
 description: Validates one or more Apigee samples using zero-Node aft_lint.py, repository static checks, shell syntax checks, sanitization scanning, and a semantic Apigee security and performance review.
 ---
 
-<!-- cspell:ignore addlicense aftlint cspell filemode guardrails nosniff shfmt shellcheck -->
+<!-- cspell:ignore addlicense aftlint cspell filemode guardrails nosniff shfmt shellcheck shlib -->
 
 # Validate an Apigee Sample (Tier 1 Deterministic + Tier 2 Semantic)
 

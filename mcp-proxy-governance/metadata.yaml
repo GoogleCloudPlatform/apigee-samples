@@ -14,26 +14,27 @@
 
 id: mcp-proxy-governance
 title: MCP Proxy Governance
-summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
+summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic
+  tools/list filtering, and per-tool quotas.
 status: active
 scope: functional-reference
 lenses:
-- security
-- discovery-agentic
-- performance-ai
+  - security
+  - discovery-agentic
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).
-  min_hybrid_version: '1.16.1'
+  min_hybrid_version: 1.16.1
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- ParsePayload
-- Quota
-- VerifyAPIKey
+  - AssignMessage
+  - ParsePayload
+  - Quota
+  - VerifyAPIKey
 deploy_script: deploy-mcp-proxy-governance.sh
 cleanup_script: clean-up-mcp-proxy-governance.sh
 smoke_test: test/smoke.sh

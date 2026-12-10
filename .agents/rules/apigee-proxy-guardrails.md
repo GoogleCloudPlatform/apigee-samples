@@ -1,4 +1,4 @@
-<!-- cspell:ignore aftlint apihub defaultEndpoint guardrails nosniff postClientFlow propertyset subflow -->
+<!-- cspell:ignore aftlint apihub defaultEndpoint guardrails llmopgrp nosniff opgrp postClientFlow propertyset subflow -->
 # Apigee Proxy Authoring Guardrails
 
 Apply these engineering rules whenever authoring, migrating, or reviewing Apigee proxies in this repository.

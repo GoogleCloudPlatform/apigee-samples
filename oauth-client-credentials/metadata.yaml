@@ -19,20 +19,20 @@ summary: Issues short-lived OAuth 2.0 opaque bearer tokens and enforces read/wri
 status: active
 scope: functional-reference
 lenses:
-- security
-- getting-started
+  - security
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
-- security
+  - core-proxy
+  - security
 policies:
-- AssignMessage
-- OAuthV2
-- RaiseFault
+  - AssignMessage
+  - OAuthV2
+  - RaiseFault
 deploy_script: deploy-oauth-client-credentials.sh
 cleanup_script: clean-up-oauth-client-credentials.sh
 smoke_test: test/smoke.sh

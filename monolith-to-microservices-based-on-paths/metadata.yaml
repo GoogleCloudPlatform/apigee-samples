@@ -19,20 +19,20 @@ summary: Dynamically routes API paths between a legacy monolith and migrated mic
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- CORS
-- Javascript
-- KeyValueMapOperations
-- RaiseFault
+  - AssignMessage
+  - CORS
+  - Javascript
+  - KeyValueMapOperations
+  - RaiseFault
 deploy_script: setup.sh
 cleanup_script: cleanup.sh
 smoke_test: test/smoke.sh

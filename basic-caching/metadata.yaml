@@ -18,20 +18,20 @@ summary: Caches upstream responses using Apigee's ResponseCache policy to reduce
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
-- getting-started
+  - performance-ai
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- LookupCache
-- PopulateCache
-- ResponseCache
+  - AssignMessage
+  - LookupCache
+  - PopulateCache
+  - ResponseCache
 deploy_script: deploy-basic-caching.sh
 cleanup_script: clean-up-basic-caching.sh
 smoke_test: test/smoke.sh

@@ -19,20 +19,20 @@ summary: Enforces fine-grained path, HTTP method, and quota rules using Apigee A
 status: active
 scope: functional-reference
 lenses:
-- security
-- dev-experience
+  - security
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- OAuthV2
-- RaiseFault
-- VerifyAPIKey
+  - AssignMessage
+  - OAuthV2
+  - RaiseFault
+  - VerifyAPIKey
 deploy_script: setup-apiproduct-operations.sh
 cleanup_script: clean-apiproduct-operations.sh
 smoke_test: test/smoke.sh

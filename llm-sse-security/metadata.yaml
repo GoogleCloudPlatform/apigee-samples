@@ -19,8 +19,8 @@ summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time 
 status: active
 scope: functional-reference
 lenses:
-- security
-- performance-ai
+  - security
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -28,16 +28,16 @@ platforms:
   min_hybrid_version: '1.15'
 format: aft-yaml
 submodules:
-- ai-gateway
-- security
+  - ai-gateway
+  - security
 policies:
-- AssignMessage
-- ExtractVariables
-- Javascript
-- KeyValueMapOperations
-- RaiseFault
-- SanitizeModelResponse
-- VerifyAPIKey
+  - AssignMessage
+  - ExtractVariables
+  - Javascript
+  - KeyValueMapOperations
+  - RaiseFault
+  - SanitizeModelResponse
+  - VerifyAPIKey
 deploy_script: deploy-llm-sse-security.sh
 cleanup_script: clean-up-llm-sse-security.sh
 smoke_test: test/smoke.sh

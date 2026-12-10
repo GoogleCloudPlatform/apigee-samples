@@ -19,8 +19,8 @@ summary: Enforces real-time LLM token consumption limits using API Product LLM q
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
-- operations-analytics
+  - performance-ai
+  - operations-analytics
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -28,13 +28,13 @@ platforms:
   min_hybrid_version: '1.14'
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- DataCapture
-- ExtractVariables
-- LLMTokenQuota
-- VerifyAPIKey
+  - AssignMessage
+  - DataCapture
+  - ExtractVariables
+  - LLMTokenQuota
+  - VerifyAPIKey
 deploy_script: deploy-llm-token-limits-v2.sh
 cleanup_script: undeploy-llm-token-limits-v2.sh
 smoke_test: test/smoke.sh

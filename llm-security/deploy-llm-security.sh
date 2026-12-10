@@ -71,10 +71,12 @@ get_sa_roles() {
     --flatten="bindings[].members" \
     --filter="bindings.members:${sa_email}" \
     --format="value(bindings.role)" 2>/dev/null)
+  # shellcheck disable=SC2034
   ref_array=("${collected_roles[@]}")
 }
 
 add_roles_to_service_account() {
+  # shellcheck disable=SC2034
   local sa_email="$1" project="$2" roles_var="$3" current_roles role
   declare -n reqd_roles="$roles_var"
   get_sa_roles "$sa_email" "$project" "current_roles"

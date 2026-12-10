@@ -19,7 +19,7 @@ summary: Legacy CI/CD example deploying Apigee configuration entities using apig
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -27,7 +27,7 @@ platforms:
     for greenfield teams).
 format: cicd-config
 submodules:
-- cicd
+  - cicd
 policies: []
 cleanup_script: clean-up-deploy-apigee-config.sh
 video_url: https://www.youtube.com/watch?v=RBn-8cG_i9s

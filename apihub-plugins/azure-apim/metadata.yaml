@@ -19,13 +19,13 @@ summary: Synchronizes Azure API Management metadata into Apigee API hub using Ap
 status: active
 scope: plugin
 lenses:
-- discovery-agentic
+  - discovery-agentic
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Requires Apigee API hub and Google Cloud Application Integration.
 format: apihub-plugin
 submodules:
-- api-hub
+  - api-hub
 policies: []
 deploy_script: deploy_integration.sh

@@ -19,23 +19,23 @@ summary: Routes OpenAI-compatible chat completion requests across Vertex AI, Mis
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- CORS
-- ExtractVariables
-- KeyValueMapOperations
-- MessageLogging
-- OASValidation
-- RaiseFault
-- VerifyAPIKey
+  - AssignMessage
+  - CORS
+  - ExtractVariables
+  - KeyValueMapOperations
+  - MessageLogging
+  - OASValidation
+  - RaiseFault
+  - VerifyAPIKey
 deploy_script: deploy-llm-routing.sh
 cleanup_script: clean-up-llm-routing.sh
 smoke_test: test/smoke.sh

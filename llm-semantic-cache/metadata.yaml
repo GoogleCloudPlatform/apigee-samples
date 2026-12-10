@@ -18,23 +18,23 @@ summary: Deprecated v1 semantic caching sample superseded by llm-semantic-cache-
 status: deprecated
 scope: functional-reference
 lenses:
-- performance-ai
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Deprecated; use llm-semantic-cache-v2 with native SemanticCache policies instead.
 format: xml-sharedflow
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssertCondition
-- AssignMessage
-- ExtractVariables
-- FlowCallout
-- Javascript
-- LookupCache
-- PopulateCache
-- ServiceCallout
+  - AssertCondition
+  - AssignMessage
+  - ExtractVariables
+  - FlowCallout
+  - Javascript
+  - LookupCache
+  - PopulateCache
+  - ServiceCallout
 superseded_by: llm-semantic-cache-v2
 deploy_script: deploy-llm-semantic-cache.sh
 cleanup_script: undeploy-llm-semantic-cache.sh

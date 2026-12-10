@@ -19,7 +19,7 @@ summary: Caches semantically equivalent LLM responses using native SemanticCache
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -27,11 +27,11 @@ platforms:
   min_hybrid_version: '1.14'
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- SemanticCacheLookup
-- SemanticCachePopulate
+  - AssignMessage
+  - SemanticCacheLookup
+  - SemanticCachePopulate
 deploy_script: deploy-llm-semantic-cache-v2.sh
 cleanup_script: undeploy-llm-semantic-cache-v2.sh
 smoke_test: test/smoke.sh

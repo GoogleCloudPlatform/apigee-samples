@@ -14,23 +14,25 @@
 
 id: apigee-agent-skills
 title: Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
-summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
+summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops,
+  security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
 status: active
 scope: skills
 lenses:
-- discovery-agentic
-- dev-experience
-- security
-- performance-ai
+  - discovery-agentic
+  - dev-experience
+  - security
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
-  compatibility_note: Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories).
+  compatibility_note: Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops
+    live in external platform skill repositories).
 format: agent-skills
 submodules:
-- core-proxy
-- ai-gateway
-- api-hub
-- security
+  - core-proxy
+  - ai-gateway
+  - api-hub
+  - security
 policies: []
 smoke_test: validate-skills.sh

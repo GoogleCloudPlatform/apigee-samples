@@ -19,17 +19,17 @@ summary: Configures client certificate mutual TLS (mTLS) at the Global Load Bala
 status: active
 scope: advanced-solution
 lenses:
-- security
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: false
   compatibility_note: Apigee X only (configures GCP Global Load Balancer and Private CA TrustConfig).
 format: xml-proxy
 submodules:
-- security
-- networking
+  - security
+  - networking
 policies:
-- AssignMessage
-- RaiseFault
+  - AssignMessage
+  - RaiseFault
 deploy_script: deploy-sample-mtls-proxy.sh
 cleanup_script: clean-up-mtls.sh

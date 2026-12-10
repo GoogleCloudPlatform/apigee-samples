@@ -1,3 +1,4 @@
+<!-- cspell:ignore llmopgrp opgrp -->
 # `apigeecli` Control-Plane CRUD Reference and Quirks
 
 Pass `--disable-check` on automated `apigeecli` calls so interactive version checks never pollute JSON stdout piped into `jq`.

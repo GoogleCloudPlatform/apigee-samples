@@ -18,20 +18,20 @@ summary: Enforces per-app API consumption quotas driven by Apigee API Product qu
 status: active
 scope: functional-reference
 lenses:
-- security
-- performance-ai
-- getting-started
+  - security
+  - performance-ai
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- Quota
-- VerifyAPIKey
+  - AssignMessage
+  - Quota
+  - VerifyAPIKey
 deploy_script: deploy-basic-quota.sh
 cleanup_script: clean-up-basic-quota.sh
 smoke_test: test/smoke.sh

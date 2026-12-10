@@ -18,19 +18,19 @@ summary: Protects upstream backends from sudden request bursts using Apigee's Sp
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
-- security
-- getting-started
+  - performance-ai
+  - security
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- SpikeArrest
+  - AssignMessage
+  - SpikeArrest
 deploy_script: deploy-spike-arrest.sh
 cleanup_script: clean-up-spike-arrest.sh
 smoke_test: test/smoke.sh

@@ -14,20 +14,22 @@
 
 id: apihub-mcp-and-skills-registry
 title: API hub MCP and Skills Registry
-summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
+summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom
+  agentic taxonomy attributes and discovery search.
 status: active
 scope: functional-reference
 lenses:
-- discovery-agentic
-- dev-experience
+  - discovery-agentic
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
-  compatibility_note: Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X).
+  compatibility_note: Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server
+    targets Apigee X).
 format: cli-script
 submodules:
-- api-hub
-- ai-gateway
+  - api-hub
+  - ai-gateway
 policies: []
 deploy_script: deploy-apihub-mcp-and-skills-registry.sh
 cleanup_script: clean-up-apihub-mcp-and-skills-registry.sh

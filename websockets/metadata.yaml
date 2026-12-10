@@ -19,18 +19,18 @@ summary: Proxies full-duplex WebSocket connections securely through Apigee to an
 status: active
 scope: functional-reference
 lenses:
-- performance-ai
-- dev-experience
+  - performance-ai
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: xml-proxy
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- VerifyAPIKey
+  - AssignMessage
+  - VerifyAPIKey
 deploy_script: deploy.sh
 cleanup_script: clean-up.sh
 smoke_test: test/smoke.sh

@@ -1,4 +1,4 @@
-<!-- cspell:ignore propertyset -->
+<!-- cspell:ignore propertyset xeger -->
 # MessageTemplate Chaining and High-Performance Rhino JS
 
 ## 1. Replacing JavaScript with `AssignMessage` + `MessageTemplate`

@@ -19,18 +19,18 @@ summary: Evaluates Common Expression Language (CEL) expressions safely inside an
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
-- security
+  - dev-experience
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: java-callout
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- JavaCallout
+  - AssignMessage
+  - JavaCallout
 deploy_script: deploy-cel-evaluator.sh
 cleanup_script: clean-up-cel-evaluator.sh
 smoke_test: test/smoke.sh

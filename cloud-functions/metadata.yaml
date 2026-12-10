@@ -19,8 +19,8 @@ summary: Routes API requests securely to a private Cloud Functions HTTP trigger 
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
-- security
+  - dev-experience
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -28,10 +28,10 @@ platforms:
     Invoker).
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- RaiseFault
+  - AssignMessage
+  - RaiseFault
 deploy_script: deploy-cloud-functions.sh
 cleanup_script: clean-cloud-functions.sh
 smoke_test: test/smoke.sh

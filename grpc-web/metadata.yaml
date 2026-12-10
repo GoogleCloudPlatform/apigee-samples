@@ -18,18 +18,18 @@ summary: Exposes a browser-compatible gRPC-Web service hosted on Cloud Run throu
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: xml-proxy
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- JavaCallout
-- RaiseFault
-- RegularExpressionProtection
+  - JavaCallout
+  - RaiseFault
+  - RegularExpressionProtection
 deploy_script: deploy.sh
 cleanup_script: clean-up.sh
 smoke_test: test/smoke.sh

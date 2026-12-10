@@ -19,19 +19,19 @@ summary: Mirrors live API traffic asynchronously to a shadow backend via a reusa
 status: active
 scope: functional-reference
 lenses:
-- operations-analytics
-- dev-experience
+  - operations-analytics
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: xml-sharedflow
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- FlowCallout
-- ServiceCallout
+  - AssignMessage
+  - FlowCallout
+  - ServiceCallout
 deploy_script: deploy-traffic-mirroring.sh
 cleanup_script: clean-up-traffic-mirroring.sh
 smoke_test: test/smoke.sh

@@ -19,20 +19,20 @@ summary: Asynchronously logs structured LLM prompts and candidate responses to G
 status: active
 scope: functional-reference
 lenses:
-- operations-analytics
-- performance-ai
+  - operations-analytics
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- ExtractVariables
-- MessageLogging
-- RaiseFault
+  - AssignMessage
+  - ExtractVariables
+  - MessageLogging
+  - RaiseFault
 deploy_script: deploy-llm-logging.sh
 cleanup_script: undeploy-llm-logging.sh
 smoke_test: test/smoke.sh

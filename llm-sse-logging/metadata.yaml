@@ -18,8 +18,8 @@ summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchrono
 status: active
 scope: functional-reference
 lenses:
-- operations-analytics
-- performance-ai
+  - operations-analytics
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -27,13 +27,13 @@ platforms:
   min_hybrid_version: '1.15'
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- ExtractVariables
-- Javascript
-- MessageLogging
-- RaiseFault
+  - AssignMessage
+  - ExtractVariables
+  - Javascript
+  - MessageLogging
+  - RaiseFault
 deploy_script: deploy-llm-sse-logging.sh
 cleanup_script: clean-up-llm-sse-logging.sh
 smoke_test: test/smoke.sh

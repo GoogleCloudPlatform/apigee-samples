@@ -19,17 +19,17 @@ summary: Asynchronously writes structured API request logs to Google Cloud Loggi
 status: active
 scope: functional-reference
 lenses:
-- operations-analytics
+  - operations-analytics
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid (requires Logging Log Writer IAM role).
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- MessageLogging
+  - AssignMessage
+  - MessageLogging
 deploy_script: deploy-cloud-logging.sh
 cleanup_script: clean-up-cloud-logging.sh
 smoke_test: test/smoke.sh

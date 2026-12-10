@@ -18,22 +18,22 @@ summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and s
 status: active
 scope: functional-reference
 lenses:
-- discovery-agentic
-- performance-ai
+  - discovery-agentic
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- ai-gateway
+  - ai-gateway
 policies:
-- AssignMessage
-- CORS
-- ExtractVariables
-- Javascript
-- OASValidation
-- VerifyAPIKey
+  - AssignMessage
+  - CORS
+  - ExtractVariables
+  - Javascript
+  - OASValidation
+  - VerifyAPIKey
 deploy_script: deploy-llm-vertexai-agent.sh
 cleanup_script: clean-up-llm-vertexai-agent.sh
 smoke_test: test/smoke.sh

@@ -19,8 +19,8 @@ summary: Onboards an unmanaged API into Apigee API hub, deploys a managed proxy,
 status: active
 scope: functional-reference
 lenses:
-- discovery-agentic
-- dev-experience
+  - discovery-agentic
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -28,7 +28,7 @@ platforms:
     Portal.
 format: xml-proxy
 submodules:
-- api-hub
+  - api-hub
 policies: []
 deploy_script: deploy-managed-api.sh
 cleanup_script: cleanup-solution.sh

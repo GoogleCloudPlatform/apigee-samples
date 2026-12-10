@@ -3,7 +3,7 @@ name: apigee-ai-gateway
 description: Designs and hardens Apigee AI Gateway and MCP proxies using native LLM/MCP proxy modes, Model Armor prompt/response sanitization, SSE EventFlow, semantic caching, and token quotas.
 ---
 
-<!-- cspell:ignore apihub postClientFlow -->
+<!-- cspell:ignore apihub llmopgrp postClientFlow -->
 
 # Apigee AI Gateway and MCP Proxy Engineering
 

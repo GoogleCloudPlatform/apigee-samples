@@ -19,20 +19,20 @@ summary: Blocks malformed JSON/XML payloads and injection patterns using JSONThr
 status: active
 scope: functional-reference
 lenses:
-- security
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
-- security
+  - core-proxy
+  - security
 policies:
-- AssignMessage
-- JSONThreatProtection
-- RaiseFault
-- RegularExpressionProtection
+  - AssignMessage
+  - JSONThreatProtection
+  - RaiseFault
+  - RegularExpressionProtection
 deploy_script: deploy-threat-protection.sh
 cleanup_script: clean-up-threat-protection.sh
 smoke_test: test/smoke.sh

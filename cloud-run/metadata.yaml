@@ -19,9 +19,9 @@ summary: Authenticates Apigee outbound traffic to a private Cloud Run service wi
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
-- security
-- getting-started
+  - dev-experience
+  - security
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
@@ -29,9 +29,9 @@ platforms:
     Invoker).
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
+  - AssignMessage
 deploy_script: deploy-cloud-run.sh
 cleanup_script: clean-up-cloud-run.sh
 smoke_test: test/smoke.sh

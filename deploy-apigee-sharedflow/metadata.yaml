@@ -19,17 +19,17 @@ summary: CI/CD example deploying an Apigee Shared Flow bundle with apigee-deploy
 status: active
 scope: functional-reference
 lenses:
-- dev-experience
+  - dev-experience
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: xml-sharedflow
 submodules:
-- cicd
+  - cicd
 policies:
-- Quota
-- SpikeArrest
-- VerifyAPIKey
+  - Quota
+  - SpikeArrest
+  - VerifyAPIKey
 cleanup_script: clean-up-deploy-apigee-sharedflow.sh
 video_url: https://www.youtube.com/watch?v=vRo8v79yGJU

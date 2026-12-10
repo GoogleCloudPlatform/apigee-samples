@@ -3,7 +3,7 @@ name: migrate-sample-to-aft
 description: Migrates a legacy XML, Maven, or Node.js apickli sample in apigee-samples to Apigee Feature Templates (AFT YAML), gcloud deployment, and zero-dependency bash smoke tests.
 ---
 
-<!-- cspell:ignore aftlint apickli defaultEndpoint guardrails mktemp postClientFlow shfmt shellcheck -->
+<!-- cspell:ignore aftlint apickli defaultEndpoint guardrails mktemp postClientFlow shfmt shellcheck shlib -->
 
 # Migrate a Legacy Sample to AFT YAML and `gcloud`
 

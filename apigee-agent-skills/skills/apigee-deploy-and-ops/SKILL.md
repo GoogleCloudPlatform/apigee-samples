@@ -3,7 +3,7 @@ name: apigee-deploy-and-ops
 description: Deploys Apigee proxies via gcloud apigee, manages control-plane entities (Products, Developers, Apps, KVMs, TargetServers, Shared Flows) with apigeecli, and surfaces Cloud Console Debug links.
 ---
 
-<!-- cspell:ignore apihub envgroups -->
+<!-- cspell:ignore apihub envgroups llmopgrp opgrp -->
 
 # Apigee Deployment and Control-Plane Operations
 

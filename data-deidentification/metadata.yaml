@@ -18,19 +18,19 @@ summary: Masks sensitive PII fields in JSON and XML payloads using Google Cloud 
 status: active
 scope: functional-reference
 lenses:
-- security
+  - security
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid (requires Cloud DLP API and IAM permissions).
 format: aft-yaml
 submodules:
-- core-proxy
-- security
+  - core-proxy
+  - security
 policies:
-- AssignMessage
-- RaiseFault
-- ServiceCallout
+  - AssignMessage
+  - RaiseFault
+  - ServiceCallout
 deploy_script: import-and-deploy.sh
 cleanup_script: clean-data-deidentification.sh
 smoke_test: test/smoke.sh

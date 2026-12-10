@@ -14,26 +14,28 @@
 
 id: advanced-api-security-actions-and-risk
 title: Advanced API Security Actions and Risk Assessment v2
-summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
+summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition
+  IP+ASN Security Actions, and Abuse Detection feedback.
 status: active
 scope: functional-reference
 lenses:
-- security
-- operations-analytics
+  - security
+  - operations-analytics
 platforms:
   apigee_x: true
   apigee_hybrid: true
-  compatibility_note: Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.
-  min_hybrid_version: '1.16.0'
+  compatibility_note: Requires Advanced API Security add-on; multi-condition Security Actions require
+    Apigee Hybrid 1.16.0+.
+  min_hybrid_version: 1.16.0
 format: aft-yaml
 submodules:
-- advanced-api-security
+  - advanced-api-security
 policies:
-- AssignMessage
-- CORS
-- JSONThreatProtection
-- SpikeArrest
-- VerifyAPIKey
+  - AssignMessage
+  - CORS
+  - JSONThreatProtection
+  - SpikeArrest
+  - VerifyAPIKey
 deploy_script: deploy-advanced-api-security.sh
 cleanup_script: clean-up-advanced-api-security.sh
 smoke_test: test/smoke.sh

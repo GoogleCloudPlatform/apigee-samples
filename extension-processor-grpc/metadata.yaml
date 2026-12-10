@@ -18,17 +18,17 @@ summary: Integrates Apigee API management with Cloud Load Balancing Service Exte
 status: active
 scope: advanced-solution
 lenses:
-- operations-analytics
-- performance-ai
+  - operations-analytics
+  - performance-ai
 platforms:
   apigee_x: true
   apigee_hybrid: false
   compatibility_note: Apigee X only (uses Cloud Load Balancing Service Extensions).
 format: xml-proxy
 submodules:
-- networking
-- core-proxy
+  - networking
+  - core-proxy
 policies:
-- AssignMessage
-- VerifyAPIKey
+  - AssignMessage
+  - VerifyAPIKey
 cleanup_script: clean-api-product.sh

@@ -19,18 +19,18 @@ summary: Handles browser preflight OPTIONS requests and injects CORS response he
 status: active
 scope: functional-reference
 lenses:
-- security
-- getting-started
+  - security
+  - getting-started
 platforms:
   apigee_x: true
   apigee_hybrid: true
   compatibility_note: Works on Apigee X and Apigee Hybrid.
 format: aft-yaml
 submodules:
-- core-proxy
+  - core-proxy
 policies:
-- AssignMessage
-- CORS
+  - AssignMessage
+  - CORS
 deploy_script: deploy-cors.sh
 cleanup_script: clean-up-cors.sh
 smoke_test: test/smoke.sh
