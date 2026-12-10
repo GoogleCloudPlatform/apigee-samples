@@ -3,8 +3,6 @@
 ---
 This sample shows how to define a [Property Set](https://cloud.google.com/apigee/docs/api-platform/cache/property-sets) resource (`myProps.properties`) and read its values using `AssignMessage` and `JavaScript`, deployed from an Apigee Feature Template using `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -35,7 +33,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, import and deploy the `property-set` API proxy and run the automated smoke tests:
+Next, import and deploy the `property-set` API proxy and run the tests:
 
 ```sh
 ./deploy.sh
@@ -62,7 +60,7 @@ Note: store sensitive credentials in encrypted Key Value Maps (KVMs), not in pro
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have implemented a proxy that reads configuration values from a Property Set using `AssignMessage` and `JavaScript`.
+You have implemented a proxy that reads configuration values from a Property Set using `AssignMessage` and `JavaScript`.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

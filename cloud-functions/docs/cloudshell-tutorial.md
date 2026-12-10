@@ -3,8 +3,6 @@
 ---
 This sample demonstrates how to connect to a private Cloud Function (2nd gen) from an Apigee proxy using `GoogleIDToken` authentication, deployed from an Apigee Feature Template with `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Verify that you are logged in
@@ -37,7 +35,7 @@ source ./env.sh
 
 ## Deploy the Cloud Function and Apigee Proxy
 
-You can deploy both service accounts, the private `nodejs22` Cloud Function, the IAM invoker binding, and the `cloud-function-http-trigger` Apigee proxy (plus smoke tests) with a single command:
+You can deploy both service accounts, the private `nodejs22` Cloud Function, the IAM invoker binding, and the `cloud-function-http-trigger` Apigee proxy (plus tests) with a single command:
 
 ```sh
 ./deploy-cloud-functions.sh
@@ -66,7 +64,7 @@ You should see `200 OK` with `Hello, World!` and an `apiproxy` response header. 
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed an Apigee proxy that authenticates to a private Cloud Function (2nd gen) using distinct service accounts and `GoogleIDToken`.
+You have deployed an Apigee proxy that authenticates to a private Cloud Function (2nd gen) using distinct service accounts and `GoogleIDToken`.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

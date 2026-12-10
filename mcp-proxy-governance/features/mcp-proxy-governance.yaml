@@ -1,0 +1,416 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: mcp-proxy-governance
+displayName: MCP Proxy Governance
+type: feature
+description: Parses MCP JSON-RPC 2.0 payloads, enforces API product tool access and per-tool quotas, and serves a self-contained mock MCP tool backend.
+parameters: []
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: PP-ParseMCP
+        - name: VA-VerifyAPIKey
+        - name: AM-StripAPIKey
+        - name: Q-PerToolQuota
+    - name: ListTools
+      mode: Response
+      condition: (parsepayload.PP-ParseMCP.operation = "tools/list")
+      steps:
+        - name: AM-MockToolsList
+    - name: CallGetWeather
+      mode: Response
+      condition: (parsepayload.PP-ParseMCP.operation = "tools/call/get_weather")
+      steps:
+        - name: AM-MockGetWeather
+    - name: CallGetStockPrice
+      mode: Response
+      condition: (parsepayload.PP-ParseMCP.operation = "tools/call/get_stock_price")
+      steps:
+        - name: AM-MockGetStockPrice
+    - name: CallAdminReset
+      mode: Response
+      condition: (parsepayload.PP-ParseMCP.operation = "tools/call/admin_reset")
+      steps:
+        - name: AM-MockAdminReset
+    - name: ServerDiscover
+      mode: Response
+      condition: (parsepayload.PP-ParseMCP.operation = "server/discover")
+      steps:
+        - name: AM-MockServerDiscover
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+policies:
+  - name: PP-ParseMCP
+    type: ParsePayload
+    content:
+      ParsePayload:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: PP-ParseMCP
+        DisplayName: PP-ParseMCP
+        Source: request
+        PayloadType: JSON-RPC-2.0
+        Protocol: MCP
+  - name: VA-VerifyAPIKey
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-VerifyAPIKey
+        DisplayName: VA-VerifyAPIKey
+        Properties: {}
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: AM-StripAPIKey
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-StripAPIKey
+        DisplayName: AM-StripAPIKey
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: x-apikey
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: request
+  - name: Q-PerToolQuota
+    type: Quota
+    content:
+      Quota:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: Q-PerToolQuota
+        DisplayName: Q-PerToolQuota
+        UseQuotaConfigInAPIProduct:
+          metadata:
+            stepName: VA-VerifyAPIKey
+        Distributed: true
+        Synchronous: true
+  - name: AM-MockToolsList
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockToolsList
+        DisplayName: AM-MockToolsList
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "jsonrpc": "2.0",
+                "id": "{firstnonnull(parsepayload.PP-ParseMCP.json-rpc.request.id,'1')}",
+                "result": {
+                  "tools": [
+                    {
+                      "name": "get_weather",
+                      "description": "Return current weather conditions for a city.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "city": { "type": "string", "description": "City name" }
+                        },
+                        "required": ["city"]
+                      }
+                    },
+                    {
+                      "name": "get_stock_price",
+                      "description": "Return a simulated stock quote for a ticker symbol.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "ticker": { "type": "string", "description": "Ticker symbol" }
+                        },
+                        "required": ["ticker"]
+                      }
+                    },
+                    {
+                      "name": "admin_reset",
+                      "description": "Reset administrative cache state (restricted to admin API product).",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "scope": { "type": "string", "description": "Reset scope" }
+                        },
+                        "required": ["scope"]
+                      }
+                    }
+                  ]
+                }
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-MockGetWeather
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockGetWeather
+        DisplayName: AM-MockGetWeather
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "jsonrpc": "2.0",
+                "id": "{firstnonnull(parsepayload.PP-ParseMCP.json-rpc.request.id,'1')}",
+                "result": {
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Weather lookup succeeded via governed MCP proxy."
+                    }
+                  ]
+                }
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-MockGetStockPrice
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockGetStockPrice
+        DisplayName: AM-MockGetStockPrice
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "jsonrpc": "2.0",
+                "id": "{firstnonnull(parsepayload.PP-ParseMCP.json-rpc.request.id,'1')}",
+                "result": {
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Simulated stock quote returned via governed MCP proxy."
+                    }
+                  ]
+                }
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-MockAdminReset
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockAdminReset
+        DisplayName: AM-MockAdminReset
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "jsonrpc": "2.0",
+                "id": "{firstnonnull(parsepayload.PP-ParseMCP.json-rpc.request.id,'1')}",
+                "result": {
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Administrative reset authorized and executed."
+                    }
+                  ]
+                }
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-MockServerDiscover
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockServerDiscover
+        DisplayName: AM-MockServerDiscover
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "jsonrpc": "2.0",
+                "id": "{firstnonnull(parsepayload.PP-ParseMCP.json-rpc.request.id,'1')}",
+                "result": {
+                  "protocolVersion": "2026-07-28",
+                  "serverInfo": {
+                    "name": "mcp-proxy-governance-demo",
+                    "version": "1.0.0"
+                  },
+                  "capabilities": {
+                    "tools": {}
+                  }
+                }
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "jsonrpc": "2.0",
+                "id": "{firstnonnull(parsepayload.PP-ParseMCP.json-rpc.request.id,'null')}",
+                "error": {
+                  "code": -32000,
+                  "message": "MCP request rejected by Apigee gateway.",
+                  "data": {
+                    "status": {firstnonnull(error.status.code,'500')},
+                    "fault": "{firstnonnull(fault.name,'GatewayError')}"
+                  }
+                }
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response

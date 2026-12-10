@@ -35,7 +35,7 @@ sed "${sedi_args[@]}" "s,/ip:,/v1/samples/apihub-portal-publish/ip:,g" ./oas.loc
 sed "${sedi_args[@]}" "s,/json:,/v1/samples/apihub-portal-publish/json:,g" ./oas.local.yaml
 
 # create apigee product
-apigeecli products create --name "apihub-portal-product" --display-name "Apigee API hub Apigee Product" -p "apihub-portal-publish" --envs "dev" --approval "auto" --attrs "access=public" -o "$PROJECT_ID" -t "$(gcloud auth print-access-token)"
+apigeecli products create --name "apihub-portal-product" --display-name "Apigee API hub Apigee Product" -p "apihub-portal-publish" --envs "$APIGEE_ENV" --approval "auto" --attrs "access=public" -o "$PROJECT_ID" -t "$(gcloud auth print-access-token)"
 
 # get portal id from url
 APIGEE_PORTAL_ID="${APIGEE_PORTAL_URL/.apigee.io/}"

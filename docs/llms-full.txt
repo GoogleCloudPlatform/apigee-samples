@@ -1,0 +1,627 @@
+# GoogleCloudPlatform/apigee-samples - Full Active Reference Index
+
+Total active samples: 52
+
+## advanced-api-security-actions-and-risk (Advanced API Security Actions and Risk Assessment v2)
+- Path: `advanced-api-security-actions-and-risk`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk
+- Lenses: security, performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.16.0+ (Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.)
+- Summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
+- Policies: AssignMessage, CORS, JSONThreatProtection, SpikeArrest, VerifyAPIKey
+- Deploy script: `deploy-advanced-api-security.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-advanced-api-security.sh`
+
+## apigee-agent-skills (Apigee Agent Skills Pack (7 Portable Skills + Python Linter))
+- Path: `apigee-agent-skills`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills
+- Lenses: dev-experience, ai-gateway, security, api-hub-discovery
+- Format: agent-skills | Scope: skills
+- Platform: Apigee X & Hybrid (Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories).)
+- Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and automated proxy review with aft_lint.py).
+- Policies: n/a
+- Deploy script: `See README.md`
+- Smoke test: `validate-skills.sh`
+- Cleanup script: `See README.md`
+
+## apihub-mcp-and-skills-registry (API hub MCP and Skills Registry)
+- Path: `apihub-mcp-and-skills-registry`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry
+- Lenses: api-hub-discovery, ai-gateway
+- Format: cli-script | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X).)
+- Summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
+- Policies: n/a
+- Deploy script: `deploy-apihub-mcp-and-skills-registry.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-apihub-mcp-and-skills-registry.sh`
+
+## apihub-plugin-aws-apigateway (API hub On-Ramp Plugin for AWS API Gateway)
+- Path: `apihub-plugins/aws/apigateway`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway
+- Lenses: api-hub-discovery
+- Format: apihub-plugin | Scope: plugin
+- Platform: Apigee X & Hybrid (Requires Apigee API hub and an AWS API Gateway account.)
+- Summary: Configures the built-in system-aws-apigateway plugin plus optional EventBridge real-time sync to Apigee API hub.
+- Policies: n/a
+- Deploy script: `See README.md`
+- Smoke test: `none`
+- Cleanup script: `See README.md`
+
+## apihub-plugin-azure-apim-eventgrid (API hub Real-Time On-Ramp for Azure APIM (Event Grid + WIF))
+- Path: `apihub-plugins/azure/apim`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure/apim
+- Lenses: api-hub-discovery
+- Format: apihub-plugin | Scope: plugin
+- Platform: Apigee X & Hybrid (Requires Apigee API hub and an Azure APIM instance with Workload Identity Federation.)
+- Summary: Streams Azure APIM create/update/delete events into Apigee API hub via Event Grid and Workload Identity Federation.
+- Policies: n/a
+- Deploy script: `See README.md`
+- Smoke test: `none`
+- Cleanup script: `See README.md`
+
+## apihub-plugin-azure-apim-integration (API hub On-Ramp Plugin for Azure APIM (Application Integration))
+- Path: `apihub-plugins/azure-apim`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure-apim
+- Lenses: api-hub-discovery
+- Format: apihub-plugin | Scope: plugin
+- Platform: Apigee X & Hybrid (Requires Apigee API hub and Google Cloud Application Integration.)
+- Summary: Synchronizes Azure API Management metadata into Apigee API hub using Application Integration templates.
+- Policies: n/a
+- Deploy script: `deploy_integration.sh`
+- Smoke test: `none`
+- Cleanup script: `See README.md`
+
+## apihub-portal-publish (API hub Onboarding and Portal Publish)
+- Path: `apihub-portal-publish`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-portal-publish
+- Lenses: api-hub-discovery, dev-experience
+- Format: xml-proxy | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid with Apigee API hub and Integrated Developer Portal.)
+- Summary: Onboards an unmanaged API into Apigee API hub, deploys a managed proxy, and publishes docs to an Apigee Integrated Developer Portal.
+- Policies: n/a
+- Deploy script: `deploy-managed-api.sh`
+- Smoke test: `none`
+- Cleanup script: `cleanup-solution.sh`
+
+## apiproduct-operations (API Product Operations)
+- Path: `apiproduct-operations`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apiproduct-operations
+- Lenses: security, dev-experience
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Enforces fine-grained path, HTTP method, and quota rules using Apigee API Product Operations and OAuth 2.0.
+- Policies: AssignMessage, OAuthV2, RaiseFault, VerifyAPIKey
+- Deploy script: `setup-apiproduct-operations.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-apiproduct-operations.sh`
+
+## authorize-idp-access-tokens (Authorize External IdP Access Tokens)
+- Path: `authorize-idp-access-tokens`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/authorize-idp-access-tokens
+- Lenses: security
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Validates JWKS-signed JWT access tokens from an external Identity Provider and maps claims to Apigee API Products.
+- Policies: AssignMessage, GenerateJWT, GetOAuthV2Info, KeyValueMapOperations, OAuthV2, RaiseFault, VerifyAPIKey, VerifyJWT
+- Deploy script: `deploy-authorize-idp-access-tokens.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-authorize-idp-access-tokens.sh`
+
+## basic-caching (Basic Response Caching)
+- Path: `basic-caching`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-caching
+- Lenses: performance-operations, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Caches upstream responses using Apigee's ResponseCache policy to reduce backend load and latency.
+- Policies: AssignMessage, LookupCache, PopulateCache, ResponseCache
+- Deploy script: `deploy-basic-caching.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-basic-caching.sh`
+
+## basic-quota (Basic API Quota)
+- Path: `basic-quota`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota
+- Lenses: security, performance-operations, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Enforces per-app API consumption quotas driven by Apigee API Product quota configuration.
+- Policies: AssignMessage, Quota, VerifyAPIKey
+- Deploy script: `deploy-basic-quota.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-basic-quota.sh`
+
+## cel-evaluator (CEL Expression Evaluator Java Callout)
+- Path: `cel-evaluator`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cel-evaluator
+- Lenses: dev-experience, security
+- Format: java-callout | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Evaluates Common Expression Language (CEL) expressions safely inside an API proxy using a reusable Java Callout.
+- Policies: AssignMessage, JavaCallout
+- Deploy script: `deploy-cel-evaluator.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-cel-evaluator.sh`
+
+## cloud-functions (Invoke Cloud Functions with GoogleIDToken)
+- Path: `cloud-functions`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-functions
+- Lenses: dev-experience, security
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires a GCP service account with Cloud Functions Invoker).)
+- Summary: Routes API requests securely to a private Cloud Functions HTTP trigger using Apigee GoogleIDToken authentication.
+- Policies: AssignMessage, RaiseFault
+- Deploy script: `deploy-cloud-functions.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-cloud-functions.sh`
+
+## cloud-logging (Cloud Logging via PostClientFlow)
+- Path: `cloud-logging`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging
+- Lenses: performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires Logging Log Writer IAM role).)
+- Summary: Asynchronously writes structured API request logs to Google Cloud Logging using MessageLogging in PostClientFlow.
+- Policies: AssignMessage, MessageLogging
+- Deploy script: `deploy-cloud-logging.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-cloud-logging.sh`
+
+## cloud-run (Invoke Private Cloud Run Service)
+- Path: `cloud-run`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-run
+- Lenses: dev-experience, security, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires a GCP service account with Cloud Run Invoker).)
+- Summary: Authenticates Apigee outbound traffic to a private Cloud Run service with GoogleIDToken and strict TLS.
+- Policies: AssignMessage
+- Deploy script: `deploy-cloud-run.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-cloud-run.sh`
+
+## composite-api (Composite API Mashup)
+- Path: `composite-api`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/composite-api
+- Lenses: dev-experience
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Aggregates responses from multiple upstream services into a single JSON response using ServiceCallout and AssignMessage.
+- Policies: AssignMessage, ExtractVariables, RaiseFault, ServiceCallout
+- Deploy script: `deploy-composite-api.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-composite-api.sh`
+
+## cors (Cross-Origin Resource Sharing (CORS))
+- Path: `cors`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cors
+- Lenses: security, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Handles browser preflight OPTIONS requests and injects CORS response headers using Apigee's native CORS policy.
+- Policies: AssignMessage, CORS
+- Deploy script: `deploy-cors.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-cors.sh`
+
+## data-deidentification (PII De-identification with Sensitive Data Protection)
+- Path: `data-deidentification`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/data-deidentification
+- Lenses: security
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires Cloud DLP API and IAM permissions).)
+- Summary: Masks sensitive PII fields in JSON and XML payloads using Google Cloud DLP (Sensitive Data Protection).
+- Policies: AssignMessage, RaiseFault, ServiceCallout
+- Deploy script: `import-and-deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-data-deidentification.sh`
+
+## deploy-apigee-config (Deploy Apigee Config via Maven and Cloud Build)
+- Path: `deploy-apigee-config`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-config
+- Lenses: dev-experience
+- Format: cicd-config | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (legacy Maven pattern; prefer apigeecli or Terraform for greenfield teams).)
+- Summary: Legacy CI/CD example deploying Apigee configuration entities using apigee-config-maven-plugin and Cloud Build.
+- Policies: n/a
+- Deploy script: `See README.md`
+- Smoke test: `none`
+- Cleanup script: `clean-up-deploy-apigee-config.sh`
+
+## deploy-apigee-proxy-yaml (Deploy AFT YAML Proxy via gcloud and Cloud Build)
+- Path: `deploy-apigee-proxy-yaml`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-proxy-yaml
+- Lenses: dev-experience, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Cloud Build CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with gcloud apigee.
+- Policies: AssignMessage
+- Deploy script: `deploy-apigee-proxy-yaml.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-deploy-apigee-proxy-yaml.sh`
+
+## deploy-apigee-sharedflow (Deploy Shared Flow via Maven and Cloud Build)
+- Path: `deploy-apigee-sharedflow`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-sharedflow
+- Lenses: dev-experience
+- Format: xml-sharedflow | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: CI/CD example deploying an Apigee Shared Flow bundle with apigee-deploy-maven-plugin and Cloud Build.
+- Policies: Quota, SpikeArrest, VerifyAPIKey
+- Deploy script: `See README.md`
+- Smoke test: `none`
+- Cleanup script: `clean-up-deploy-apigee-sharedflow.sh`
+
+## distributed-tracing-opentelemetry (Distributed Tracing with OpenTelemetry and Cloud Trace)
+- Path: `distributed-tracing-opentelemetry`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/distributed-tracing-opentelemetry
+- Lenses: performance-operations, dev-experience
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.15+ (Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics).)
+- Summary: Exports OpenTelemetry (OTLP) spans from Apigee to Cloud Trace with W3C traceparent propagation, per-proxy sampling overrides, and custom TraceCapture attributes.
+- Policies: AssignMessage, TraceCapture, VerifyAPIKey
+- Deploy script: `deploy-distributed-tracing-opentelemetry.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-distributed-tracing-opentelemetry.sh`
+
+## exposing-to-internet (Expose Apigee X via External HTTPS Load Balancer)
+- Path: `exposing-to-internet`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet
+- Lenses: performance-operations
+- Format: networking | Scope: multi-service
+- Platform: Apigee X only (Apigee X only (provisions GCP PSC NEG and External HTTPS Load Balancer).)
+- Summary: Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X.
+- Policies: n/a
+- Deploy script: `deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up.sh`
+
+## extension-processor-grpc (Service Extensions Callout Processor (gRPC))
+- Path: `extension-processor-grpc`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc
+- Lenses: performance-operations
+- Format: xml-proxy | Scope: multi-service
+- Platform: Apigee X only (Apigee X only (uses Cloud Load Balancing Service Extensions).)
+- Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy script: `See README.md`
+- Smoke test: `none`
+- Cleanup script: `clean-api-product.sh`
+
+## extension-processor-http (Service Extensions Callout Processor (HTTP))
+- Path: `extension-processor-http`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http
+- Lenses: performance-operations
+- Format: xml-proxy | Scope: multi-service
+- Platform: Apigee X only (Apigee X only (uses Cloud Load Balancing Service Extensions).)
+- Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
+- Policies: VerifyAPIKey
+- Deploy script: `See README.md`
+- Smoke test: `none`
+- Cleanup script: `clean-api-product.sh`
+
+## extract-variables (Extract Variables and Set Headers)
+- Path: `extract-variables`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extract-variables
+- Lenses: dev-experience, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Extracts query, header, and JSON fields with ExtractVariables and transforms responses with AssignMessage.
+- Policies: AssignMessage, ExtractVariables, XMLToJSON
+- Deploy script: `deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up.sh`
+
+## grpc (gRPC Proxy to Cloud Run)
+- Path: `grpc`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc
+- Lenses: performance-operations, dev-experience
+- Format: xml-proxy | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Proxies native HTTP/2 gRPC traffic securely through Apigee to a gRPC service running on Cloud Run.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy script: `deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up.sh`
+
+## grpc-web (gRPC-Web Proxy to Cloud Run)
+- Path: `grpc-web`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc-web
+- Lenses: dev-experience
+- Format: xml-proxy | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Exposes a browser-compatible gRPC-Web service hosted on Cloud Run through an Apigee API proxy.
+- Policies: JavaCallout, RaiseFault, RegularExpressionProtection
+- Deploy script: `deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up.sh`
+
+## java-callout (Java Callout Policy)
+- Path: `java-callout`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/java-callout
+- Lenses: dev-experience
+- Format: java-callout | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and bash tests.
+- Policies: JavaCallout
+- Deploy script: `deploy-java-callout.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-java-callout.sh`
+
+## json-web-tokens (Generate and Verify JSON Web Tokens (JWT))
+- Path: `json-web-tokens`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/json-web-tokens
+- Lenses: security, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Generates and validates signed HS256/RS256 JSON Web Tokens using Apigee's out-of-the-box JWT policies.
+- Policies: AssignMessage, GenerateJWT, KeyValueMapOperations, RaiseFault, VerifyJWT
+- Deploy script: `deploy-jwt.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-jwt.sh`
+
+## llm-circuit-breaking (LLM Multi-Region Circuit Breaking and Failover)
+- Path: `llm-circuit-breaking`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking
+- Lenses: ai-gateway, performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires Vertex AI access).)
+- Summary: Protects Vertex AI LLM endpoints with rolling-window quota circuit breaking and automatic secondary-region failover.
+- Policies: AssignMessage, DataCapture, ExtractVariables, Quota, RaiseFault, ServiceCallout
+- Deploy script: `deploy-llm-circuit-breaking.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `undeploy-llm-circuit-breaking.sh`
+
+## llm-function-calling (LLM Function Calling Tool Proxy)
+- Path: `llm-function-calling`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-function-calling
+- Lenses: ai-gateway
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Exposes a managed Apigee API proxy as a verified tool endpoint for Gemini function calling workflows.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
+- Deploy script: `deploy-llm-function-calling.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-function-calling.sh`
+
+## llm-inference-gateway (Apigee with GKE Inference Gateway)
+- Path: `llm-inference-gateway`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway
+- Lenses: ai-gateway, security, performance-operations
+- Format: xml-proxy | Scope: multi-service
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster).)
+- Summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
+- Policies: ExtractVariables, Quota, VerifyAPIKey
+- Deploy script: `deploy-apigee-llm.sh`
+- Smoke test: `none`
+- Cleanup script: `See README.md`
+
+## llm-logging (LLM Prompt and Response Logging)
+- Path: `llm-logging`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging
+- Lenses: ai-gateway, performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Asynchronously logs structured LLM prompts and candidate responses to Google Cloud Logging via PostClientFlow.
+- Policies: AssignMessage, ExtractVariables, MessageLogging, RaiseFault
+- Deploy script: `deploy-llm-logging.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `undeploy-llm-logging.sh`
+
+## llm-proxy-mode-and-prompt-limits (LLM Proxy Mode and Prompt Token Limits)
+- Path: `llm-proxy-mode-and-prompt-limits`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits
+- Lenses: ai-gateway, security
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X only (PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only.)
+- Summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.
+- Policies: AssignMessage, LLMTokenQuota, PromptTokenLimit, VerifyAPIKey
+- Deploy script: `deploy-llm-proxy-mode.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-proxy-mode.sh`
+
+## llm-routing (Multi-Provider LLM Routing)
+- Path: `llm-routing`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing
+- Lenses: ai-gateway
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Routes OpenAI-compatible chat completion requests across Vertex AI, Mistral, and HuggingFace using KVM-backed routing.
+- Policies: AssignMessage, CORS, ExtractVariables, KeyValueMapOperations, MessageLogging, OASValidation, RaiseFault, VerifyAPIKey
+- Deploy script: `deploy-llm-routing.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-routing.sh`
+
+## llm-security-v2 (LLM Security with Native Model Armor Policies)
+- Path: `llm-security-v2`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2
+- Lenses: security, ai-gateway
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.14+ (Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API).)
+- Summary: Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.
+- Policies: AssignMessage, CORS, ExtractVariables, KeyValueMapOperations, OASValidation, RaiseFault, SanitizeModelResponse, SanitizeUserPrompt, VerifyAPIKey
+- Deploy script: `deploy-llm-security-v2.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-security-v2.sh`
+
+## llm-semantic-cache-v2 (LLM Semantic Caching with Native Policies)
+- Path: `llm-semantic-cache-v2`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2
+- Lenses: ai-gateway, performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.14+ (Works on Apigee X and Apigee Hybrid 1.14+ (requires Vertex AI Vector Search).)
+- Summary: Caches semantically equivalent LLM responses using native SemanticCacheLookup and SemanticCachePopulate policies backed by Vertex AI Vector Search.
+- Policies: AssignMessage, SemanticCacheLookup, SemanticCachePopulate
+- Deploy script: `deploy-llm-semantic-cache-v2.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `undeploy-llm-semantic-cache-v2.sh`
+
+## llm-sse-logging (Streaming LLM SSE Logging)
+- Path: `llm-sse-logging`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging
+- Lenses: ai-gateway, performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.15+ (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).)
+- Summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.
+- Policies: AssignMessage, ExtractVariables, Javascript, MessageLogging, RaiseFault
+- Deploy script: `deploy-llm-sse-logging.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-sse-logging.sh`
+
+## llm-sse-security (Streaming LLM SSE Model Armor Security)
+- Path: `llm-sse-security`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security
+- Lenses: security, ai-gateway
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.15+ (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE; ContinuousScan, KeepAlive, and ErrorEvent require Apigee X or Hybrid 1.17+).)
+- Summary: Screens streaming Server-Sent Events (SSE) LLM text and function calls in real time using continuous-scan Model Armor gRPC, EventFlow KeepAlive and ErrorEvent controls, and DataCapture event telemetry.
+- Policies: AssignMessage, DataCapture, ExtractVariables, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
+- Deploy script: `deploy-llm-sse-security.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-sse-security.sh`
+
+## llm-token-limits-v2 (LLM Token Quotas with API Products)
+- Path: `llm-token-limits-v2`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2
+- Lenses: ai-gateway, performance-operations
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.14+ (Works on Apigee X and Apigee Hybrid 1.14+.)
+- Summary: Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.
+- Policies: AssignMessage, DataCapture, ExtractVariables, LLMTokenQuota, VerifyAPIKey
+- Deploy script: `deploy-llm-token-limits-v2.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `undeploy-llm-token-limits-v2.sh`
+
+## llm-vertexai-agent (Vertex AI Agent Backed by Apigee Proxy)
+- Path: `llm-vertexai-agent`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent
+- Lenses: ai-gateway
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, OASValidation, VerifyAPIKey
+- Deploy script: `deploy-llm-vertexai-agent.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-vertexai-agent.sh`
+
+## mcp-proxy-governance (MCP Proxy Governance)
+- Path: `mcp-proxy-governance`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance
+- Lenses: ai-gateway, security, api-hub-discovery
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid 1.16.1+ (Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).)
+- Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
+- Policies: AssignMessage, ParsePayload, Quota, VerifyAPIKey
+- Deploy script: `deploy-mcp-proxy-governance.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-mcp-proxy-governance.sh`
+
+## monolith-to-microservices-based-on-paths (Strangler-Fig Monolith to Microservices Routing)
+- Path: `monolith-to-microservices-based-on-paths`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/monolith-to-microservices-based-on-paths
+- Lenses: dev-experience
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Dynamically routes API paths between a legacy monolith and migrated microservices using a KVM-driven facade.
+- Policies: AssignMessage, CORS, Javascript, KeyValueMapOperations, RaiseFault
+- Deploy script: `setup.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `cleanup.sh`
+
+## mtls-northbound (Northbound mTLS with Private CA and Global LB)
+- Path: `mtls-northbound`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-northbound
+- Lenses: security
+- Format: xml-proxy | Scope: multi-service
+- Platform: Apigee X only (Apigee X only (configures GCP Global Load Balancer and Private CA TrustConfig).)
+- Summary: Configures client certificate mutual TLS (mTLS) at the Global Load Balancer using Google Cloud Private CA.
+- Policies: AssignMessage, RaiseFault
+- Deploy script: `deploy-sample-mtls-proxy.sh`
+- Smoke test: `none`
+- Cleanup script: `clean-up-mtls.sh`
+
+## mtls-southbound (Southbound mTLS to Backend Services)
+- Path: `mtls-southbound`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-southbound
+- Lenses: security
+- Format: xml-proxy | Scope: multi-service
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Secures Apigee-to-backend connections with mutual TLS using Apigee Keystores, Truststores, and references.
+- Policies: n/a
+- Deploy script: `deploy-sample.sh`
+- Smoke test: `none`
+- Cleanup script: `clean-up-sample.sh`
+
+## oauth-client-credentials (OAuth 2.0 Client Credentials and Scopes)
+- Path: `oauth-client-credentials`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/oauth-client-credentials
+- Lenses: security, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Issues short-lived OAuth 2.0 opaque bearer tokens and enforces read/write scopes across HTTP methods.
+- Policies: AssignMessage, OAuthV2, RaiseFault
+- Deploy script: `deploy-oauth-client-credentials.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-oauth-client-credentials.sh`
+
+## property-set (Environment Configuration with Property Sets)
+- Path: `property-set`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/property-set
+- Lenses: dev-experience, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Reads externalized configuration key-value pairs from Apigee Property Sets using MessageTemplate expressions.
+- Policies: AssignMessage, Javascript
+- Deploy script: `deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up.sh`
+
+## spike-arrest (Traffic Smoothing with Spike Arrest)
+- Path: `spike-arrest`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest
+- Lenses: security, performance-operations, getting-started
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Protects upstream backends from sudden request bursts using Apigee's SpikeArrest smoothing policy.
+- Policies: AssignMessage, SpikeArrest
+- Deploy script: `deploy-spike-arrest.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-spike-arrest.sh`
+
+## threat-protection (JSON, XML, and Regex Threat Protection)
+- Path: `threat-protection`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/threat-protection
+- Lenses: security
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Blocks malformed JSON/XML payloads and injection patterns using JSONThreatProtection, XMLThreatProtection, and RegularExpressionProtection.
+- Policies: AssignMessage, JSONThreatProtection, RaiseFault, RegularExpressionProtection
+- Deploy script: `deploy-threat-protection.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-threat-protection.sh`
+
+## traffic-mirroring-sharedflow (Shadow Traffic Mirroring Shared Flow)
+- Path: `traffic-mirroring-sharedflow`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow
+- Lenses: performance-operations, dev-experience
+- Format: xml-sharedflow | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.
+- Policies: AssignMessage, FlowCallout, ServiceCallout
+- Deploy script: `deploy-traffic-mirroring.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-traffic-mirroring.sh`
+
+## websockets (WebSockets Proxy to Cloud Run)
+- Path: `websockets`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets
+- Lenses: performance-operations, dev-experience
+- Format: xml-proxy | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
+- Summary: Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy script: `deploy.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up.sh`

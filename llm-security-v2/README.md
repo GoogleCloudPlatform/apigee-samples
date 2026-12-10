@@ -14,7 +14,7 @@ This sample differs from the related [llm-security](../llm-security/) sample in 
 - `features/llm-security.yaml`: Feature enforcing CORS, API key verification (`VA-Key`), strict OpenAPI request schema validation (`OAS-Verify` with embedded `oas://spec.yaml`), Vertex AI region validation (`RF-InvalidRegion`), prompt and response extraction, upstream `x-apikey` stripping, and `DefaultFaultRule` sanitization (`AM-HandleFault`)
 - `features/model-armor.yaml`: Reusable Model Armor feature loading the template ID from KVM (`KVM-GetModelArmorConfig`), running fail-closed `SUP-Sanitize-User-Prompt` and `SMR-Sanitize-Model-Response`, and mapping matched safety filters to sanitized responses in `FaultRules`
 - `deploy-llm-security-v2.sh`: Self-contained script configuring the least-privilege service account, KVM, proxy via `gcloud`, API product, developer, and app
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test covering auth, strict schema enforcement, region validation, safe prompt generation, and Model Armor interception
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test covering auth, strict schema enforcement, region validation, safe prompt generation, and Model Armor interception
 - `clean-up-llm-security-v2.sh`: Idempotent cleanup script removing the app, developer, product, KVM, proxy, and service account
 
 ## Prerequisites
@@ -90,7 +90,7 @@ Proceed to the [notebook](llm_security_v2.ipynb) or the [Cloud Shell tutorial](d
    ./deploy-llm-security-v2.sh
    ```
 
-3. Export the printed `APIKEY` and run the CLI smoke tests:
+3. Export the printed `APIKEY` and run the CLI tests:
 
    ```bash
    export APIKEY=<your-apikey>

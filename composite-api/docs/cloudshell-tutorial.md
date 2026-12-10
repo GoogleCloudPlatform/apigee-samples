@@ -3,8 +3,6 @@
 ---
 This sample shows how to implement a composite API (mashup) using Apigee's [ServiceCallout](https://cloud.google.com/apigee/docs/api-platform/reference/policies/service-callout-policy) and [ExtractVariables](https://cloud.google.com/apigee/docs/api-platform/reference/policies/extract-variables-policy) policies, deployed from an Apigee Feature Template using `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -35,7 +33,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, import and deploy the `composite-api` proxy and run the automated smoke tests:
+Next, import and deploy the `composite-api` proxy and run the tests:
 
 ```sh
 ./deploy-composite-api.sh
@@ -59,7 +57,7 @@ Observe how the API proxy returns `200 OK` along with a JSON response containing
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have implemented a composite API in Apigee.
+You have implemented a composite API in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

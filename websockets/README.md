@@ -40,16 +40,16 @@ The WebSockets connection is closed when:
 
 5. Make sure that the following GCP APIs are enabled:
     * Cloud Run API
-    * Container Registry API
+    * Artifact Registry API
 
 6. Make sure that you have the following permissions:
 
     * [Artifact Registry Repository Administrator](https://cloud.google.com/iam/docs/understanding-roles#artifactregistry.repoAdmin) role  (roles/artifactregistry.repoAdmin)
     * [Cloud Run Developer](https://cloud.google.com/run/docs/reference/iam/roles) role (roles/run.developer)
 
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=websockets/docs/cloudshell-tutorial.md)
 
@@ -57,10 +57,10 @@ Use the following GCP CloudShell tutorial, and follow the instructions.
 
 ### Create a websockets backend in Cloud Run
 
-Enable the Cloud Run API and Container Registry API:
+Enable the Cloud Run API and Artifact Registry API:
 
 ```bash
-gcloud services enable run.googleapis.com containerregistry.googleapis.com
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com
 ```
 
 Create a Docker image:
@@ -74,7 +74,7 @@ git clone https://github.com/websockets/websocket-echo-server.git
 cd websocket-echo-server
 ```
 
-Build the Docker image and then list the images created in CloudShell:
+Build the Docker image and then list the images created in Cloud Shell:
 
 ```sh
 docker build .
@@ -88,7 +88,7 @@ export DOCKER_IMAGE=<imageid>
 docker run -e BIND_PORT=8080 --expose 8080 -d -p 8080:8080 $DOCKER_IMAGE
 ```
 
-Open a second tab in your CloudShell and connect to your localhost to verify that the server is working. (We will be installing wscat for this test):
+Open a second tab in your Cloud Shell and connect to your localhost to verify that the server is working. (We will be installing wscat for this test):
 
 ```sh
 npm install -g wscat
@@ -132,7 +132,7 @@ websockets-echo-server \
 
 If this command is successful it should deploy the websockets server to Cloud Run and return the service URL.
 
-Go ahead and save the Service URL, since it will be used in the next step when we configure the Apigee proxy.
+Save the service URL so you can reference it when configuring the Apigee proxy:
 
 ```bash
 CLOUD_RUN_SERVICE_URL=$(gcloud run services describe websockets-echo-server --platform managed --region $REGION --format 'value(status.url)' | sed -E 's/http.+\///')
@@ -169,9 +169,9 @@ source ./env.sh
 
 ## Testing the websockets Proxy
 
-The script that deploys the Apigee API proxy, should have printed the proxy URL and API keys you will need to call the websockets API. If we open the Debug tool inside of Apigee we should be able to see that Apigee is receiving the request from the client and upgrading the protocol from HTTP to Websockets and sending the HTTP status code 101 (switching protocols). You will see this request in the Debug tool for every new connection that is opened. Any subsequent messages won’t show in the tool, since they are being transferred over websockets.
+The deployment script prints the proxy URL and API keys needed to call the WebSockets API. In the Apigee Debug tool, you can observe Apigee receiving the client upgrade request and returning HTTP `101 Switching Protocols`. Subsequent WebSocket frames travel directly over the upgraded connection and do not appear in the Debug tool.
 
-To re-run the automated smoke test (with `PROXY_URL` and `CLIENT_ID` exported):
+To re-run the test (with `PROXY_URL` and `CLIENT_ID` exported):
 
 ```bash
 ./test/smoke.sh

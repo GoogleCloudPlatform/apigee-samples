@@ -1,4 +1,7 @@
+<!-- cspell:ignore apihub -->
 # Auto Insurance Agent APIs
+
+> **Deprecation notice:** This sample is deprecated because its companion agent in `google/adk-samples` is no longer available. For agent tool discovery and governance with Apigee, use [apihub-mcp-and-skills-registry](../apihub-mcp-and-skills-registry/) and [mcp-proxy-governance](../mcp-proxy-governance/).
 
 This sample provides a set of APIs designed to act as tools for an [AI agent](https://cloud.google.com/discover/what-are-ai-agents) for auto insurance.
 
@@ -29,21 +32,19 @@ To try the sample, first follow the instructions below to deploy the API specs a
     - curl
     - jq
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=adk-auto-insurance-agent/docs/cloudshell-tutorial.md)
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'adk-auto-insurance-agent' directory in the Cloud shell.
+Navigate to the 'adk-auto-insurance-agent' directory in the Cloud Shell.
 
 ```sh
 cd adk-auto-insurance-agent
@@ -51,7 +52,7 @@ cd adk-auto-insurance-agent
 
 Edit the provided sample `env.sh` file, and set the environment variables there.
 
-Then, source the `env.sh` file in the Cloud shell.
+Then, source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh

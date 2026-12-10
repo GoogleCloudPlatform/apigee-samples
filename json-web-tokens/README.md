@@ -16,7 +16,7 @@ The proxy is authored as an Apigee Feature Template (`template.yaml` and `featur
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/L0egsQ_AtU4/0.jpg)](https://www.youtube.com/watch?v=L0egsQ_AtU4)
+[![Generate and Verify JSON Web Tokens (JWT) video walkthrough](https://img.youtube.com/vi/L0egsQ_AtU4/0.jpg)](https://www.youtube.com/watch?v=L0egsQ_AtU4)
 
 ## Prerequisites
 
@@ -29,8 +29,7 @@ The proxy is authored as an Apigee Feature Template (`template.yaml` and `featur
    * `jq`
    * `openssl`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=json-web-tokens/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions
@@ -48,7 +47,7 @@ cd apigee-samples/json-web-tokens
 source ./env.sh
 ```
 
-3. Generate the RSA-2048 keypair in a temporary directory, populate the encrypted `jwt-keys` KVM, deploy the proxy, and run the automated smoke tests:
+3. Generate the RSA-2048 keypair in a temporary directory, populate the encrypted `jwt-keys` KVM, deploy the proxy, and run the tests:
 
 ```bash
 ./deploy-jwt.sh
@@ -56,7 +55,7 @@ source ./env.sh
 
 ## Testing the JWT Proxy
 
-Re-run the automated smoke tests:
+Re-run the tests:
 
 ```bash
 ./test/smoke.sh

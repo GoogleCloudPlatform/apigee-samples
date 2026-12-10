@@ -2,6 +2,8 @@
 
 This sample provides an Application Integration template and scripts to synchronize API metadata from Azure API Management (APIM) to Apigee API hub.
 
+**Compatibility:** Works with Apigee API hub (Google Cloud managed service) and Google Cloud Application Integration.
+
 ## Prerequisites
 
 1.  **Azure:**

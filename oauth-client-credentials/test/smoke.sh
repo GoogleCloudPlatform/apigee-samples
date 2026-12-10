@@ -15,7 +15,7 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-for var in APIGEE_HOST APP_CLIENT_ID APP_CLIENT_SECRET; do
+for var in APIGEE_HOST APP_READ_SCOPE_CLIENT_ID APP_READ_SCOPE_CLIENT_SECRET APP_WRITE_SCOPE_CLIENT_ID APP_WRITE_SCOPE_CLIENT_SECRET; do
   if [ -z "${!var:-}" ]; then
     echo "No $var variable set" >&2
     exit 1
@@ -45,52 +45,90 @@ assert_status() {
   fi
 }
 
-echo "1. Obtaining OAuth 2.0 access token via POST /token..."
+assert_jq() {
+  local label="$1"
+  local expr="$2"
+  if ! jq -e "$expr" "$BODY_FILE" >/dev/null 2>&1; then
+    echo "FAIL [$label]: jq assertion failed: $expr" >&2
+    cat "$BODY_FILE" >&2
+    exit 1
+  fi
+}
+
+echo "1. Minting default client_credentials token (without explicit scope parameter)..."
 STATUS=$(curl -sS -D "$HDR_FILE" -o "$BODY_FILE" -w "%{http_code}" -X POST \
-  -u "$APP_CLIENT_ID:$APP_CLIENT_SECRET" \
+  -u "$APP_READ_SCOPE_CLIENT_ID:$APP_READ_SCOPE_CLIENT_SECRET" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=client_credentials" \
   "$BASE_URL/token")
-assert_status "mint-token" "$STATUS" "200"
-if ! jq -e '(.access_token | length > 0)' "$BODY_FILE" >/dev/null 2>&1; then
-  echo "FAIL [mint-token]: access_token missing in response" >&2
-  cat "$BODY_FILE" >&2
-  exit 1
-fi
+assert_status "mint-default" "$STATUS" "200"
+assert_jq "mint-default" '(.access_token | length > 0)'
 if ! grep -qi '^cache-control:.*no-store' "$HDR_FILE"; then
-  echo "FAIL [mint-token]: missing Cache-Control: no-store header" >&2
+  echo "FAIL [mint-default]: missing Cache-Control: no-store header" >&2
   exit 1
 fi
-ACCESS_TOKEN=$(jq -r '.access_token' "$BODY_FILE")
+DEFAULT_TOKEN=$(jq -r '.access_token' "$BODY_FILE")
 
-echo "2. Accessing protected resource with valid token (and verifying non-reflection)..."
+echo "2. Default token GET /resource succeeds (200) and does not reflect headers..."
 STATUS=$(curl -sS -D "$HDR_FILE" -o "$BODY_FILE" -w "%{http_code}" \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Authorization: Bearer $DEFAULT_TOKEN" \
   -H "X-Probe: should-not-echo" \
   "$BASE_URL/resource")
-assert_status "valid-token" "$STATUS" "200"
-if ! jq -e '.status == "success"' "$BODY_FILE" >/dev/null 2>&1; then
-  echo "FAIL [valid-token]: expected .status == \"success\"" >&2
-  cat "$BODY_FILE" >&2
-  exit 1
-fi
+assert_status "default-get" "$STATUS" "200"
+assert_jq "default-get" '.status == "success"'
 if grep -qi '^x-probe:' "$HDR_FILE"; then
-  echo "FAIL [valid-token]: loopback response reflected inbound X-Probe header" >&2
+  echo "FAIL [default-get]: loopback response reflected inbound X-Probe header" >&2
   exit 1
 fi
 
-echo "3. Verifying invalid token is rejected with 401..."
+echo "3. Minting explicit read-scoped access token..."
+STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -X POST \
+  -u "$APP_READ_SCOPE_CLIENT_ID:$APP_READ_SCOPE_CLIENT_SECRET" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials&scope=read" \
+  "$BASE_URL/token")
+assert_status "mint-read" "$STATUS" "200"
+assert_jq "mint-read" '(.access_token | length > 0)'
+READ_TOKEN=$(jq -r '.access_token' "$BODY_FILE")
+
+echo "4. Read token POST /resource rejected with 403 InsufficientScope..."
+STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -X POST \
+  -H "Authorization: Bearer $READ_TOKEN" \
+  "$BASE_URL/resource")
+assert_status "read-post-reject" "$STATUS" "403"
+assert_jq "read-post-reject" '.fault.detail.errorcode == "steps.oauth.v2.InsufficientScope"'
+
+echo "5. Minting write-scoped access token..."
+STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -X POST \
+  -u "$APP_WRITE_SCOPE_CLIENT_ID:$APP_WRITE_SCOPE_CLIENT_SECRET" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials&scope=write" \
+  "$BASE_URL/token")
+assert_status "mint-write" "$STATUS" "200"
+assert_jq "mint-write" '(.access_token | length > 0)'
+WRITE_TOKEN=$(jq -r '.access_token' "$BODY_FILE")
+
+echo "6. Write token GET /resource and POST /resource both succeed (200)..."
+STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $WRITE_TOKEN" \
+  "$BASE_URL/resource")
+assert_status "write-get" "$STATUS" "200"
+assert_jq "write-get" '.status == "success"'
+
+STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -X POST \
+  -H "Authorization: Bearer $WRITE_TOKEN" \
+  "$BASE_URL/resource")
+assert_status "write-post" "$STATUS" "200"
+assert_jq "write-post" '.status == "success"'
+
+echo "7. Invalid token rejected with 401..."
 STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
   -H "Authorization: Bearer foobar" \
   "$BASE_URL/resource")
 assert_status "invalid-token" "$STATUS" "401"
-if ! jq -e '.fault.detail.errorcode == "keymanagement.service.invalid_access_token"' "$BODY_FILE" >/dev/null 2>&1; then
-  echo "FAIL [invalid-token]: unexpected 401 error payload" >&2
-  cat "$BODY_FILE" >&2
-  exit 1
-fi
+assert_jq "invalid-token" '.fault.detail.errorcode == "keymanagement.service.invalid_access_token"'
 
-echo "4. Verifying unknown path returns 404..."
+echo "8. Unknown path returns 404..."
 STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" "$BASE_URL/unknown")
 assert_status "unknown-path" "$STATUS" "404"
 

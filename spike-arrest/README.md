@@ -48,10 +48,8 @@ Template files and policies:
    - `curl`
    - `jq`
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=spike-arrest/docs/cloudshell-tutorial.md)
 
 ## Setup instructions
@@ -75,7 +73,7 @@ Now source the `env.sh` file:
 source ./env.sh
 ```
 
-3. Deploy the Apigee API proxy and run the smoke tests:
+3. Deploy the Apigee API proxy and run the tests:
 
 ```bash
 ./deploy-spike-arrest.sh
@@ -83,7 +81,7 @@ source ./env.sh
 
 ## Testing the Spike Arrest Proxy
 
-`deploy-spike-arrest.sh` runs the smoke tests automatically after deployment. You can also run them directly once `APIGEE_HOST` (or `PROXY_URL`) is exported:
+`deploy-spike-arrest.sh` runs the tests automatically after deployment. You can also run them directly once `APIGEE_HOST` (or `PROXY_URL`) is exported:
 
 ```bash
 ./test/smoke.sh

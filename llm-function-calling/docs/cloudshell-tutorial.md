@@ -12,8 +12,6 @@ This sample deploys an Apigee proxy defined with Apigee Feature Templates (`temp
 4. Verify with `test/smoke.sh` and `curl`
 5. Run the Python notebook
 
-Let's get started!
-
 ---
 
 ## Ensure Authentication
@@ -60,7 +58,7 @@ Export the `APIKEY` printed by the script.
 
 ## Verification
 
-Run the CLI smoke tests:
+Run the CLI tests:
 
 ```bash
 ./test/smoke.sh

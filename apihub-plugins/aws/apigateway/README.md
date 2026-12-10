@@ -14,7 +14,7 @@
  limitations under the License.
 -->
 
-# Sync API metadata from AWS API Gateway to Google Cloud Apigee API hub
+# Sync API metadata from AWS API Gateway to Apigee API hub
 
 [Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub)
 offers a [plugin framework](https://cloud.google.com/apigee/docs/apihub/plugins)
@@ -24,29 +24,31 @@ an optional AWS Lambda deployment that pushes individual API Gateway
 control-plane events to API hub in near real time via EventBridge.
 
 Authentication to Google Cloud uses
-[Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation)
-— no long-lived Google credentials are stored in AWS.
+[Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation),
+so no long-lived Google credentials are stored in AWS.
+
+**Compatibility:** Works with Apigee API hub (Google Cloud managed service) and AWS API Gateway.
 
 ## How it works
 
 There are two independent ingestion paths that layer on top of each other:
 
-1.  **Scheduled pull (Steps 1–3, always required).** You create one API hub
+1.  **Scheduled pull (Steps 1 to 3, always required).** You create one API hub
     plugin instance per (AWS account, AWS region) pair, giving it read-only IAM
     credentials for API Gateway. API hub runs an initial backfill on creation
     and then re-syncs every 6 hours by default. You can also click **Run** on
     the plugin instance to trigger a sync on demand.
-2.  **Real-time push (optional, Steps 4–9).** An AWS Lambda function subscribed
+2.  **Real-time push (optional, Steps 4 to 9).** An AWS Lambda function subscribed
     to 12 whitelisted API Gateway control-plane events on **EventBridge**
     (create / update / delete for APIs, stages, and deployments across REST v1
     and HTTP/WebSocket v2) enriches each event with the current API definition
     from AWS and posts it to API hub's **collectApiData** action.
 
 Both paths write to the **same** plugin instance, so scheduled and real-time
-updates converge on one catalog entry per API — enable the real-time path later
-without redoing the pull setup.
+updates converge on one catalog entry per API. You can enable the real-time path
+later without redoing the pull setup.
 
-The Lambda is written in Node.js 20 with **zero npm dependencies** — it uses
+The Lambda is written in Node.js 20 with **zero npm dependencies**: it uses
 only the AWS SDK bundled with the Lambda runtime and the `node:crypto` stdlib
 for SigV4 signing.
 
@@ -88,11 +90,10 @@ generate a long-lived access key for it.
 
 **1.1** In AWS Console → **IAM → Users → Create user**:
 
-| Field                          | Value                                    |
-| ------------------------------ | ---------------------------------------- |
-| User name                      | `apihub-aws-reader`                      |
-| Provide user access to the AWS | **Unchecked** (programmatic access only) |
-: Management Console             :                                          :
+| Field | Value |
+| :--- | :--- |
+| User name | `apihub-aws-reader` |
+| Provide user access to the AWS Management Console | **Unchecked** (programmatic access only) |
 
 Click **Next**.
 
@@ -159,7 +160,7 @@ printf '%s' '<AWS_SECRET_ACCESS_KEY>' | \
 
 Use a descriptive `<SECRET_NAME>` such as `apihub-aws-secret-access-key`.
 
-> ⚠️ `printf '%s'` (no trailing newline) is important. `echo` appends `\n` and
+> **Warning:** `printf '%s'` (no trailing newline) is important. `echo` appends `\n` and
 > produces an invalid signature at request time.
 
 **2.3** Grant the API hub P4SA (per-product service account) read access to the
@@ -179,10 +180,10 @@ gcloud secrets add-iam-policy-binding <SECRET_NAME> \
 ```
 
 > If the secret lives in a **different** GCP project than the API hub instance,
-> run the binding in the project where the secret was created — the P4SA email
+> run the binding in the project where the secret was created. The P4SA email
 > always references the **API hub project's** number.
 
-**2.4** Capture the full secret resource name — you will paste it into the
+**2.4** Capture the full secret resource name so you can paste it into the
 plugin instance form in Step 3:
 
 ```text
@@ -229,7 +230,7 @@ Field         | Value
 **Auth type** | **OAuth 2.0 Client Credentials** (required)
 **Client ID** | `<AWS_ACCESS_KEY_ID>` from Step 1
 
-**Client secret** (Secret Manager reference) — paste the secret resource name
+**Client secret** (Secret Manager reference). Paste the secret resource name
 captured in Step 2.4:
 
 ```text
@@ -238,14 +239,13 @@ projects/<GCP_PROJECT_ID>/secrets/<SECRET_NAME>/versions/<VERSION_NUMBER>
 
 **Sync frequency:**
 
-| Field        | Value                                                       |
-| ------------ | ----------------------------------------------------------- |
-| **Schedule** | Runs automatically every **6 hours** by default. Adjust the |
-:              : frequency if you want more or less frequent syncs.          :
+| Field | Value |
+| :--- | :--- |
+| **Schedule** | Runs automatically every **6 hours** by default. Adjust the frequency if you want more or less frequent syncs. |
 
 **3.4** Click **Create instance** and wait for the status to become **Active**
-(~30 seconds). Note the auto-generated **instance ID** shown on the details page
-— this is `<PLUGIN_INSTANCE_ID>` for Step 7.
+(~30 seconds). Note the auto-generated **instance ID** shown on the details page;
+this is `<PLUGIN_INSTANCE_ID>` for Step 7.
 
 > **Initial sync happens automatically.** Once the plugin instance is Active,
 > API hub kicks off a one-time backfill that discovers every existing API
@@ -257,17 +257,17 @@ projects/<GCP_PROJECT_ID>/secrets/<SECRET_NAME>/versions/<VERSION_NUMBER>
 three ways to pick up APIs that are created or updated later:
 
 1.  **Scheduled auto-sync (enabled by default).** The `sync-metadata` action
-    runs every **6 hours** on its own — no action required. Adjust the frequency
+    runs every **6 hours** on its own with no action required. Adjust the frequency
     in the plugin instance's Actions section if you want more or less frequent
     syncs.
 2.  **On-demand pull from API hub.** In the API hub Console, open the plugin
     instance and click **Run** to trigger a sync immediately. Useful right after
     a bulk deployment when you don't want to wait for the next scheduled run.
 3.  **Real-time push from AWS (this sample).** Deploy the Lambda + EventBridge
-    stack described in Steps 4–9 below. AWS then pushes individual API Gateway
-    control-plane events to API hub within ~30–60 seconds of each change.
+    stack described in Steps 4 to 9 below. AWS then pushes individual API Gateway
+    control-plane events to API hub within ~30 to 60 seconds of each change.
 
-The three options are complementary — you can enable real-time push later
+The three options are complementary; you can enable real-time push later
 without redoing the plugin instance setup.
 
 ### Step 4: Create a GCP service account for the Lambda
@@ -307,7 +307,7 @@ AWS Account ID | `<AWS_ACCOUNT_ID>`
 
 Leave the "Configure provider attributes" step at its defaults.
 
-**5.3 Grant access** — pick **"Grant access using service account
+**5.3 Grant access:** Pick **"Grant access using service account
 impersonation"** (not federated identities), select the `aws-realtime-lambda`
 SA, and add a principal with:
 
@@ -368,7 +368,7 @@ code is uploaded.
 ### Step 9: Verify
 
 Deploy any existing REST API in **API Gateway Console** to a new stage named
-`realtime-test-1`. Within 30–60 seconds:
+`realtime-test-1`. Within 30 to 60 seconds:
 
 -   A new log stream should appear in **CloudWatch → Log groups →
     /aws/lambda/aws-onramp-realtime...** showing the WIF token exchange and the
@@ -381,8 +381,8 @@ Deploy any existing REST API in **API Gateway Console** to a new stage named
 
 If the API hub project is inside a VPC Service Controls perimeter, the
 pull-based sync (Step 3) works without changes, but the real-time push path
-(Steps 4–9) is blocked. The Lambda makes three sequential calls, each with a
-different caller — the perimeter must permit all three:
+(Steps 4 to 9) is blocked. The Lambda makes three sequential calls, each with a
+different caller, so the perimeter must permit all three:
 
 Service                         | Caller identity
 ------------------------------- | -------------------------------------
@@ -412,7 +412,7 @@ principalSet://iam.googleapis.com/projects/<GCP_PROJECT_NUMBER>/locations/global
 ```
 
 *If the console rejects the Rule 2 identity string, apply all three rules with
-gcloud instead — save the following under `status.ingressPolicies` in the
+gcloud instead. Save the following under `status.ingressPolicies` in the
 perimeter YAML and run `gcloud access-context-manager perimeters replace-all`:
 
 ```yaml
@@ -445,11 +445,11 @@ perimeter YAML and run `gcloud access-context-manager perimeters replace-all`:
 ```
 
 Rule 1 uses **Any identity** because the STS token exchange has no GCP identity
-to match against yet. IAM still enforces the real access control — only signed
+to match against yet. IAM still enforces the real access control: only signed
 AWS tokens matching your WIF provider succeed, and the resulting token can only
 impersonate the SA bound in Step 5.3.
 
-Perimeter changes take 1–5 minutes to propagate.
+Perimeter changes take 1 to 5 minutes to propagate.
 
 ### Step V2: Shorten `google.subject` if the STS 127-byte limit trips
 
@@ -468,18 +468,18 @@ assertion.arn.contains('assumed-role') ? assertion.arn.extract('{account_arn}ass
 ```
 
 Both attributes now resolve to
-`arn:aws:sts::<AWS_ACCOUNT_ID>:assumed-role/aws-onramp-realtime-<AWS_REGION>-role`
-— under 127 bytes and matching the WIF binding from Step 5.3 and the Rule 2
+`arn:aws:sts::<AWS_ACCOUNT_ID>:assumed-role/aws-onramp-realtime-<AWS_REGION>-role`,
+which is under 127 bytes and matches the WIF binding from Step 5.3 and the Rule 2
 identity above. WIF changes take effect in seconds.
 
 ## Files Included
 
--   `README.md` — this file: end-to-end deploy runbook using the AWS and GCP
+-   `README.md`: This file; end-to-end deploy runbook using the AWS and GCP
     consoles.
--   `cloudformation.yaml` — one-per-region AWS stack: Lambda function, IAM
+-   `cloudformation.yaml`: One-per-region AWS stack: Lambda function, IAM
     execution role, EventBridge rule (with the 12-event filter), and the Lambda
     invoke permission.
--   `index.mjs` — the AWS Lambda handler (Node.js 20+, zero npm dependencies).
+-   `index.mjs`: The AWS Lambda handler (Node.js 20+, zero npm dependencies).
     Parses each EventBridge event, fetches the affected API's current definition
     from AWS API Gateway, and posts it to API hub's `:collectApiData` endpoint.
 

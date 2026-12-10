@@ -16,8 +16,6 @@ For more information, see [Streaming server-sent events](https://cloud.google.co
    - `curl`
    - `jq`
 
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -54,7 +52,7 @@ Deploy the sample to Apigee:
 ./deploy-llm-sse-logging.sh
 ```
 
-Verify the deployment with the smoke test suite:
+Verify the deployment with the test suite:
 
 ```bash
 ./test/smoke.sh
@@ -66,7 +64,7 @@ Verify the deployment with the smoke test suite:
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed an Apigee proxy that streams SSE responses and writes structured logs to Cloud Logging.
+You have deployed an Apigee proxy that streams SSE responses and writes structured logs to Cloud Logging.
 
 You can now go back to the [notebook](../llm_sse_logging_v1.ipynb) to test the sample.
 

@@ -1,0 +1,351 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: llm-proxy-mode
+displayName: LLM Proxy Mode and Prompt Limits
+type: feature
+description: Enforces PromptTokenLimit and per-user LLMTokenQuota with provider-native LLMResponse error formatting.
+parameters: []
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: VA-VerifyAPIKey
+        - name: AM-StripAuthHeaders
+        - name: AM-ExtractRequestContext
+    - name: ChatCompletions
+      mode: Request
+      condition: (proxy.pathsuffix MatchesPath "/v1/chat/completions") and (request.verb = "POST")
+      steps:
+        - name: PTL-LimitPromptTokens
+        - name: LTQ-EnforcePerUserQuota
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-MockChatCompletion
+          condition: (proxy.pathsuffix MatchesPath "/v1/chat/completions") and (request.verb = "POST")
+        - name: AM-ExtractUsageTokens
+          condition: (proxy.pathsuffix MatchesPath "/v1/chat/completions") and (request.verb = "POST")
+        - name: LTQ-CountPerUserQuota
+          condition: (proxy.pathsuffix MatchesPath "/v1/chat/completions") and (request.verb = "POST") and (response_total_tokens != null)
+  faultRules:
+    - name: PromptTokenLimitViolation
+      condition: (fault.name = "PromptTokenLimitViolation")
+      steps:
+        - name: AM-PromptLimitLLMResponse
+    - name: LLMTokenQuotaViolation
+      condition: (fault.name = "LLMTokenQuotaViolation")
+      steps:
+        - name: AM-QuotaExceededLLMResponse
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+policies:
+  - name: VA-VerifyAPIKey
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-VerifyAPIKey
+        DisplayName: VA-VerifyAPIKey
+        Properties: {}
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: AM-StripAuthHeaders
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-StripAuthHeaders
+        DisplayName: AM-StripAuthHeaders
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: x-apikey
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: request
+  - name: AM-ExtractRequestContext
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ExtractRequestContext
+        DisplayName: AM-ExtractRequestContext
+        AssignVariable:
+          - Name: raw_llm_model
+            Template: "{jsonPath('$.model',request.content,true)}"
+          - Name: llm_model
+            Template: "{firstnonnull(raw_llm_model,'gpt-4o-mini')}"
+          - Name: llm_user_id
+            Template: "{firstnonnull(request.header.x-user-id,'anonymous')}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: request
+  - name: PTL-LimitPromptTokens
+    type: PromptTokenLimit
+    content:
+      PromptTokenLimit:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: PTL-LimitPromptTokens
+        DisplayName: PTL-LimitPromptTokens
+        Properties: {}
+        UserPromptSource: "{jsonPath('$.messages[-1].content',request.content,true)}"
+        Identifier:
+          metadata:
+            ref: llm_user_id
+        Rate: 30pm
+        UseEffectiveCount: true
+        IgnoreUnresolvedVariables: false
+  - name: LTQ-EnforcePerUserQuota
+    type: LLMTokenQuota
+    content:
+      LLMTokenQuota:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: LTQ-EnforcePerUserQuota
+          type: calendar
+        DisplayName: LTQ-EnforcePerUserQuota
+        Identifier:
+          metadata:
+            ref: llm_user_id
+        Allow:
+          metadata:
+            count: '50'
+            countRef: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.limit
+        Interval:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.interval
+          _text: '1'
+        TimeUnit:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.timeunit
+          _text: minute
+        Distributed: true
+        Synchronous: true
+        StartTime: '2026-01-01 00:00:00'
+        LLMModelSource: '{llm_model}'
+        EnforceOnly: true
+        SharedName: llm-proxy-mode-user-counter
+  - name: AM-MockChatCompletion
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockChatCompletion
+        DisplayName: AM-MockChatCompletion
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "id": "chatcmpl-demo-{messageid}",
+                "object": "chat.completion",
+                "model": "{llm_model}",
+                "choices": [
+                  {
+                    "index": 0,
+                    "message": {
+                      "role": "assistant",
+                      "content": "Simulated LLM completion served through Apigee LLM proxy mode."
+                    },
+                    "finish_reason": "stop"
+                  }
+                ],
+                "usage": {
+                  "prompt_tokens": 10,
+                  "completion_tokens": 20,
+                  "total_tokens": 30
+                }
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-ExtractUsageTokens
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ExtractUsageTokens
+        DisplayName: AM-ExtractUsageTokens
+        AssignVariable:
+          - Name: response_total_tokens
+            Template: "{jsonPath('$.usage.total_tokens',response.content,true)}"
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+  - name: LTQ-CountPerUserQuota
+    type: LLMTokenQuota
+    content:
+      LLMTokenQuota:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: LTQ-CountPerUserQuota
+          type: calendar
+        DisplayName: LTQ-CountPerUserQuota
+        Identifier:
+          metadata:
+            ref: llm_user_id
+        Allow:
+          metadata:
+            count: '50'
+            countRef: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.limit
+        Interval:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.interval
+          _text: '1'
+        TimeUnit:
+          metadata:
+            ref: verifyapikey.VA-VerifyAPIKey.apiproduct.developer.llmQuota.timeunit
+          _text: minute
+        Distributed: true
+        Synchronous: true
+        StartTime: '2026-01-01 00:00:00'
+        LLMTokenUsageSource: '{response_total_tokens}'
+        LLMModelSource: '{llm_model}'
+        CountOnly: true
+        SharedName: llm-proxy-mode-user-counter
+  - name: AM-PromptLimitLLMResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-PromptLimitLLMResponse
+        DisplayName: AM-PromptLimitLLMResponse
+        LLMResponse:
+          Message: Prompt token rate limit exceeded. Reduce prompt length or retry shortly.
+          FinishReason: stop
+          Reason: prompt_token_limit_exceeded
+          StatusCode: '429'
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+  - name: AM-QuotaExceededLLMResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-QuotaExceededLLMResponse
+        DisplayName: AM-QuotaExceededLLMResponse
+        LLMResponse:
+          Message: Per-user LLM token quota exceeded for the current window.
+          FinishReason: stop
+          Reason: llm_token_quota_exceeded
+          StatusCode: '429'
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+        LLMResponse:
+          Message: Request rejected by Apigee LLM gateway.
+          FinishReason: stop
+          Reason: gateway_fault
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response

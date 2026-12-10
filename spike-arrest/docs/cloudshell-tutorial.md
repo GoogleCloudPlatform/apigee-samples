@@ -4,8 +4,6 @@
 
 This sample shows how to protect against traffic spikes using Apigee's [SpikeArrest](https://cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy) policy, deployed from Apigee Feature Templates with `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -36,7 +34,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, create and deploy the Apigee proxy from `template.yaml` and run the smoke tests:
+Next, create and deploy the Apigee proxy from `template.yaml` and run the tests:
 
 ```sh
 ./deploy-spike-arrest.sh
@@ -88,11 +86,10 @@ for i in {1..10}; do curl "https://$PROXY_URL"; sleep 7; done
 
 ---
 
-## Congratulations
-
+## Summary
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed and tested a spike arrest policy in Apigee.
+You have deployed and tested a spike arrest policy in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

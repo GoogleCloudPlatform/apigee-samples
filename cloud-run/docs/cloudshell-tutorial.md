@@ -3,8 +3,6 @@
 ---
 This sample demonstrates how to invoke a private Cloud Run service from an Apigee proxy using `GoogleIDToken` authentication, deployed from an Apigee Feature Template with `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -35,7 +33,7 @@ source ./env.sh
 
 ## Deploy Cloud Run Service and Apigee Proxy
 
-Run the deployment script to deploy the private Cloud Run service (`--no-allow-unauthenticated`), create the `run-mock-target-sa` service account with `roles/run.invoker`, import and deploy the `sample-cloud-run` Apigee proxy from `template.yaml`, and execute the smoke tests:
+Run the deployment script to deploy the private Cloud Run service (`--no-allow-unauthenticated`), create the `run-mock-target-sa` service account with `roles/run.invoker`, import and deploy the `sample-cloud-run` Apigee proxy from `template.yaml`, and execute the tests:
 
 ```sh
 ./deploy-cloud-run.sh
@@ -57,7 +55,7 @@ You should receive `200 OK` with the body `Mocktarget Service`.
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed an Apigee proxy that authenticates to a private Cloud Run service using `GoogleIDToken`.
+You have deployed an Apigee proxy that authenticates to a private Cloud Run service using `GoogleIDToken`.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

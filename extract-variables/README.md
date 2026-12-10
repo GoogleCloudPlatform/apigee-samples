@@ -24,7 +24,7 @@ On `200 OK` responses, the proxy runs four policies in order:
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/xQPd4M08Wm4/0.jpg)](https://www.youtube.com/watch?v=xQPd4M08Wm4&list=PLIivdWyY5sqJCRHhuNgWXhISaBkGINFGp)
+[![Extract Variables and Set Headers video walkthrough](https://img.youtube.com/vi/xQPd4M08Wm4/0.jpg)](https://www.youtube.com/watch?v=xQPd4M08Wm4&list=PLIivdWyY5sqJCRHhuNgWXhISaBkGINFGp)
 
 ## Prerequisites
 
@@ -36,10 +36,8 @@ On `200 OK` responses, the proxy runs four policies in order:
    * `curl`
    * `jq`
 
-## (QuickStart) Setup using Cloud Shell
-
-Use the following GCP Cloud Shell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=extract-variables/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions
@@ -63,7 +61,7 @@ Source `env.sh`:
 source ./env.sh
 ```
 
-3. Deploy the Apigee API proxy and run the smoke tests:
+3. Deploy the Apigee API proxy and run the tests:
 
 ```bash
 ./deploy.sh
@@ -71,7 +69,7 @@ source ./env.sh
 
 ## Example Requests
 
-You can re-run the automated smoke tests at any time:
+You can re-run the tests at any time:
 
 ```bash
 ./test/smoke.sh

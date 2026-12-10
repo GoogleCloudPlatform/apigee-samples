@@ -14,7 +14,7 @@ This sample shows how to implement dynamic per-app API consumption limits using 
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/ep7h_tGHtiw/0.jpg)](https://www.youtube.com/watch?v=ep7h_tGHtiw)
+[![Basic API Quota video walkthrough](https://img.youtube.com/vi/ep7h_tGHtiw/0.jpg)](https://www.youtube.com/watch?v=ep7h_tGHtiw)
 
 ## Prerequisites
 
@@ -26,8 +26,7 @@ This sample shows how to implement dynamic per-app API consumption limits using 
    * `curl`
    * `jq`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=basic-quota/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions
@@ -45,7 +44,7 @@ cd apigee-samples/basic-quota
 source ./env.sh
 ```
 
-3. Deploy the Apigee proxy, API products, developer, and apps, and run the smoke tests:
+3. Deploy the Apigee proxy, API products, developer, and apps, and run the tests:
 
 ```bash
 ./deploy-basic-quota.sh
@@ -53,7 +52,7 @@ source ./env.sh
 
 ## Testing the Quota Proxy
 
-Re-run the automated smoke tests (after exporting `CLIENT_ID_1` and `CLIENT_ID_2` from the deploy script output):
+Re-run the tests (after exporting `CLIENT_ID_1` and `CLIENT_ID_2` from the deploy script output):
 
 ```bash
 ./test/smoke.sh

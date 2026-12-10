@@ -16,7 +16,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and modular 
 - `features/llm-extract-candidates.yaml`: Reusable feature extracting candidate text segments on the NIO thread via `AssignMessage`
 - `features/llm-logger.yaml`: Reusable feature providing JSON-escaped Cloud Logging `MessageLogging` policies (`ML-Prompt-0` through `ML-Prompt-4` and `ML-Candidate-0` through `ML-Candidate-4`)
 - `deploy-llm-logging.sh`: Pure `gcloud` deployment script configuring the `ai-logger` service account and deploying the proxy from a temporary rendered template
-- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` smoke test verifying model validation, Vertex AI generation, and structured Cloud Logging entries
+- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` test verifying model validation, Vertex AI generation, and structured Cloud Logging entries
 - `undeploy-llm-logging.sh`: Pure `gcloud` idempotent cleanup script
 
 ## Benefits of Logging with Apigee and Google Cloud Logging
@@ -34,7 +34,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and modular 
 
 Proceed to the [notebook](llm_logging_v1.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
 
-After deployment, you can also run the CLI smoke tests:
+After deployment, you can also run the CLI tests:
 
 ```bash
 source ./env.sh

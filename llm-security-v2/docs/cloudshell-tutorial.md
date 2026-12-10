@@ -23,8 +23,6 @@ Here are the steps we'll be going through:
 3. Provision all Apigee artifacts: proxy (from Apigee Feature Templates), KVM, product, developer, app, and service account.
 4. Invoke and verify the APIs.
 
-Let's get started!
-
 ---
 
 ## Authenticate to Google Cloud
@@ -112,7 +110,7 @@ Export the `APIKEY` printed by the script.
 
 ## Verification
 
-Run the automated CLI smoke test suite:
+Run the automated CLI test suite:
 
 ```bash
 export APIKEY=<your-apikey>
@@ -145,7 +143,7 @@ curl --location "https://$APIGEE_HOST/v2/samples/llm-security/v1/projects/$PROJE
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed an Apigee proxy using Apigee Feature Templates and Model Armor to protect LLM prompts and responses.
+You have deployed an Apigee proxy using Apigee Feature Templates and Model Armor to protect LLM prompts and responses.
 
 You can now go back to the [notebook](../llm_security_v2.ipynb) to test the sample.
 

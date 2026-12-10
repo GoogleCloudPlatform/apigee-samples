@@ -2,21 +2,23 @@
 
 ![Architecture](./docs/architecture.jpg)
 
-This sample shows how **[Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub)** can easily onboard an unmanaged API, deploy a managed Apigee proxy for secure access, and then publish the documentation to an Apigee integrated developer portal.
+This sample shows how **[Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub)** can onboard an unmanaged API, deploy a managed Apigee proxy for secure access, and publish the API documentation to an Apigee integrated developer portal.
+
+**Compatibility:** Works on Apigee X and Apigee Hybrid (requires Apigee API hub and an Integrated Developer Portal). This sample supersedes the earlier standalone `integrated-developer-portal`, `publish-to-apigee-portal`, and `drupal-developer-portal` samples.
 
 ## Prerequisites
 - [gcloud CLI](https://cloud.google.com/sdk/docs/install) will be used for automating GCP tasks, see the docs site for installation instructions.
 - [apigeecli](https://github.com/apigee/apigeecli) will be used for Apigee automation, see the docs site for installation instructions.
-- [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [Apigee Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub) provisioned in a GCP region.
+- [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub) provisioned in a GCP region.
 - GCP roles needed:
   - roles/apigee.apiAdminV2 - needed to deploy an Apigee proxy.
   - roles/apigee.portalAdmin - needed to manage the Apigee integrated developer portal.
   - roles/apihub.editor - needed to manage Apigee API hub data
-- An [Apigee Integrated Developer Portal](https://cloud.google.com/apigee/docs/api-platform/publish/portal/build-integrated-portal) needs to be provisioned and visible at in the [Apigee Portals Console](https://console.cloud.google.com/apigee/portals)
+- An [Apigee Integrated Developer Portal](https://cloud.google.com/apigee/docs/api-platform/publish/portal/build-integrated-portal) provisioned and visible in the [Apigee Portals Console](https://console.cloud.google.com/apigee/portals) (create one via **Publish > Portals > +Portal** if you do not have one yet).
 
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions in Cloud Shell. Alternatively, follow the instructions below.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=apihub-portal-publish/docs/cloudshell-tutorial.md)
 
@@ -46,7 +48,7 @@ To begin, you will register the **unmanaged** API at [https://mocktarget.apigee.
 ./deploy-unmanaged-api.sh
 ```
 
-Now open the [Apigee API hub Console](https://console.cloud.google.com/apigee/api-hub/apis) to see the registered API, version, deployment and spec. Notice how the deployment is tagged as **Unmanaged** since it is not secured or running on an API platform. The API version is also labled as **Test** in the Lifecycle attribute, and the deployment documentation link opens the static [HTML site](https://mocktarget.apigee.net/help).
+Now open the [Apigee API hub Console](https://console.cloud.google.com/apigee/api-hub/apis) to see the registered API, version, deployment and spec. Notice how the deployment is tagged as **Unmanaged** since it is not secured or running on an API platform. The API version is also labeled as **Test** in the Lifecycle attribute, and the deployment documentation link opens the static [HTML site](https://mocktarget.apigee.net/help).
 
 ### Step 3: Create a managed Apigee proxy for unmanaged API
 
@@ -66,4 +68,4 @@ Clean up all of the resources.
 ./cleanup-solution.sh
 ```
 
-Congrats, you registered an unmanaged API to Apigee API hub, created a managed proxy and developer portal documentation for the API thereby making it managed, and then updated Apigee API hub with the new deployment and documentation information.
+This completes the lifecycle of onboarding an unmanaged API into Apigee API hub, deploying a managed Apigee proxy with integrated developer portal documentation, and updating the API hub catalog with the managed deployment.

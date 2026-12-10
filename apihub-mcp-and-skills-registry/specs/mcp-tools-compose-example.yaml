@@ -1,0 +1,29 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Reference tools file for `gcloud apihub locations configure-and-deploy-server`.
+# Replace <PROJECT> and <APIHUB_REGION> with your API hub project and location
+# when composing an Apigee-synced proxy's OpenAPI spec into an Apigee X MCP Discovery Proxy.
+- tool_id: get_current_weather
+  description: Get current weather conditions for a given city.
+  http_operation:
+    spec: projects/<PROJECT>/locations/<APIHUB_REGION>/apis/sample-weather-mcp-server/versions/v1-0-0/specs/weather-openapi
+    path: /weather
+    method: GET
+- tool_id: get_weather_forecast
+  description: Get a 3-day weather forecast for a given city.
+  http_operation:
+    spec: projects/<PROJECT>/locations/<APIHUB_REGION>/apis/sample-weather-mcp-server/versions/v1-0-0/specs/weather-openapi
+    path: /forecast
+    method: GET

@@ -4,8 +4,6 @@
 
 This sample shows how to implement caching using Apigee's [ResponseCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/response-cache-policy), [PopulateCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/populate-cache-policy), and [LookupCache](https://cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy) policies defined with Apigee Feature Templates (`template.yaml` and `features/basic-caching.yaml`) and deployed with `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -36,7 +34,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Deploy the proxy and run the CLI smoke tests:
+Deploy the proxy and run the CLI tests:
 
 ```sh
 ./deploy-basic-caching.sh

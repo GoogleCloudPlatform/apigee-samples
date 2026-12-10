@@ -31,7 +31,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Run `./deploy-jwt.sh` to generate an ephemeral RSA-2048 keypair, store it in the encrypted `jwt-keys` KVM, import and deploy the Apigee Feature Template proxy via `gcloud`, and run the smoke tests:
+Run `./deploy-jwt.sh` to generate an ephemeral RSA-2048 keypair, store it in the encrypted `jwt-keys` KVM, import and deploy the Apigee Feature Template proxy via `gcloud`, and run the tests:
 
 ```sh
 ./deploy-jwt.sh

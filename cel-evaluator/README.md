@@ -22,7 +22,7 @@ This sample demonstrates how to:
 - `apiproxy/policies/JC-Evaluate-CEL.xml`: Executes `com.google.apigee.callouts.CelEvaluator` and stores the result in `cel_result`.
 - `apiproxy/policies/AM-Return-Response.xml`: Returns a JSON-escaped response with defensive HTTP headers (`Cache-Control`, `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`).
 - `apiproxy/policies/AM-Handle-Fault.xml`: `DefaultFaultRule` response handler that returns a sanitized `application/problem+json` error without leaking internal diagnostics.
-- `test/smoke.sh`: End-to-end smoke test script using `curl` and `jq`.
+- `test/smoke.sh`: End-to-end test script using `curl` and `jq`.
 
 ## Prerequisites
 
@@ -35,7 +35,7 @@ This sample demonstrates how to:
    - `java` (11 or later)
    - `mvn` (3.9.0 or later)
 
-## QuickStart (CloudShell)
+## QuickStart (Cloud Shell)
 
 Use the Cloud Shell tutorial to deploy and test this sample:
 
@@ -72,7 +72,7 @@ Use the Cloud Shell tutorial to deploy and test this sample:
 
 ## Testing
 
-Run the automated smoke test suite:
+Run the test suite:
 
 ```bash
 ./test/smoke.sh

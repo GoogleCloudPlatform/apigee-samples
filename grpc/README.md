@@ -32,10 +32,8 @@ For this example we will be using Cloud Run to host a gRPC server and configure 
     * [Cloud Run Admin](https://cloud.google.com/build/docs/deploying-builds/deploy-cloud-run#fully-managed) role
     * Service Account User role
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=grpc/docs/cloudshell-tutorial.md)
 
 ## Setup instructions
@@ -75,7 +73,7 @@ Let's run the script that will create and deploy the resources necessary to test
 
 ## Testing the gRPC Proxy
 
-To re-run the smoke test after deployment (with `PROXY_URL` and `CLIENT_ID` exported):
+To re-run the test after deployment (with `PROXY_URL` and `CLIENT_ID` exported):
 
 ```bash
 ./test/smoke.sh

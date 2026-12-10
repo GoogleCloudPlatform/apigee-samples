@@ -13,7 +13,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 - `config/env__envname__llm-routing-v1-modelprovider-config__kvmfile__0.json`: Seed KVM entries for `google`, `mistral`, and `huggingface`
 - `config/llm-routing-product-ops.json`: Operation group configuration for `llm-routing-product`
 - `deploy-llm-routing.sh`: Self-contained script configuring the service account, KVM, proxy (via `gcloud`), API Product, Developer, and App
-- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` smoke test covering API key validation, OAS validation, live Vertex AI chat completions, and Cloud Logging
+- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` test covering API key validation, OAS validation, live Vertex AI chat completions, and Cloud Logging
 - `clean-up-llm-routing.sh`: Self-contained idempotent cleanup script removing all Apigee and IAM resources
 
 ## Prerequisites
@@ -33,7 +33,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 
 Proceed to the [notebook](llm_routing_v1.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
 
-After configuring `env.sh`, you can also deploy and run the CLI smoke tests directly:
+After configuring `env.sh`, you can also deploy and run the CLI tests directly:
 
 ```bash
 source ./env.sh

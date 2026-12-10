@@ -34,14 +34,14 @@ steps:
       - '-c'
       - |
         SA_NAME="run-mock-target-sa"
-        SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
-        CLOUD_RUN_URL=$(gcloud run services describe "${_SERVICE}" \
+        SA_EMAIL="$${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+        CLOUD_RUN_URL=$$(gcloud run services describe "${_SERVICE}" \
           --region="${_REGION}" \
           --project="${PROJECT_ID}" \
           --format="value(status.url)")
 
-        if ! gcloud iam service-accounts describe "$SA_EMAIL" --project="${PROJECT_ID}" >/dev/null 2>&1; then
-          gcloud iam service-accounts create "$SA_NAME" \
+        if ! gcloud iam service-accounts describe "$$SA_EMAIL" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+          gcloud iam service-accounts create "$$SA_NAME" \
             --display-name="Apigee Cloud Run Invoker Sample SA" \
             --project="${PROJECT_ID}"
         fi
@@ -52,63 +52,63 @@ steps:
           if gcloud run services add-iam-policy-binding "${_SERVICE}" \
             --region="${_REGION}" \
             --project="${PROJECT_ID}" \
-            --member="serviceAccount:${SA_EMAIL}" \
+            --member="serviceAccount:$${SA_EMAIL}" \
             --role="roles/run.invoker" \
             --quiet >/dev/null 2>&1; then
             IAM_BOUND=true
             break
           fi
           sleep 5
-          attempts=$((attempts + 1))
+          attempts=$$((attempts + 1))
         done
-        if [ "$IAM_BOUND" != "true" ]; then
-          echo "Failed to bind roles/run.invoker for $SA_EMAIL" >&2
+        if [ "$$IAM_BOUND" != "true" ]; then
+          echo "Failed to bind roles/run.invoker for $$SA_EMAIL" >&2
           exit 1
         fi
 
-        TMP_DIR=$(mktemp -d)
-        trap 'rm -rf "$TMP_DIR"' EXIT
-        mkdir -p "$TMP_DIR/features"
-        cp template.yaml "$TMP_DIR/template.yaml"
-        awk -v target_url="$CLOUD_RUN_URL" '
-          { sub(/\r$/, "") }
-          /^[[:space:]]*default:[[:space:]]*TARGET_URL_TO_SET[[:space:]]*$/ {
+        TMP_DIR=$$(mktemp -d)
+        trap 'rm -rf "$$TMP_DIR"' EXIT
+        mkdir -p "$$TMP_DIR/features"
+        cp template.yaml "$$TMP_DIR/template.yaml"
+        awk -v target_url="$$CLOUD_RUN_URL" '
+          { sub(/\r$$/, "") }
+          /^[[:space:]]*default:[[:space:]]*TARGET_URL_TO_SET[[:space:]]*$$/ {
             sub(/TARGET_URL_TO_SET/, target_url)
           }
           { print }
-        ' features/cloud-run.yaml >"$TMP_DIR/features/cloud-run.yaml"
+        ' features/cloud-run.yaml >"$$TMP_DIR/features/cloud-run.yaml"
 
-        REV=$(gcloud apigee apis import sample-cloud-run \
+        REV=$$(gcloud apigee apis import sample-cloud-run \
           --organization="${PROJECT_ID}" \
-          --from-template="$TMP_DIR/template.yaml" \
+          --from-template="$$TMP_DIR/template.yaml" \
           --format="value(revision)")
 
-        gcloud beta apigee apis deploy "$REV" \
+        gcloud apigee apis deploy "$$REV" \
           --api=sample-cloud-run \
           --environment="${_APIGEE_TEST_ENV}" \
           --organization="${PROJECT_ID}" \
-          --service-account="$SA_EMAIL" \
+          --service-account="$$SA_EMAIL" \
           --override
 
         READY=false
         attempts=0
         while ((attempts < 60)); do
-          STATE=$(gcloud apigee deployments describe "$REV" \
+          STATE=$$(gcloud apigee deployments describe "$$REV" \
             --api=sample-cloud-run \
             --environment="${_APIGEE_TEST_ENV}" \
             --organization="${PROJECT_ID}" \
             --format="value(state)" 2>/dev/null || true)
-          if [ "$STATE" = "READY" ]; then
+          if [ "$$STATE" = "READY" ]; then
             READY=true
             break
-          elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
-            echo "Deployment failed with state: $STATE" >&2
+          elif [ "$$STATE" = "ERROR" ] || [ "$$STATE" = "FAILED" ]; then
+            echo "Deployment failed with state: $$STATE" >&2
             exit 1
           fi
           sleep 2
-          attempts=$((attempts + 1))
+          attempts=$$((attempts + 1))
         done
-        if [ "$READY" != "true" ]; then
-          echo "Timed out waiting for sample-cloud-run revision $REV to become READY." >&2
+        if [ "$$READY" != "true" ]; then
+          echo "Timed out waiting for sample-cloud-run revision $$REV to become READY." >&2
           exit 1
         fi

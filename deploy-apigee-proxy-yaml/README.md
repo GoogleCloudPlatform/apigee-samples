@@ -2,6 +2,8 @@
 
 This sample demonstrates how to deploy an Apigee API proxy authored as an Apigee Feature Template (`template.yaml` and `features/hello-cicd.yaml`) using [Cloud Build](https://cloud.google.com/build/docs/overview) and `gcloud apigee` without Maven, `apigeecli`, or Node.js dependencies.
 
+Works on Apigee X and Apigee Hybrid.
+
 For the legacy Maven-based pipeline, see [deploy-apigee-proxy](../deploy-apigee-proxy/).
 
 ## Components
@@ -10,7 +12,7 @@ For the legacy Maven-based pipeline, see [deploy-apigee-proxy](../deploy-apigee-
 * `features/hello-cicd.yaml`: Feature definition configuring strict TLS target routing, response security headers (`X-Content-Type-Options: nosniff`, `Cache-Control: no-store`), and a sanitized `DefaultFaultRule`.
 * `cloudbuild.yaml`: Four-step Cloud Build pipeline that stages the parameterized template, imports a new proxy revision with `gcloud apigee apis import --from-template`, deploys and waits for `READY` state with `gcloud apigee apis deploy`, and runs `./test/smoke.sh` when `_APIGEE_HOST` is provided.
 * `deploy-apigee-proxy-yaml.sh`: Convenience script that enables Cloud Build if needed and triggers `gcloud builds submit`.
-* `test/smoke.sh`: Zero-dependency `curl` smoke test verifying HTTP `200`, JSON output, and response security headers.
+* `test/smoke.sh`: Zero-dependency `curl` test verifying HTTP `200`, JSON output, and response security headers.
 * `clean-up-deploy-apigee-proxy-yaml.sh`: Pure `gcloud` idempotent cleanup script that removes active deployments and deletes `sample-hello-cicd-yaml`.
 
 ## Prerequisites
@@ -22,8 +24,7 @@ For the legacy Maven-based pipeline, see [deploy-apigee-proxy](../deploy-apigee-
    * [Google Cloud CLI (`gcloud`)](https://cloud.google.com/sdk/docs/install)
    * `curl`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=deploy-apigee-proxy-yaml/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions
@@ -69,7 +70,7 @@ gcloud builds submit \
 
 ## Testing the Proxy
 
-Cloud Build runs `./test/smoke.sh` automatically when `_APIGEE_HOST` is provided. You can also re-run the smoke test locally:
+Cloud Build runs `./test/smoke.sh` automatically when `_APIGEE_HOST` is provided. You can also re-run the test locally:
 
 ```bash
 ./test/smoke.sh

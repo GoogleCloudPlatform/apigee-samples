@@ -2,7 +2,7 @@
 
 ---
 
-This sample demonstrates how to import, deploy, and smoke-test an Apigee Feature Template YAML proxy using `gcloud apigee` and Cloud Build without Maven or `apigeecli`.
+This sample demonstrates how to import, deploy, and test an Apigee Feature Template YAML proxy using `gcloud apigee` and Cloud Build without Maven or `apigeecli`.
 
 ---
 

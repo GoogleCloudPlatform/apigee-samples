@@ -22,8 +22,7 @@ The `custom-routing` proxy is authored as an Apigee Feature Template (`template.
    * `curl`
    * `jq`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=monolith-to-microservices-based-on-paths/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions
@@ -43,7 +42,7 @@ source ./env.sh
 
 The default `env.sh` points `MICROSERVICE_PATH` to `https://mocktarget.apigee.net/json` and `LEGACY_PATH` to `https://mocktarget.apigee.net/xml` so you can immediately distinguish microservice (JSON) and monolith (XML) responses.
 
-3. Deploy the `custom-routing` proxy, create and seed the `routing-rules` KVM from `proxy__custom-routing__routing-rules__kvmfile__0.json_sample`, and run the smoke tests:
+3. Deploy the `custom-routing` proxy, create and seed the `routing-rules` KVM from `proxy__custom-routing__routing-rules__kvmfile__0.json_sample`, and run the tests:
 
 ```bash
 ./setup.sh
@@ -60,7 +59,7 @@ apigeecli kvms entries create -p custom-routing -m routing-rules -k "/still/lega
 
 ## Testing the Routing Proxy
 
-Run the automated smoke test suite:
+Run the test suite:
 
 ```bash
 ./test/smoke.sh

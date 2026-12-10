@@ -15,9 +15,9 @@
 gateway: apigee
 schemaVersion: 1.0.0
 name: oauth-client-credentials
-displayName: OAuth 2.0 Client Credentials
+displayName: OAuth 2.0 Client Credentials and Scopes
 type: template
-description: Loopback API proxy demonstrating the OAuth 2.0 client credentials grant type and bearer token verification.
+description: Loopback API proxy demonstrating OAuth 2.0 client credentials token issuance, bearer token verification, and read/write scope enforcement.
 features:
   - features/oauth-client-credentials.yaml
 endpoints:

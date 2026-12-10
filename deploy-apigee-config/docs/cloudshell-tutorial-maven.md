@@ -3,19 +3,17 @@
 ---
 This sample demonstrates how to use the [Apigee Maven config plugin](https://github.com/apigee/apigee-config-maven-plugin) to push environment configurations like Targetservers, KeyValueMaps and Organization configurations like API Products, Developers and Developer Apps to Apigee using [Cloud Build](https://cloud.google.com/build/docs/overview)
 
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'deploy-apigee-config' directory in the Cloud shell.
+Navigate to the 'deploy-apigee-config' directory in the Cloud Shell.
 
 ```sh
 cd deploy-apigee-config
@@ -25,7 +23,7 @@ Edit the provided sample `env.sh` file, and set the environment variables there.
 
 Click <walkthrough-editor-open-file filePath="deploy-apigee-config/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
 
-Then, source the `env.sh` file in the Cloud shell.
+Then, source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh
@@ -76,7 +74,7 @@ To verify if the configurations were created, login to the [Apigee console](http
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully deployed Apigee configurations using the Maven plugin and Cloud Build. For more info on the other options available in the plugin, check the plugin [documentation](https://github.com/apigee/apigee-config-maven-plugin)
+You have deployed Apigee configurations using the Maven plugin and Cloud Build. For more info on the other options available in the plugin, check the plugin [documentation](https://github.com/apigee/apigee-config-maven-plugin)
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

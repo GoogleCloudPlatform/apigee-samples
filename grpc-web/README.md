@@ -18,10 +18,10 @@ This sample demonstrates how Apigee can secure your [gRPC-Web](https://github.co
 
 5. The following GCP APIs will be enabled:
     * Cloud Run API
-    * Container Registry API
+    * Artifact Registry API
     * Compute Engine API
 
-6. Make sure that you have ONE the following permissions:
+6. Make sure that you have one of the following permissions:
     * Owner role
     * Editor role
 
@@ -33,9 +33,9 @@ This sample demonstrates how Apigee can secure your [gRPC-Web](https://github.co
     * [Cloud Run Admin](https://cloud.google.com/build/docs/deploying-builds/deploy-cloud-run#fully-managed) role
     * Service Account User role
 
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=grpc-web/docs/cloudshell-tutorial.md)
 
@@ -52,7 +52,7 @@ cd apigee-samples/grpc-web
 
 * `PROJECT` the project where your Apigee organization is located
 * `REGION` the region where Cloud Run will be deployed
-* `APIGEE_ENV` the region where your Apigee instance is provisioned
+* `APIGEE_ENV` the Apigee environment where the sample proxy will be deployed
 * `APIGEE_HOST` the hostname configured in the Apigee Environment Group
 
 Now source the `env.sh` file
@@ -81,15 +81,15 @@ Now that the Cloud Run service is deployed, let's build the Apigee proxy
 
 This will compile and build the Java [callout](../grpc-web/callout) to create a jar file which gets copied over to the proxy resources. The proxy will then be deployed to Apigee.
 
-Execute the smoke test or the cURL commands prompted by the script:
+Execute the test or the cURL commands prompted by the script:
 
 ```bash
 ./test/smoke.sh
 ```
 
-First request should return a 200 response as its not a threat request.
+The first request returns HTTP `200` because the payload is valid.
 
-However the second request should return a 400 response as it is a threat request.
+The second request returns HTTP `400` because the HTML threat protection policy blocks the payload.
 
 ## Cleanup
 

@@ -18,8 +18,6 @@ Steps in this walkthrough:
 2. Provision the service account, KVM, Apigee proxy (via `gcloud`), API Product, Developer, and App.
 3. Verify routing and optional Cloud Logging with `test/smoke.sh` and `curl`.
 
-Let's get started!
-
 ---
 
 ## Authenticate to Google Cloud
@@ -76,7 +74,7 @@ Export the `APIKEY` printed by the script.
 
 ## Verification
 
-Run the zero-dependency CLI smoke tests (covers API key validation, OAS validation, live Vertex AI routing, and `PostClientFlow` Cloud Logging):
+Run the zero-dependency CLI tests (covers API key validation, OAS validation, live Vertex AI routing, and `PostClientFlow` Cloud Logging):
 
 ```bash
 ./test/smoke.sh

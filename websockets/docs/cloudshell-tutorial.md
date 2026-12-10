@@ -3,19 +3,17 @@
 ---
 This sample shows how to implement a websockets API proxy in Apigee fronting a websockets echo server running in Cloud Run.
 
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the `websockets` directory in the Cloud shell.
+Navigate to the `websockets` directory in the Cloud Shell.
 
 ```sh
 cd websockets
@@ -36,7 +34,7 @@ git clone https://github.com/websockets/websocket-echo-server.git
 cd websocket-echo-server
 ```
 
-Build the Docker image and then list the images created in CloudShell:
+Build the Docker image and then list the images created in Cloud Shell:
 
 ```sh
 docker build .
@@ -50,7 +48,7 @@ export DOCKER_IMAGE=<imageid>
 docker run -e BIND_PORT=8080 --expose 8080 -d -p 8080:8080 $DOCKER_IMAGE
 ```
 
-Open a second tab in your CloudShell and connect to your localhost to verify that the server is working. (We will be installing wscat for this test):
+Open a second tab in your Cloud Shell and connect to your localhost to verify that the server is working. (We will be installing wscat for this test):
 
 ```sh
 npm install -g wscat
@@ -94,7 +92,7 @@ websockets-echo-server \
 
 If this command is successful it should deploy the websockets server into Cloud Run and return the service URL.
 
-Go ahead and save the Service URL, since it will be used in the next step when we configure the Apigee proxy.
+Save the service URL so you can reference it when configuring the Apigee proxy:
 
 ```sh
 CLOUD_RUN_SERVICE_URL=$(gcloud run services describe websockets-echo-server --platform managed --region $REGION --format 'value(status.url)' | sed -E 's/http.+\///')
@@ -109,7 +107,7 @@ Edit the provided sample `env.sh` file, and set the environment variables there.
 
 Click <walkthrough-editor-open-file filePath="websockets/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
 
-Then, source the `env.sh` file in the Cloud shell.
+Then, source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh
@@ -125,7 +123,7 @@ This script creates a sample websockets API Proxy. The script also tests that th
 
 ### Test the APIs
 
-The script that deploys the Apigee API proxy, should have printed the proxy information you will need to call the websockets API. If we open the Debug tool inside of Apigee we should be able to see that Apigee is receiving the request from the client and upgrading the protocol from HTTP to Websockets and sending the HTTP status code 101 (switching protocols). You will see this request in the Debug tool for every new connection that is opened. Any subsequent messages won’t show in the tool, since they are being transferred over websockets.
+The deployment script prints the proxy information needed to call the WebSockets API. In the Apigee Debug tool, you can observe Apigee receiving the upgrade request and returning HTTP `101 Switching Protocols`. Subsequent WebSocket frames travel directly over the upgraded connection and do not appear in the Debug tool.
 
 ---
 
@@ -133,7 +131,7 @@ The script that deploys the Apigee API proxy, should have printed the proxy info
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented a websockets API proxy in Apigee.
+You have implemented a websockets API proxy in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

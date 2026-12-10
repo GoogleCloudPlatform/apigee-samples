@@ -34,7 +34,7 @@ cd apigee-samples/cloud-functions
 source ./env.sh
 ```
 
-3. Deploy both service accounts, the private Cloud Function (`nodejs22`), the IAM invoker binding, and the Apigee Feature Template proxy (plus smoke tests):
+3. Deploy both service accounts, the private Cloud Function (`nodejs22`), the IAM invoker binding, and the Apigee Feature Template proxy (plus tests):
 
 ```bash
 ./deploy-cloud-functions.sh
@@ -44,7 +44,7 @@ To walk through each step individually (including unauthenticated vs. authentica
 
 ## Testing the Proxy
 
-Re-run the smoke test suite at any time:
+Re-run the test suite at any time:
 
 ```bash
 ./test/smoke.sh

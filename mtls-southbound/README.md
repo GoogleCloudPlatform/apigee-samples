@@ -2,6 +2,8 @@
 
 This sample shows how to configure mTLS for southbound services from an Apigee proxy.
 
+**Compatibility:** Works on Apigee X and Apigee Hybrid.
+
 ![Apigee mTLS Southbound Sample](./img/architecture.png)
 
 ## About mTLS for Apigee southbound connections
@@ -17,9 +19,9 @@ This sample shows how to configure mTLS for southbound services from an Apigee p
   - roles/apigee.apiAdminV2 - needed to deploy an Apigee proxy.
   - roles/apigee.environmentAdmin - needed to manage the Keystore and Target configuration.
 
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions in Cloud Shell. Alternatively, follow the instructions below.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=mtls-southbound/docs/cloudshell-tutorial.md)
 
@@ -30,7 +32,7 @@ Use the following GCP CloudShell tutorial, and follow the instructions in Cloud 
 To begin, set your environment variables to be used in the `env.sh` file.
 
 * `PROJECT_ID` the project where your Apigee organization is located.
-* `REGION` the externally reachable hostname of the Apigee environment group that contains APIGEE_ENV.
+* `REGION` the Google Cloud region where the test resources are created.
 * `APIGEE_ENV` the Apigee environment where the demo resources should be created.
 * `APIGEE_HOST` the Apigee host of the environment / environment group to reach the proxy
 * `ZONE` the GCP zone where a test southbound mtls VM should be deployed.
@@ -135,7 +137,7 @@ apigeecli apis create bundle -f apiproxy --name mtls-southbound-v1 -o $PROJECT_I
 ```sh
 # call Apigee API proxy
 curl https://$APIGEE_HOST/v1/samples/mtls-service
-# you should get back the message "access to mTLS-protected resource" since Apigee has the mTLS cert and key. Yay!
+# Expect "access to mTLS-protected resource" because Apigee presents the client mTLS certificate and key.
 ```
 
 ### Step 8 (Optional): Test nginx service locally with Docker
@@ -153,19 +155,19 @@ curl -v https://ssl.test.local:8080 --resolve ssl.test.local:8080:127.0.0.1 --ca
 curl -v https://ssl.test.local:8080 --resolve ssl.test.local:8080:127.0.0.1 --cacert cert.pem --key key.pem --cert cert.pem
 ```
 
-### Step 9: Cleanup resources
+### Step 9: Clean up resources
 
-Don't forget to cleanup all of our resources.
+Remove all resources created by this sample:
 
 ```sh
 # delete VM
 gcloud compute instances delete $VM_NAME --zone $ZONE --project $PROJECT_ID
 # undeploy and delete Apigee proxy
-apigeecli apis undeploy -e $APIGEE_ENV -n SecureBackendProxy-v1 -o $PROJECT_ID -t $(gcloud auth print-access-token)
-apigeecli apis delete -n SecureBackendProxy-v1 -o $PROJECT_ID -t $(gcloud auth print-access-token)
+apigeecli apis undeploy -e $APIGEE_ENV -n mtls-southbound-v1 -o $PROJECT_ID -t $(gcloud auth print-access-token)
+apigeecli apis delete -n mtls-southbound-v1 -o $PROJECT_ID -t $(gcloud auth print-access-token)
 # delete Apigee Target and Keystore
 apigeecli targetservers delete -n mtls-service -e $APIGEE_ENV -o $PROJECT_ID -t $(gcloud auth print-access-token)
-apigeecli keystores delete -n mtls-keystore1 -o $PROJECT_ID -e $APIGEE_ENV -o $PROJECT_ID -t $(gcloud auth print-access-token)
+apigeecli keystores delete -n mtls-keystore1 -e $APIGEE_ENV -o $PROJECT_ID -t $(gcloud auth print-access-token)
 ```
 
 ## References

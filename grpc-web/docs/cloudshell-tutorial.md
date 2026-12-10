@@ -3,13 +3,11 @@
 ---
 This sample demonstrates how Apigee can secure your [gRPC-Web](https://github.com/grpc/grpc-web) backends. By utilizing Apigee's Threat Protection policies, this example specifically showcases how to detect and block HTML tags in payloads, returning a 400 error code to prevent potential malicious input.
 
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell and that you are in the right GCP project to deploy the gRPC service in Cloud Run.
+Ensure you have an active GCP account selected in the Cloud Shell and that you are in the right GCP project to deploy the gRPC service in Cloud Run.
 
 ```sh
 gcloud auth login
@@ -33,7 +31,7 @@ cd grpc-web
 
 * `PROJECT` the project where your Apigee organization is located
 * `REGION` the region where Cloud Run will be deployed
-* `APIGEE_ENV` the region where your Apigee instance is provisioned
+* `APIGEE_ENV` the Apigee environment where the sample proxy will be deployed
 * `APIGEE_HOST` the hostname configured in the Apigee Environment Group
 
 2. Now source the `env.sh` file
@@ -72,9 +70,9 @@ This will compile and build the Java [callout](../callout) to create a jar file 
 
 Execute the cURL commands as prompted by the script:
 
-First command should return a 200 response as its not a threat request.
+The first command returns HTTP `200` because the payload is valid.
 
-However the second command should return a 400 response as it is a threat request.
+The second command returns HTTP `400` because the threat protection policy blocks the HTML payload.
 
 ---
 
@@ -82,7 +80,7 @@ However the second command should return a 400 response as it is a threat reques
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented a proxy that points to the gRPC-Web service and checks for any attacks.
+You have implemented a proxy that points to the gRPC-Web service and checks for any attacks.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

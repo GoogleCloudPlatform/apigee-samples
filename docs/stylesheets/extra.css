@@ -1,0 +1,590 @@
+/*
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* ==========================================================================
+   Google Sans & Google Cloud / ADK-Inspired Typography and Theme Overrides
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --md-text-font: "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --md-code-font: "Roboto Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+
+  --apigee-surface: #ffffff;
+  --apigee-surface-subtle: #f8fafd;
+  --apigee-border: #dadce0;
+  --apigee-border-subtle: #e8eaed;
+  --apigee-fg-muted: #5f6368;
+  --apigee-accent: #1a73e8;
+  --apigee-accent-hover: #1557b0;
+  --apigee-badge-bg: rgba(26, 115, 232, 0.1);
+  --apigee-badge-fg: #1a73e8;
+  --apigee-badge-neutral-bg: #f1f3f4;
+  --apigee-badge-neutral-fg: #3c4043;
+  --apigee-success-bg: rgba(19, 115, 51, 0.1);
+  --apigee-success-fg: #137333;
+  --apigee-warn-bg: rgba(245, 158, 11, 0.14);
+  --apigee-warn-fg: #b45309;
+}
+
+/* Prevent layout shift from scrollbar appearing/disappearing */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* --------------------------------------------------------------------------
+   HEADER & TABS - LIGHT MODE (Clean White Surface & Google Blue Active Bar)
+   -------------------------------------------------------------------------- */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1a73e8;
+  --md-accent-fg-color: #1a73e8;
+  --md-typeset-a-color: #1a73e8;
+}
+
+[data-md-color-scheme="default"] .md-header {
+  background-color: #ffffff !important;
+  color: #202124 !important;
+  border-bottom: 1px solid #dadce0 !important;
+  box-shadow: none !important;
+}
+
+[data-md-color-scheme="default"] .md-header__button,
+[data-md-color-scheme="default"] .md-source {
+  color: #5f6368 !important;
+}
+
+[data-md-color-scheme="default"] .md-header__title,
+[data-md-color-scheme="default"] .md-header__topic,
+[data-md-color-scheme="default"] .md-header__ellipsis {
+  color: #202124 !important;
+}
+
+[data-md-color-scheme="default"] .md-search__form {
+  background-color: #f1f3f4 !important;
+  color: #202124 !important;
+  border-radius: 8px;
+}
+
+[data-md-color-scheme="default"] .md-search__input::placeholder,
+[data-md-color-scheme="default"] .md-search__icon {
+  color: #5f6368 !important;
+}
+
+[data-md-color-scheme="default"] .md-tabs {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e8eaed !important;
+}
+
+[data-md-color-scheme="default"] .md-tabs__link {
+  color: #5f6368 !important;
+  opacity: 1 !important;
+}
+
+[data-md-color-scheme="default"] .md-tabs__link--active,
+[data-md-color-scheme="default"] .md-tabs__link:hover {
+  color: #1a73e8 !important;
+  border-bottom: 2px solid #1a73e8 !important;
+}
+
+/* --------------------------------------------------------------------------
+   DARK MODE - TRUE NEUTRAL OBSIDIAN (No Blue/Purple Slate Background Tints)
+   -------------------------------------------------------------------------- */
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #121316;
+  --md-default-bg-color--light: #1c1d22;
+  --md-default-bg-color--lighter: #26272e;
+  --md-default-bg-color--lightest: #32333c;
+
+  --md-default-fg-color: #e4e6eb;
+  --md-default-fg-color--light: #9aa0a6;
+  --md-default-fg-color--lighter: #80868b;
+  --md-default-fg-color--lightest: #5f6368;
+
+  --md-code-bg-color: #18191e;
+  --md-code-fg-color: #e4e6eb;
+
+  --md-primary-fg-color: #8ab4f8;
+  --md-accent-fg-color: #8ab4f8;
+  --md-accent-fg-color--transparent: rgba(138, 180, 248, 0.12);
+  --md-typeset-a-color: #8ab4f8;
+
+  --apigee-surface: #18191e;
+  --apigee-surface-subtle: #14151a;
+  --apigee-border: #28292e;
+  --apigee-border-subtle: #24252c;
+  --apigee-fg-muted: #9aa0a6;
+  --apigee-accent: #8ab4f8;
+  --apigee-accent-hover: #aecbfa;
+  --apigee-badge-bg: rgba(138, 180, 248, 0.14);
+  --apigee-badge-fg: #8ab4f8;
+  --apigee-badge-neutral-bg: #22242c;
+  --apigee-badge-neutral-fg: #bdc1c6;
+  --apigee-success-bg: rgba(129, 201, 149, 0.14);
+  --apigee-success-fg: #81c995;
+  --apigee-warn-bg: rgba(251, 191, 36, 0.14);
+  --apigee-warn-fg: #fbbf24;
+}
+
+[data-md-color-scheme="slate"] .md-header {
+  background-color: #141518 !important;
+  color: #e8eaed !important;
+  border-bottom: 1px solid #28292e !important;
+  box-shadow: none !important;
+}
+
+[data-md-color-scheme="slate"] .md-header__button,
+[data-md-color-scheme="slate"] .md-source {
+  color: #9aa0a6 !important;
+}
+
+[data-md-color-scheme="slate"] .md-header__title,
+[data-md-color-scheme="slate"] .md-header__topic,
+[data-md-color-scheme="slate"] .md-header__ellipsis {
+  color: #e8eaed !important;
+}
+
+[data-md-color-scheme="slate"] .md-search__form {
+  background-color: #1e2026 !important;
+  border-radius: 8px;
+}
+
+[data-md-color-scheme="slate"] .md-tabs {
+  background-color: #101113 !important;
+  border-bottom: 1px solid #28292e !important;
+}
+
+[data-md-color-scheme="slate"] .md-tabs__link {
+  color: #9aa0a6 !important;
+  opacity: 1 !important;
+}
+
+[data-md-color-scheme="slate"] .md-tabs__link--active,
+[data-md-color-scheme="slate"] .md-tabs__link:hover {
+  color: #8ab4f8 !important;
+  border-bottom: 2px solid #8ab4f8 !important;
+}
+
+/* --------------------------------------------------------------------------
+   TYPOGRAPHY - GOOGLE SANS & ROBOTO MONO
+   -------------------------------------------------------------------------- */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4,
+.md-header__topic,
+.md-tabs__link {
+  font-family: "Google Sans", "Google Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.md-typeset h1 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.md-typeset h2 {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.md-typeset h3 {
+  font-weight: 500;
+}
+
+.md-typeset pre > code,
+.md-typeset code {
+  font-family: var(--md-code-font);
+}
+
+.md-typeset pre > code {
+  border-radius: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   MATERIAL GRID CARDS & HERO ACTIONS
+   -------------------------------------------------------------------------- */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 10px;
+  border: 1px solid var(--apigee-border);
+  background-color: var(--apigee-surface);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  transform: translateY(-2px);
+  border-color: var(--apigee-accent);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.apigee-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1.15rem 0 1.5rem;
+}
+
+.apigee-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.58rem 1.15rem;
+  border-radius: 8px;
+  border: 1px solid #1a73e8;
+  background: #1a73e8;
+  color: #ffffff !important;
+  font-family: "Google Sans", var(--md-text-font);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.apigee-btn-primary:hover {
+  background: #1557b0;
+  border-color: #1557b0;
+  transform: translateY(-1px);
+}
+
+.apigee-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--apigee-border);
+  background: var(--apigee-surface);
+  color: var(--md-default-fg-color) !important;
+  font-family: "Google Sans", var(--md-text-font);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.apigee-btn-secondary:hover {
+  border-color: var(--apigee-accent);
+  background: var(--apigee-surface-subtle);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   INTERACTIVE SAMPLE EXPLORER
+   -------------------------------------------------------------------------- */
+.apigee-explorer-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0 1rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--apigee-border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--apigee-surface) 0%, var(--apigee-surface-subtle) 100%);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+[data-md-color-scheme="slate"] .apigee-explorer-controls {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.apigee-explorer-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-explorer-controls input[type="search"],
+.apigee-explorer-controls select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.52rem 0.72rem;
+  border: 1px solid var(--apigee-border);
+  border-radius: 8px;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: var(--md-text-font);
+  font-size: 0.8rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.apigee-explorer-controls input[type="search"]:focus,
+.apigee-explorer-controls select:focus {
+  outline: none;
+  border-color: var(--apigee-accent);
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.16);
+}
+
+[data-md-color-scheme="slate"] .apigee-explorer-controls input[type="search"]:focus,
+[data-md-color-scheme="slate"] .apigee-explorer-controls select:focus {
+  box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.22);
+}
+
+.apigee-explorer-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--apigee-border-subtle);
+}
+
+.apigee-explorer-toggle {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  color: var(--md-default-fg-color) !important;
+  cursor: pointer;
+}
+
+.apigee-reset-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--apigee-border);
+  background: var(--apigee-surface);
+  color: var(--md-default-fg-color);
+  font-family: "Google Sans", var(--md-text-font);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.apigee-reset-btn:hover {
+  border-color: var(--apigee-accent);
+  color: var(--apigee-accent);
+}
+
+.apigee-explorer-summary {
+  font-size: 0.8rem;
+  color: var(--apigee-fg-muted);
+  margin-bottom: 0.85rem;
+}
+
+.apigee-sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.apigee-sample-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.05rem 1.1rem;
+  border: 1px solid var(--apigee-border);
+  border-radius: 10px;
+  background: var(--apigee-surface);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.apigee-sample-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--apigee-accent);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+[data-md-color-scheme="slate"] .apigee-sample-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.apigee-sample-card.is-deprecated {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.apigee-sample-card h3 {
+  margin: 0;
+  font-family: "Google Sans", var(--md-text-font);
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.apigee-sample-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+}
+
+.apigee-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.apigee-badge {
+  display: inline-block;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  background: var(--apigee-badge-neutral-bg);
+  color: var(--apigee-badge-neutral-fg);
+}
+
+.apigee-badge.is-primary {
+  background: var(--apigee-badge-bg);
+  color: var(--apigee-badge-fg);
+}
+
+.apigee-badge.is-success {
+  background: var(--apigee-success-bg);
+  color: var(--apigee-success-fg);
+}
+
+.apigee-badge.is-warn {
+  background: var(--apigee-warn-bg);
+  color: var(--apigee-warn-fg);
+}
+
+.apigee-policy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.apigee-policy-chip {
+  font-family: var(--md-code-font);
+  font-size: 0.64rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--apigee-border-subtle);
+  background: var(--apigee-surface-subtle);
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-card-note {
+  font-size: 0.72rem;
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-card-links {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--apigee-border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.apigee-card-primary-link {
+  font-weight: 600;
+}
+
+.apigee-card-muted-link {
+  color: var(--apigee-fg-muted) !important;
+  font-size: 0.74rem;
+}
+
+.apigee-card-muted-link:hover {
+  color: var(--apigee-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   TRACK GUIDE CTA & RENDERED IN-PORTAL SAMPLE HEADER
+   -------------------------------------------------------------------------- */
+.apigee-track-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.5rem 0 0.5rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--apigee-border);
+  background: linear-gradient(180deg, var(--apigee-surface) 0%, var(--apigee-surface-subtle) 100%);
+}
+
+.apigee-track-cta strong {
+  display: block;
+  font-family: "Google Sans", var(--md-text-font);
+  font-size: 0.96rem;
+  font-weight: 500;
+}
+
+.apigee-track-cta p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-sample-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0.85rem 0 1.4rem;
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--apigee-border);
+  background: linear-gradient(180deg, var(--apigee-surface) 0%, var(--apigee-surface-subtle) 100%);
+}
+
+.apigee-sample-header-note {
+  margin: 0 !important;
+  font-size: 0.8rem;
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-sample-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--apigee-border-subtle);
+}
+
+.apigee-sample-header .apigee-btn-primary,
+.apigee-sample-header .apigee-btn-secondary {
+  padding: 0.42rem 0.88rem;
+  font-size: 0.76rem;
+}
+
+.apigee-track-pill {
+  display: inline-block;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 500;
+  border: 1px solid var(--apigee-border);
+  background: var(--apigee-surface);
+  color: var(--apigee-fg-muted) !important;
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.apigee-track-pill:hover {
+  border-color: var(--apigee-accent);
+  color: var(--apigee-accent) !important;
+}

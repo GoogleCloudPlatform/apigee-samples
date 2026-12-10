@@ -13,7 +13,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 - `template.yaml`: Proxy template defining `ProjectP1`, `ProjectP2`, `RegionP1`, and `RegionP2` parameters and conditional `RouteRule` selection (`primary` vs `secondary`)
 - `features/llm-circuit-breaking.yaml`: Reusable feature providing path validation (`RF-InvalidModelId`), rolling-window quota circuit breaking (`Q-LLM-Failover`, `Q-LLM-Failover-Counter`), inline secondary failover retry (`SC-Secondary`, `AM-Secondary-Retry`), streaming-enabled primary and secondary targets, analytics capture (`DC-Collect`), and sanitized `DefaultFaultRule` handling (`AM-HandleFault`)
 - `deploy-llm-circuit-breaking.sh`: Pure `gcloud` and `curl` deployment script creating the 3 Data Collectors, `LLM Target Report`, and deploying the proxy from a temporary rendered template
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test verifying model validation, Vertex AI `generateContent` and `streamGenerateContent` calls, and analytics resources
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test verifying model validation, Vertex AI `generateContent` and `streamGenerateContent` calls, and analytics resources
 - `undeploy-llm-circuit-breaking.sh`: Idempotent cleanup script removing the proxy, custom report, Data Collectors, and optional `ai-queue` Cloud Tasks queue
 
 ## Circuit Breaking Benefits
@@ -33,7 +33,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 
 Proceed to the [notebook](llm_circuit_breaking.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
 
-After deployment, you can also run the CLI smoke tests:
+After deployment, you can also run the CLI tests:
 
 ```bash
 source ./env.sh

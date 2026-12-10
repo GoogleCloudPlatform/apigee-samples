@@ -36,7 +36,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Build the Java callout, deploy the proxy, and run the smoke tests:
+Build the Java callout, deploy the proxy, and run the tests:
 
 ```sh
 ./deploy-cel-evaluator.sh
@@ -44,7 +44,7 @@ Build the Java callout, deploy the proxy, and run the smoke tests:
 
 ## Test the API
 
-Run the smoke test suite at any time:
+Run the test suite at any time:
 
 ```sh
 ./test/smoke.sh

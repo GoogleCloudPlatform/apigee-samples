@@ -28,7 +28,7 @@ source ./env.sh
 
 ## Deploy Apigee Proxy and Seed KVM
 
-Run `./setup.sh` to import and deploy the `custom-routing` Apigee Feature Template proxy via `gcloud`, create and populate the proxy-scoped `routing-rules` KVM from `proxy__custom-routing__routing-rules__kvmfile__0.json_sample`, and run the automated smoke tests:
+Run `./setup.sh` to import and deploy the `custom-routing` Apigee Feature Template proxy via `gcloud`, create and populate the proxy-scoped `routing-rules` KVM from `proxy__custom-routing__routing-rules__kvmfile__0.json_sample`, and run the tests:
 
 ```bash
 ./setup.sh

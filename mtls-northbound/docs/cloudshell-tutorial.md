@@ -1,9 +1,6 @@
 # Mutual TLS Northbound Security
 
 This sample shows how to configure mTLS using a GCP Private CA (Certificate Authority) on an existing GLB (global load balancer).
-
-Let's get started!
-
 ## Setup instructions
 
 1. Navigate to the 'mtls-northbound' directory in the Cloud Shell.
@@ -12,7 +9,7 @@ Let's get started!
     cd mtls-northbound
     ```
 
-2. Ensure you have an active GCP account selected in the Cloud shell
+2. Ensure you have an active GCP account selected in the Cloud Shell
 
     ```bash
     gcloud auth login
@@ -712,7 +709,7 @@ This one is from the invalid certificate request, without "-extended-key-usages=
 
 ## Conclusion & Cleanup
 
-Congratulations! You've successfully configured mTLS on your GLB and tested API requests in "lenient" and "strict" mode. You've also used Cloud Logging to observe errors when using "strict" mode.
+You have configured mTLS on your GLB and tested API requests in "lenient" and "strict" mode. You've also used Cloud Logging to observe errors when using "strict" mode.
 
 The clean up script performs these actions:
 

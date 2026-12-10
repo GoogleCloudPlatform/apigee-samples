@@ -2,8 +2,6 @@
 
 This sample performs semantic cache lookups for LLM responses using Apigee's `SemanticCacheLookup` and `SemanticCachePopulate` policies backed by Vertex AI Vector Search. The proxy is defined with Apigee Feature Templates (`template.yaml` and `features/llm-semantic-cache.yaml`) and deployed directly with `gcloud`.
 
-Let's get started!
-
 ---
 
 ## Prepare project dependencies
@@ -85,8 +83,7 @@ INDEX_ENDPOINT_ID=$(gcloud ai index-endpoints list --project="$PROJECT" --region
 ./deploy-llm-semantic-cache-v2.sh
 ```
 
-## Congratulations
-
+## Summary
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
 You're all set!
