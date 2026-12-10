@@ -1,4 +1,4 @@
-<!-- cspell:ignore agy aftlint cspell frontmatter guardrails megalinter mkdocs shfmt shellcheck subbranch subbranches -->
+<!-- cspell:ignore agy aftlint cspell frontmatter guardrails llms megalinter mkdocs shfmt shellcheck subbranch subbranches -->
 # AI Agent Instructions for `GoogleCloudPlatform/apigee-samples`
 
 This repository provides clean, live-verified **5-minute functional references** for Apigee X and Apigee Hybrid. Each sample demonstrates a focused Apigee capability idiomatically so human practitioners can deploy and understand it quickly and AI agents can read 2 to 3 verified references to synthesize bespoke proxies cleanly.
