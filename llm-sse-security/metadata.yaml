@@ -14,8 +14,9 @@
 
 id: llm-sse-security
 title: Streaming LLM SSE Model Armor Security
-summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and
-  EventFlow.
+summary: Screens streaming Server-Sent Events (SSE) LLM text and function calls in real time using
+  continuous-scan Model Armor gRPC, EventFlow KeepAlive and ErrorEvent controls, and DataCapture event
+  telemetry.
 status: active
 scope: functional-reference
 lenses:
@@ -24,7 +25,7 @@ lenses:
 platforms:
   apigee_x: true
   apigee_hybrid: true
-  compatibility_note: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).
+  compatibility_note: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE; ContinuousScan, KeepAlive, and ErrorEvent require Apigee X or Hybrid 1.17+).
   min_hybrid_version: '1.15'
 format: aft-yaml
 submodules:
@@ -32,8 +33,8 @@ submodules:
   - security
 policies:
   - AssignMessage
+  - DataCapture
   - ExtractVariables
-  - Javascript
   - KeyValueMapOperations
   - RaiseFault
   - SanitizeModelResponse
@@ -41,3 +42,4 @@ policies:
 deploy_script: deploy-llm-sse-security.sh
 cleanup_script: clean-up-llm-sse-security.sh
 smoke_test: test/smoke.sh
+cloudshell_tutorial: docs/cloudshell-tutorial.md

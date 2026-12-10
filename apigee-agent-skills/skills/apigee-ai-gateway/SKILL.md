@@ -3,7 +3,7 @@ name: apigee-ai-gateway
 description: Designs and hardens Apigee AI Gateway and MCP proxies using native LLM/MCP proxy modes, Model Armor prompt/response sanitization, SSE EventFlow, semantic caching, and token quotas.
 ---
 
-<!-- cspell:ignore apihub llmopgrp postClientFlow -->
+<!-- cspell:ignore apihub ContinuousScan ErrorEvent KeepAlive llmopgrp otel otlp postClientFlow -->
 
 # Apigee AI Gateway and MCP Proxy Engineering
 
@@ -29,8 +29,8 @@ Always use Apigee's native v2 AI policies instead of hand-crafted `ServiceCallou
 Check target runtime support before recommending or generating AI Gateway policies:
 
 - **Apigee X & Hybrid 1.14+:** `SanitizeUserPrompt`, `SanitizeModelResponse`, `SemanticCacheLookup`, `SemanticCachePopulate`, `LLMTokenQuota`.
-- **Apigee X & Hybrid 1.15+:** `EventFlow` SSE streaming security and logging.
-- **Apigee X only (verify current Hybrid release notes before assuming parity):** `ProxyOperationMode=LLM`, SSE `KeepAlive`, and MCP header/cookie argument placement.
+- **Apigee X & Hybrid 1.15+:** `EventFlow` SSE streaming security and logging, and OpenTelemetry (`OTLP` + `OTEL` span semantics) distributed tracing.
+- **Apigee X & Hybrid 1.17+ (verify Hybrid release notes for exact patch):** `ProxyOperationMode=LLM`, `SanitizeModelResponse` `<ContinuousScan>true</ContinuousScan>`, SSE `KeepAlive`/`ErrorEvent`, and MCP `server/discover`.
 
 ## 4. Policy Details Reference
 

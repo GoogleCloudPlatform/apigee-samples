@@ -17,11 +17,11 @@ Whether you are hardening enterprise APIs, managing LLM token budgets and safety
 
 <div class="apigee-stats-grid">
   <div class="apigee-stat-card">
-    <div class="apigee-stat-value">52</div>
+    <div class="apigee-stat-value">53</div>
     <div class="apigee-stat-label">Ready-to-run samples</div>
   </div>
   <div class="apigee-stat-card">
-    <div class="apigee-stat-value">33</div>
+    <div class="apigee-stat-value">34</div>
     <div class="apigee-stat-label">AFT YAML templates</div>
   </div>
   <div class="apigee-stat-card">

@@ -41,6 +41,7 @@ fi
 
 PROXY_NAME="llm-sse-security"
 KVM_NAME="llm-sse-security-config"
+DATA_COLLECTOR_NAME="dc_sse_verified_events"
 PRODUCT_NAME="llm-sse-security-product"
 DEV_MONIKER="llm-sse-security-developer"
 DEV_EMAIL="${DEV_MONIKER}@acme.com"
@@ -99,6 +100,11 @@ if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT_ID" >/dev/
 else
   echo "Proxy $PROXY_NAME does not exist."
 fi
+
+echo "Deleting DataCollector $DATA_COLLECTOR_NAME (if present)..."
+curl -sS -X DELETE \
+  -H "Authorization: Bearer $TOKEN" \
+  "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/datacollectors/$DATA_COLLECTOR_NAME" >/dev/null 2>&1 || true
 
 for role in "roles/aiplatform.user" "roles/modelarmor.user" "roles/iam.serviceAccountUser"; do
   gcloud projects remove-iam-policy-binding "$PROJECT_ID" \

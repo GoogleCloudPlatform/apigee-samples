@@ -268,6 +268,28 @@ def _lint_policy_dict(
           )
       )
 
+  # SEC-006: Whitespace after comma inside MessageTemplate jsonPath(...) silently resolves to empty string
+  def _check_jsonpath_whitespace(obj: Any) -> None:
+    if isinstance(obj, str):
+      if re.search(r"jsonPath\([^)]*,\s+[^)]+\)", obj):
+        findings.append(
+            Finding(
+                "SEC-006",
+                "error",
+                rel_path,
+                f"Policy '{pname}' ({ptype}) has whitespace after a comma in jsonPath(...); "
+                "Apigee MessageTemplate treats leading spaces as part of the variable name and silently returns empty string.",
+            )
+        )
+    elif isinstance(obj, dict):
+      for v in obj.values():
+        _check_jsonpath_whitespace(v)
+    elif isinstance(obj, list):
+      for item in obj:
+        _check_jsonpath_whitespace(item)
+
+  _check_jsonpath_whitespace(body)
+
   # PERF-001: Javascript timeLimit
   if ptype == "Javascript":
     tl_raw = metadata.get("timeLimit")

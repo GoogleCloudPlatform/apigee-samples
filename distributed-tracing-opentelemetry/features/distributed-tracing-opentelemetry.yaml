@@ -1,0 +1,233 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: distributed-tracing-opentelemetry
+displayName: Distributed Tracing with OpenTelemetry
+type: feature
+description: Enforces API key auth, attaches custom request and response span attributes with TraceCapture, strips client credentials before forwarding W3C trace headers upstream, and returns sanitized faults.
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: VA-VerifyApiKey
+        - name: TC-CaptureRequestContext
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-PrepareResponseTraceVars
+        - name: TC-CaptureResponseContext
+        - name: AM-ResponseHeaders
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-SanitizeFault
+        condition: sanitized_error_applied != "true"
+defaultTarget:
+  httpTargetConnection:
+    URL: https://mocktarget.apigee.net
+    SSLInfo:
+      Enabled: 'true'
+    Properties:
+      Property:
+        - metadata:
+            name: connect.timeout.millis
+          _text: '5000'
+        - metadata:
+            name: io.timeout.millis
+          _text: '10000'
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: AM-StripClientAuth
+  defaultFaultRule:
+    name: target-default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-SanitizeFault
+        condition: sanitized_error_applied != "true"
+policies:
+  - name: VA-VerifyApiKey
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-VerifyApiKey
+        DisplayName: VA-VerifyApiKey
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: TC-CaptureRequestContext
+    type: TraceCapture
+    content:
+      TraceCapture:
+        metadata:
+          async: 'false'
+          continueOnError: 'true'
+          enabled: 'true'
+          name: TC-CaptureRequestContext
+        DisplayName: TC-CaptureRequestContext
+        IgnoreUnresolvedVariables: true
+        ThrowExceptionOnLimit: false
+        Variables:
+          Variable:
+            - metadata:
+                name: sample.app_name
+                ref: apigee.developer.app.name
+              _text: unknown
+            - metadata:
+                name: sample.service_tier
+                ref: request.header.x-service-tier
+              _text: standard
+            - metadata:
+                name: sample.correlation_id
+                ref: request.header.x-correlation-id
+              _text: none
+            - metadata:
+                name: sample.proxy_basepath
+                ref: proxy.basepath
+              _text: /v1/samples/distributed-tracing-opentelemetry
+  - name: AM-StripClientAuth
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-StripClientAuth
+        DisplayName: AM-StripClientAuth
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: x-apikey
+        IgnoreUnresolvedVariables: true
+  - name: AM-PrepareResponseTraceVars
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-PrepareResponseTraceVars
+        DisplayName: AM-PrepareResponseTraceVars
+        AssignVariable:
+          - Name: sample_target_status
+            Template: '{response.status.code}'
+          - Name: sample_target_host
+            Template: '{target.host}'
+        IgnoreUnresolvedVariables: true
+  - name: TC-CaptureResponseContext
+    type: TraceCapture
+    content:
+      TraceCapture:
+        metadata:
+          async: 'false'
+          continueOnError: 'true'
+          enabled: 'true'
+          name: TC-CaptureResponseContext
+        DisplayName: TC-CaptureResponseContext
+        IgnoreUnresolvedVariables: true
+        ThrowExceptionOnLimit: false
+        Variables:
+          Variable:
+            - metadata:
+                name: sample.target_status
+                ref: sample_target_status
+              _text: '000'
+            - metadata:
+                name: sample.target_host
+                ref: sample_target_host
+              _text: unknown
+  - name: AM-ResponseHeaders
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-ResponseHeaders
+        DisplayName: AM-ResponseHeaders
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Trace-Capture-Request
+                _text: "{firstnonnull(trace.capture.TC-CaptureRequestContext.success,'false')}"
+              - metadata:
+                  name: X-Trace-Capture-Response
+                _text: "{firstnonnull(trace.capture.TC-CaptureResponseContext.success,'false')}"
+        IgnoreUnresolvedVariables: true
+  - name: AM-SanitizeFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          async: 'false'
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-SanitizeFault
+        DisplayName: AM-SanitizeFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: Pragma
+                _text: no-cache
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+          Payload:
+            metadata:
+              contentType: application/problem+json
+            _text: |-
+              {
+                "title": "Request processing failed",
+                "status": {firstnonnull(error.status.code,'500')}
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
