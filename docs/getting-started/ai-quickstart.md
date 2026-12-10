@@ -6,13 +6,13 @@ hide:
 <!-- cspell:ignore agentskills agy aftlint apihub batchCompute guardrails mcpTool PostClientFlow -->
 # AI-Assisted Quickstart
 
-Use your preferred AI coding assistant in Google Cloud Shell or your local IDE to go beyond running individual examples: describe the API or AI Gateway capabilities you need in plain language, and let your assistant draw from live-verified **functional references** and portable **Apigee Agent Skills** to build, harden, migrate, and test custom Apigee proxies.
+Use your preferred AI coding assistant in Google Cloud Shell or your local IDE to go beyond running individual examples: describe the API or AI Gateway capabilities you need in plain language, and let your assistant combine **working samples** with portable **Apigee Agent Skills** to build, harden, migrate, and test custom Apigee proxies.
 
-## How Functional References and Skills Work Together
+## How Samples and Agent Skills Work Together
 
 Rather than forcing every proxy into rigid composable templates, this repository pairs two complementary building blocks:
 
-- **Live-verified functional references ([Sample Explorer](../samples/index.md)):** Each sample isolates one Apigee capability (such as OAuth 2.0 client credentials and scopes, prompt token limits, MCP tool governance, or asynchronous Cloud Logging) with working configuration, API Product definitions, and runnable tests.
+- **Working samples ([Sample Explorer](../samples/index.md)):** Each sample focuses on one Apigee capability (such as OAuth 2.0 client credentials and scopes, prompt token limits, MCP tool governance, or asynchronous Cloud Logging) with ready-to-run configuration, API Product definitions, and verification tests.
 - **Portable Apigee Agent Skills ([`apigee-agent-skills`](../samples/apigee-agent-skills.md)):** 7 `agentskills.io` skills encoding Apigee runtime security, performance, AFT YAML conventions, AI Gateway and MCP patterns, API hub workflows, and offline linting (`aft_lint.py`).
 
 You do not need to memorize sample folder names or policy XML syntax. When you ask your coding assistant for a capability in plain language, it uses `AGENTS.md`, the catalog metadata, and the Apigee Agent Skills to locate the relevant reference samples, apply security and performance best practices, validate locally, and generate runnable deployment and test scripts.

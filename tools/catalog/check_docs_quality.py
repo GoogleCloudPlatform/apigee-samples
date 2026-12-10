@@ -49,6 +49,8 @@ BANNED_PUBLIC_PHRASES = (
     (re.compile(r"(?i)\badvanced[\s-]solution\b"), "complexity label ('advanced solution')"),
     (re.compile(r"(?i)\bsmoke[\s-]tests?\b"), "repetitive 'smoke test' phrasing (use 'test' or 'tests')"),
     (re.compile(r"(?i)\bgoogle\s+cloud\s+apigee\b"), "product naming ('Google Cloud Apigee' -> use 'Apigee')"),
+    (re.compile(r"(?i)\blive-verified\b"), "internal jargon ('live-verified')"),
+    (re.compile(r"(?i)\bfunctional\s+references?\b"), "internal jargon ('functional reference(s)' -> use 'working samples')"),
 )
 NESTED_IMG_LINK_RE = re.compile(r"\[!\[[^\]]*\]\(([^)\s]+)\)\]\(([^)\s]+)\)")
 MD_LINK_RE = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)([^)]*\))")

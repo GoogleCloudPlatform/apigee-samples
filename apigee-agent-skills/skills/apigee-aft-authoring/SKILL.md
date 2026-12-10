@@ -15,7 +15,7 @@ Always apply this architectural boundary before choosing AFT features vs. Shared
 
 - **Guaranteed org/env enforcement -> Shared Flows + Flow Hooks:** Use Shared Flows attached to Flow Hooks for non-bypassable SecOps guardrails, compliance logging, and zero-redeploy fleet updates across hundreds of proxies. Consolidate FlowHook steps aggressively to limit Prometheus metric cardinality and avoid reading request/response bodies globally (which disables streaming).
 - **Proxy-local modularization and reuse -> AFT Templates and Features:** Use AFT YAML for clean, readable proxy definitions with atomic revision history and pinned rollbacks. AFT proxies coexist cleanly with Shared Flows by invoking them through `FlowCallout` policies.
-- **Avoid forced multi-feature Lego composition:** Do not over-engineer deeply nested multi-feature AFT merge trees. Because Apigee flows share mutable runtime state (variables, streaming flags, FaultRules) and `gcloud`'s AFT compiler has merge limitations, synthesize one clean, cohesive proxy guided by 2 to 3 verified functional references instead of stacking opaque features.
+- **Avoid forced multi-feature Lego composition:** Do not over-engineer deeply nested multi-feature AFT merge trees. Because Apigee flows share mutable runtime state (variables, streaming flags, FaultRules) and `gcloud`'s AFT compiler has merge limitations, synthesize one clean, cohesive proxy guided by 2 to 3 working samples instead of stacking opaque features.
 
 ## 2. When to Stay on Standard XML Bundles
 

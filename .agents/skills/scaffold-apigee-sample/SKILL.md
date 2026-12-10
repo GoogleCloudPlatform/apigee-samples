@@ -1,6 +1,6 @@
 ---
 name: scaffold-apigee-sample
-description: Scaffolds a new 5-minute single-concept Apigee functional-reference sample using AFT YAML, gcloud, zero-dependency bash smoke tests, and repo conventions.
+description: Scaffolds a new 5-minute single-concept Apigee sample using AFT YAML, gcloud, zero-dependency bash verification tests, and repo conventions.
 ---
 
 <!-- cspell:ignore aftlint apihub defaultEndpoint guardrails infra mkdocs mktemp nosniff postClientFlow shfmt shellcheck -->
@@ -11,7 +11,7 @@ Use this skill when creating a new sample directory in `GoogleCloudPlatform/apig
 
 ## Pre-flight scope check
 
-Confirm the proposed sample fits the **5-minute functional-reference** rule:
+Confirm the proposed sample fits the **5-minute single-concept sample** rule:
 
 - Demonstrates one focused Apigee proxy, policy, AI/MCP, API hub, or security capability.
 - Deploys and tests in under 5 minutes without requiring Apigee Hybrid cluster/Helm setup or heavy multi-VPC Terraform infrastructure.

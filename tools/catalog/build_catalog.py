@@ -244,7 +244,7 @@ def render_llms_txt(items: list[dict[str, Any]]) -> str:
   lines = [
       "# GoogleCloudPlatform/apigee-samples",
       "",
-      "> Self-contained, live-verified Apigee X and Apigee Hybrid configuration samples and portable Apigee Agent Skills.",
+      "> Self-contained, working Apigee X and Apigee Hybrid configuration samples and portable Apigee Agent Skills.",
       "",
       "## Guidance",
       "",

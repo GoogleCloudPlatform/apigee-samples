@@ -18,7 +18,7 @@ Design around these verified `gcloud apigee apis import --from-template` constra
 - **`defaultEndpoint` drops `postClientFlow`:** If a proxy needs `PostClientFlow` (for example, `MessageLogging`), define an explicit `endpoints:` list instead of `defaultEndpoint`.
 - **Single-mode `Flow` (`Request` XOR `Response`) and unique flow names:** Never put both request and response steps in one flow block, and never reuse the same flow `name` across `Request` and `Response` modes (for example, do not declare two `PreFlow` entries). Use `PreFlow` (`mode: Request`) and `PostFlow` (`mode: Response`), or distinct flow names (`AFT-001`).
 - **No `--parameters` flag:** When parameter defaults in `template.yaml` or `features/*.yaml` must be substituted at deploy time, copy files to a `mktemp -d` staging directory and substitute safely with `awk` (never mutate tracked repo files in place).
-- **Avoid opaque multi-feature composition:** Keep samples as readable, self-contained functional references rather than deep multi-feature merge trees.
+- **Avoid opaque multi-feature composition:** Keep samples as readable, self-contained working examples rather than deep multi-feature merge trees.
 
 ## 3. Shared Flows vs. AFT Features
 

@@ -6,7 +6,7 @@ These rules apply to the root `README.md`, all `docs/` portal pages, every sampl
 1. **Customer-first, constructive Google Cloud voice:**
    - Write directly to practitioners solving real Apigee problems.
    - Never disparage Apigee tools or formats (for example, calling AFT, `gcloud`, or XML "brittle" or referring to "compiler traps"). Frame guidance constructively ("use Shared Flows + Flow Hooks for org-wide enforcement; use AFT YAML for proxy-local authoring").
-   - Never leak internal maintainer jargon into public docs or `metadata.yaml` (avoid terms such as `Zero-Node`, `Layer A`, `Layer B`, or `Machine-Readable Index`).
+   - Never leak internal maintainer jargon into public docs or `metadata.yaml` (avoid terms such as `Zero-Node`, `Layer A`, `Layer B`, `Machine-Readable Index`, `live-verified`, or `functional references`; use plain phrases like `working samples`).
    - Do not use emojis, em-dashes, or en-dashes in public documentation.
    - Lead portal overview copy with customer outcomes and capabilities rather than internal test mechanics. Call sample verification scripts `tests` rather than repeating "smoke test" across public prose.
    - Refer to the product simply as `Apigee` (never `Google Cloud Apigee`).
