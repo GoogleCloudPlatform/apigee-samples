@@ -23,7 +23,7 @@ ERRORS=""
 for file in "$PWD"/* "$PWD"/apihub-plugins/*; do
   F=$(basename -- "$file")
   case $F in
-  *.txt | *.md | tools | shlib) continue ;; ##: Skip files that matched.
+  *.txt | *.md | tools) continue ;; ##: Skip files that matched.
   *) grep "^|" README.md | grep "$F" -q || ERRORS="$ERRORS\n[ERROR] missing root README entry for $F" ;;
   esac
 done

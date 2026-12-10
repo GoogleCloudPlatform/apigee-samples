@@ -14,24 +14,48 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-set -eo pipefail
+set -euo pipefail
 
-scriptdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-source "${scriptdir}/../shlib/utils.sh"
+if [ -z "${PROJECT:-}" ]; then
+  echo "No PROJECT variable set" >&2
+  exit 1
+fi
 
-check_shell_variables PROJECT
-check_required_commands gcloud jq curl
+if ! command -v gcloud >/dev/null 2>&1; then
+  echo "Required command not found: gcloud" >&2
+  exit 1
+fi
 
-# shellcheck disable=SC2034
-TOKEN="${TOKEN:-$(gcloud auth print-access-token)}"
-insure_apigeecli
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+PROXY_NAME="cel-evaluator-demo"
 
-delete_apiproxy cel-evaluator-demo "$PROJECT"
+if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT" >/dev/null 2>&1; then
+  echo "Checking active deployments for $PROXY_NAME..."
+  DEPLOYMENTS=$(gcloud apigee deployments list \
+    --api="$PROXY_NAME" \
+    --organization="$PROJECT" \
+    --format="csv[no-heading](environment,revision)" 2>/dev/null || true)
+  if [ -n "$DEPLOYMENTS" ]; then
+    while IFS=, read -r env rev; do
+      if [ -n "$env" ] && [ -n "$rev" ]; then
+        echo "Undeploying $PROXY_NAME revision $rev from environment $env..."
+        gcloud apigee apis undeploy "$rev" \
+          --api="$PROXY_NAME" \
+          --environment="$env" \
+          --organization="$PROJECT"
+      fi
+    done <<<"$DEPLOYMENTS"
+  fi
+  echo "Deleting proxy $PROXY_NAME..."
+  gcloud apigee apis delete "$PROXY_NAME" --organization="$PROJECT" --quiet
+else
+  echo "Proxy $PROXY_NAME does not exist."
+fi
 
 echo "Removing local build artifacts..."
-rm -rf "${scriptdir}/apiproxy/resources/java" \
-  "${scriptdir}/callout/lib" \
-  "${scriptdir}/callout/target"
-rmdir "${scriptdir}/apiproxy/resources" 2>/dev/null || true
+rm -rf "${SCRIPT_DIR}/apiproxy/resources/java" \
+  "${SCRIPT_DIR}/callout/lib" \
+  "${SCRIPT_DIR}/callout/target"
+rmdir "${SCRIPT_DIR}/apiproxy/resources" 2>/dev/null || true
 
 echo "Cleanup complete."

@@ -28,9 +28,13 @@ for cmd in gcloud curl jq; do
 done
 
 PROXY_NAME="oauth-client-credentials"
-PRODUCT_NAME="oauth-client-credentials-product"
 DEV_EMAIL="oauth-client-credentials_apigeesamples@acme.com"
-APP_NAME="oauth-client-credentials-app"
+PROD_READ="oauth-client-credentials-read-product"
+PROD_WRITE="oauth-client-credentials-write-product"
+LEGACY_PROD="oauth-client-credentials-product"
+APP_NAME_READ_SCOPE="oauth-client-credentials-read-app"
+APP_NAME_WRITE_SCOPE="oauth-client-credentials-write-app"
+LEGACY_APP="oauth-client-credentials-app"
 
 gcloud config set project "$PROJECT"
 
@@ -52,11 +56,13 @@ fi
 if DEV_JSON=$(apigeecli developers get --email "$DEV_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null); then
   DEVELOPER_ID=$(printf '%s' "$DEV_JSON" | jq -r '.developerId // empty')
   if [ -n "$DEVELOPER_ID" ]; then
-    EXISTING_APP=$(apigeecli apps get --name "$APP_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
-    if printf '%s' "$EXISTING_APP" | jq -e --arg a "$APP_NAME" 'type == "array" and any(.[]; .name == $a)' >/dev/null 2>&1; then
-      echo "Deleting developer app $APP_NAME..."
-      apigeecli apps delete --id "$DEVELOPER_ID" --name "$APP_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
-    fi
+    for app_name in "$APP_NAME_READ_SCOPE" "$APP_NAME_WRITE_SCOPE" "$LEGACY_APP"; do
+      EXISTING=$(apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check 2>/dev/null || echo "{}")
+      if printf '%s' "$EXISTING" | jq -e --arg a "$app_name" 'type == "array" and any(.[]; .name == $a)' >/dev/null 2>&1; then
+        echo "Deleting developer app $app_name..."
+        apigeecli apps delete --id "$DEVELOPER_ID" --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+      fi
+    done
   fi
   echo "Deleting developer $DEV_EMAIL..."
   apigeecli developers delete --email "$DEV_EMAIL" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
@@ -64,12 +70,14 @@ else
   echo "Developer $DEV_EMAIL does not exist."
 fi
 
-if apigeecli products get --name "$PRODUCT_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
-  echo "Deleting API product $PRODUCT_NAME..."
-  apigeecli products delete --name "$PRODUCT_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
-else
-  echo "API product $PRODUCT_NAME does not exist."
-fi
+for prod_name in "$PROD_READ" "$PROD_WRITE" "$LEGACY_PROD"; do
+  if apigeecli products get --name "$prod_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null 2>&1; then
+    echo "Deleting API product $prod_name..."
+    apigeecli products delete --name "$prod_name" --org "$PROJECT" --token "$TOKEN" --disable-check >/dev/null
+  else
+    echo "API product $prod_name does not exist."
+  fi
+done
 
 if gcloud apigee apis describe "$PROXY_NAME" --organization="$PROJECT" >/dev/null 2>&1; then
   echo "Checking active deployments for $PROXY_NAME..."

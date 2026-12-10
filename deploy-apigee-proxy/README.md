@@ -1,5 +1,7 @@
 # Deploy Apigee proxy using Apigee Maven plugin and Cloud Build
 
+> **Deprecation notice:** This legacy sample deploys an XML proxy bundle using `apigee-deploy-maven-plugin` and is superseded by [deploy-apigee-proxy-yaml](../deploy-apigee-proxy-yaml/), which uses Apigee Feature Templates (YAML), `gcloud`, and Cloud Build with zero Maven or Node.js dependencies. For new pipelines, use [deploy-apigee-proxy-yaml](../deploy-apigee-proxy-yaml/).
+
 This sample demonstrates how to use the [Apigee Maven deploy plugin](https://github.com/apigee/apigee-deploy-maven-plugin) to deploy a proxy to Apigee using [Cloud Build](https://cloud.google.com/build/docs/overview)
 
 ## Screencast
