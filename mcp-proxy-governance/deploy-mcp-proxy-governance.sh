@@ -240,11 +240,15 @@ ensure_app_key() {
       --disable-check >/dev/null
     app_json=$(apigeecli apps get --name "$app_name" --org "$PROJECT" --token "$TOKEN" --disable-check)
   fi
-  echo "$app_json" | jq -r '.[0].credentials[0].consumerKey'
+  echo "$app_json" | jq -r 'if type == "array" then first(.[0].credentials[]?.consumerKey) // empty else empty end'
 }
 
 BASIC_KEY=$(ensure_app_key "$BASIC_APP" "$BASIC_PRODUCT")
 ADMIN_KEY=$(ensure_app_key "$ADMIN_APP" "$ADMIN_PRODUCT")
+if [ -z "$BASIC_KEY" ] || [ -z "$ADMIN_KEY" ]; then
+  echo "Failed to retrieve API keys for $BASIC_APP / $ADMIN_APP." >&2
+  exit 1
+fi
 
 echo ""
 echo "Deployment complete."

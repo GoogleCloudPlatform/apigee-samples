@@ -62,7 +62,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     -H "Content-Type: application/json" \
     -d '{"query":"Weather MCP","filter":"resource_type = Api"}' \
     "$HUB_BASE:searchResources")
-  if echo "$SEARCH_RESP" | jq -e --arg id "$MCP_API_ID" '.searchResults[]? | select(.resource.api.name | endswith($id))' >/dev/null; then
+  if echo "$SEARCH_RESP" | jq -e --arg id "$MCP_API_ID" '.searchResults[]? | select(.resource.api.name? | strings | endswith($id))' >/dev/null; then
     FOUND=true
     break
   fi

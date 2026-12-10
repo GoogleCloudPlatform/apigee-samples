@@ -222,7 +222,11 @@ if [ "$(echo "$APP_JSON" | jq -r 'type' 2>/dev/null || echo 'invalid')" != "arra
   APP_JSON=$(apigeecli apps get --name "$APP_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check)
 fi
 
-API_KEY=$(echo "$APP_JSON" | jq -r '.[0].credentials[0].consumerKey')
+API_KEY=$(echo "$APP_JSON" | jq -r 'if type == "array" then first(.[0].credentials[]?.consumerKey) // empty else empty end')
+if [ -z "$API_KEY" ]; then
+  echo "Failed to retrieve API key for $APP_NAME." >&2
+  exit 1
+fi
 
 echo ""
 echo "Deployment complete."

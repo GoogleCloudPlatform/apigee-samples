@@ -59,8 +59,8 @@ BATCH_RESP=$(curl -fsS -X POST \
   -H "Content-Type: application/json" \
   -d "{\"profile\":\"$PROFILE_ID\",\"scope\":\"$APIGEE_ENV\",\"include\":{\"resources\":[{\"type\":\"API_PROXY\",\"name\":\"$PROXY_NAME\"}]}}" \
   "$API_BASE/securityAssessmentResults:batchCompute")
-echo "$BATCH_RESP" | jq -e --arg p "$PROXY_NAME" '.securityAssessmentResults[] | select(.resource.name == $p)' >/dev/null
-SEVERITY=$(echo "$BATCH_RESP" | jq -r --arg p "$PROXY_NAME" '.securityAssessmentResults[] | select(.resource.name == $p) | .scoringResult.severity // "COMPUTED"')
+echo "$BATCH_RESP" | jq -e --arg p "$PROXY_NAME" 'first(.securityAssessmentResults[]? | select(.resource.name == $p)) | type == "object"' >/dev/null
+SEVERITY=$(echo "$BATCH_RESP" | jq -r --arg p "$PROXY_NAME" '(first(.securityAssessmentResults[]? | select(.resource.name == $p)) // {}) | if type == "object" then .scoringResult.severity // "COMPUTED" else "COMPUTED" end')
 echo "   PASS (profile verified; batchCompute severity: $SEVERITY)"
 
 echo "4. Verify Security Monitoring Condition is active..."

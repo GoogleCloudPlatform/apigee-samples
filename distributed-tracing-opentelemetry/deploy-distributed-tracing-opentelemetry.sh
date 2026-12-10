@@ -126,7 +126,7 @@ echo "Configuring per-proxy trace sampling override for $PROXY_NAME (rate: $PROX
 EXISTING_OVERRIDE_NAME=$(curl -fsS \
   -H "Authorization: Bearer $TOKEN" \
   "${APIGEE_ENV_URL}/traceConfig/overrides" |
-  jq -r --arg proxy "$PROXY_NAME" '.traceConfigOverrides // [] | map(select(.apiProxy == $proxy)) | first | .name // empty')
+  jq -r --arg proxy "$PROXY_NAME" 'first(.traceConfigOverrides[]? | select(.apiProxy == $proxy)) | if type == "object" then .name // empty else empty end')
 
 OVERRIDE_PAYLOAD=$(jq -n \
   --arg proxy "$PROXY_NAME" \
