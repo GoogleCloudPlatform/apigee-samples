@@ -46,7 +46,7 @@ KVM_NAME="llm-sse-security-config"
 DATA_COLLECTOR_NAME="dc_sse_verified_events"
 PRODUCT_NAME="llm-sse-security-product"
 DEV_MONIKER="llm-sse-security-developer"
-DEV_EMAIL="${DEV_MONIKER}@acme.com"
+DEV_EMAIL="${DEV_MONIKER}@example.com"
 APP_NAME="llm-sse-security-app"
 SA_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 TEMPLATE_RESOURCE="projects/${PROJECT_ID}/locations/${MODEL_ARMOR_REGION}/templates/${MODEL_ARMOR_TEMPLATE_ID}"
@@ -65,7 +65,7 @@ else
   sleep 10
 fi
 
-for role in "roles/aiplatform.user" "roles/modelarmor.user" "roles/iam.serviceAccountUser"; do
+for role in "roles/aiplatform.user" "roles/modelarmor.user"; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" \
     --member="serviceAccount:${SA_EMAIL}" \
     --role="$role" \
@@ -87,7 +87,7 @@ else
   curl -fsS -X POST \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/json" \
-    -d "{\"name\":\"$DATA_COLLECTOR_NAME\",\"description\":\"Output candidate tokens captured on verified SSE events\",\"type\":\"INTEGER\"}" \
+    -d "{\"name\":\"$DATA_COLLECTOR_NAME\",\"description\":\"Count of verified SSE events processed by Model Armor ContinuousScan\",\"type\":\"INTEGER\"}" \
     "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/datacollectors" >/dev/null
 fi
 

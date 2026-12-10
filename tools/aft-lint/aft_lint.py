@@ -105,6 +105,9 @@ def _collect_steps_from_endpoint_or_target(
     fault_rule_policies: set[str],
     request_step_sequences: list[tuple[str, list[str]]],
     check_default_post_client: bool = False,
+    preflow_request_steps: list[tuple[int, int, str, list[str]]] | None = None,
+    feature_priority: int = 0,
+    feature_order: int = 0,
 ) -> None:
   if check_default_post_client and block.get("postClientFlow") is not None:
     findings.append(
@@ -154,6 +157,8 @@ def _collect_steps_from_endpoint_or_target(
         step_names.append(step_name)
     if step_names and mode in ("", "Request"):
       request_step_sequences.append((rel_path, step_names))
+      if preflow_request_steps is not None and fname == "PreFlow":
+        preflow_request_steps.append((feature_priority, feature_order, rel_path, step_names))
 
   for special_key in ("postClientFlow", "eventFlow"):
     special = block.get(special_key)
@@ -225,7 +230,7 @@ def _lint_policy_dict(
     rel_path: str,
     is_noroute_only: bool,
     in_normal_flow: bool,
-    has_raise_fault: bool,
+    followed_by_raise_fault: bool,
     findings: list[Finding],
 ) -> None:
   pname = str(policy.get("name", "<unnamed>"))
@@ -249,7 +254,7 @@ def _lint_policy_dict(
 
   # SEC-003: Auth policy fail-open risk
   if ptype in AUTH_POLICY_TYPES and _is_true(metadata.get("continueOnError")):
-    sev = "warning" if has_raise_fault else "error"
+    sev = "warning" if followed_by_raise_fault else "error"
     findings.append(
         Finding(
             "SEC-003",
@@ -435,6 +440,7 @@ def lint_aft_template(
   normal_flow_policies: set[str] = set()
   fault_rule_policies: set[str] = set()
   request_step_sequences: list[tuple[str, list[str]]] = []
+  preflow_request_steps: list[tuple[int, int, str, list[str]]] = []
   seen_priorities: dict[int, str] = {}
   has_default_endpoint_event_flow = False
 
@@ -442,7 +448,7 @@ def lint_aft_template(
     if isinstance(ep, dict):
       endpoints.append(ep)
       _collect_steps_from_endpoint_or_target(
-          ep, f"template endpoint '{ep.get('name', 'default')}'", rel_template, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
+          ep, f"template endpoint '{ep.get('name', 'default')}'", rel_template, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences, preflow_request_steps=preflow_request_steps, feature_priority=-1, feature_order=0
       )
 
   for tgt in _as_list(tmpl.get("targets")):
@@ -458,7 +464,7 @@ def lint_aft_template(
         Finding("AFT-006", "warning", rel_template, "Template declares no features.")
     )
 
-  for feat_entry in features_list:
+  for feat_idx, feat_entry in enumerate(features_list, start=1):
     if isinstance(feat_entry, str):
       feat_rel = feat_entry
     elif isinstance(feat_entry, dict):
@@ -505,9 +511,11 @@ def lint_aft_template(
 
     # AFT-004: EqualPriorityConflict
     prio = feat.get("priority")
+    feat_prio = 0
     if prio is not None:
       try:
         prio_int = int(prio)
+        feat_prio = prio_int
         if prio_int in seen_priorities:
           findings.append(
               Finding(
@@ -547,7 +555,7 @@ def lint_aft_template(
     if isinstance(feat.get("defaultEndpoint"), dict):
       de = feat["defaultEndpoint"]
       _collect_steps_from_endpoint_or_target(
-          de, "defaultEndpoint", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences, check_default_post_client=True
+          de, "defaultEndpoint", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences, check_default_post_client=True, preflow_request_steps=preflow_request_steps, feature_priority=feat_prio, feature_order=feat_idx
       )
       if de.get("eventFlow") is not None:
         has_default_endpoint_event_flow = True
@@ -556,7 +564,7 @@ def lint_aft_template(
       if isinstance(ep, dict):
         endpoints.append(ep)
         _collect_steps_from_endpoint_or_target(
-            ep, f"endpoint '{ep.get('name', 'default')}'", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
+            ep, f"endpoint '{ep.get('name', 'default')}'", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences, preflow_request_steps=preflow_request_steps, feature_priority=feat_prio, feature_order=feat_idx
         )
 
     if isinstance(feat.get("defaultTarget"), dict):
@@ -573,7 +581,18 @@ def lint_aft_template(
 
     for pol in _as_list(feat.get("policies")):
       if isinstance(pol, dict) and pol.get("name"):
-        defined_policies[str(pol["name"])] = (pol, rel_feat)
+        pol_name = str(pol["name"])
+        if pol_name in defined_policies:
+          findings.append(
+              Finding(
+                  "AFT-006",
+                  "error",
+                  rel_feat,
+                  f"Duplicate policy name '{pol_name}' (already defined in {defined_policies[pol_name][1]}).",
+              )
+          )
+        else:
+          defined_policies[pol_name] = (pol, rel_feat)
 
     # Inline JS resources in feature YAML or referenced resource files
     for res in _as_list(feat.get("resources")):
@@ -682,13 +701,30 @@ def lint_aft_template(
 
   # Policy-level deterministic security & performance checks
   is_noroute_only = bool(all_routes) and all(not r.get("target") for r in all_routes) and not targets
-  has_raise_fault = any(str(pol.get("type", "")) == "RaiseFault" for pol, _ in defined_policies.values())
   has_verify_api_key = any(str(pol.get("type", "")) == "VerifyAPIKey" for pol, _ in defined_policies.values())
   has_oauth_verify_token = any(
       str(pol.get("type", "")) == "OAuthV2"
       and str(_as_dict(_as_dict(pol.get("content")).get("OAuthV2")).get("Operation", "")).strip() == "VerifyAccessToken"
       for pol, _ in defined_policies.values()
   )
+  # Combine PreFlow request steps across priority-sorted features for cross-feature order checks
+  merged_preflow_steps: list[str] = []
+  for _, _, _, steps in sorted(preflow_request_steps, key=lambda item: (item[0], item[1])):
+    merged_preflow_steps.extend(steps)
+  all_request_sequences = list(request_step_sequences)
+  if len(preflow_request_steps) > 1 and merged_preflow_steps:
+    all_request_sequences.append((rel_template, merged_preflow_steps))
+
+  def _followed_by_raise_fault(policy_name: str) -> bool:
+    for _, step_names in all_request_sequences:
+      for idx, step_name in enumerate(step_names):
+        if step_name == policy_name:
+          for later in step_names[idx + 1 :]:
+            later_pol = defined_policies.get(later)
+            if later_pol and str(later_pol[0].get("type", "")) == "RaiseFault":
+              return True
+    return False
+
   for pname, (pol, rel_feat) in defined_policies.items():
     ptype = str(pol.get("type", ""))
     _lint_policy_dict(
@@ -696,7 +732,7 @@ def lint_aft_template(
         rel_feat,
         is_noroute_only,
         pname in normal_flow_policies,
-        has_raise_fault,
+        _followed_by_raise_fault(pname),
         findings,
     )
     # SEC-007: RaiseFault attached inside faultRules or defaultFaultRule
@@ -721,24 +757,27 @@ def lint_aft_template(
             )
         )
 
-  # SEC-009: In MCP proxyOperationMode, VerifyAPIKey must run after ParsePayload
+  # SEC-009: In MCP proxyOperationMode, VerifyAPIKey must run after ParsePayload (single-flow and cross-feature PreFlow)
   pom = _as_dict(tmpl.get("proxyOperationMode"))
   if str(pom.get("value", "")).strip().upper() == "MCP":
-    for seq_path, step_names in request_step_sequences:
+    sec009_reported = False
+    for seq_path, step_names in all_request_sequences:
       types_in_order = [
           str(defined_policies[s][0].get("type", "")) if s in defined_policies else ""
           for s in step_names
       ]
       if "VerifyAPIKey" in types_in_order and "ParsePayload" in types_in_order:
         if types_in_order.index("VerifyAPIKey") < types_in_order.index("ParsePayload"):
-          findings.append(
-              Finding(
-                  "SEC-009",
-                  "error",
-                  seq_path,
-                  "MCP proxy attaches VerifyAPIKey before ParsePayload; run ParsePayload first so API Product payloadOperationGroup tool authorization can inspect the parsed MCP operation.",
-              )
-          )
+          if not sec009_reported:
+            findings.append(
+                Finding(
+                    "SEC-009",
+                    "error",
+                    seq_path,
+                    "MCP proxy attaches VerifyAPIKey before ParsePayload; run ParsePayload first so API Product payloadOperationGroup tool authorization can inspect the parsed MCP operation.",
+                )
+            )
+            sec009_reported = True
 
   return findings
 
@@ -751,6 +790,8 @@ def lint_xml_bundle(
   is_sharedflow = bundle_dir.name == "sharedflowbundle"
 
   defined_policies: dict[str, Path] = {}
+  policy_types: dict[str, str] = {}
+  fail_open_auth_policies: list[tuple[str, str, str]] = []
   policies_dir = bundle_dir / "policies"
   if policies_dir.is_dir():
     for xml_file in sorted(policies_dir.glob("*.xml")):
@@ -758,20 +799,24 @@ def lint_xml_bundle(
         tree = ET.parse(xml_file)
         root = tree.getroot()
         pname = root.attrib.get("name") or xml_file.stem
+        rel_pol = _rel(xml_file, repo_root)
         defined_policies[pname] = xml_file
-        _scan_secrets_in_text(xml_file.read_text(encoding="utf-8"), _rel(xml_file, repo_root), findings)
+        policy_types[pname] = root.tag
+        _scan_secrets_in_text(xml_file.read_text(encoding="utf-8"), rel_pol, findings)
+        if root.tag in AUTH_POLICY_TYPES and _is_true(root.attrib.get("continueOnError")):
+          fail_open_auth_policies.append((pname, root.tag, rel_pol))
         if root.tag == "CORS":
           origins = (root.findtext("AllowOrigins") or "").strip()
           creds = (root.findtext("AllowCredentials") or "").strip().lower() == "true"
           if origins == "*" and creds:
             findings.append(
-                Finding("SEC-005", "error", _rel(xml_file, repo_root), f"CORS policy '{pname}' combines AllowOrigins='*' with AllowCredentials=true.")
+                Finding("SEC-005", "error", rel_pol, f"CORS policy '{pname}' combines AllowOrigins='*' with AllowCredentials=true.")
             )
         if root.tag == "Javascript":
           tl = root.attrib.get("timeLimit")
           if tl and tl.isdigit() and int(tl) > 200:
             findings.append(
-                Finding("PERF-001", "warning", _rel(xml_file, repo_root), f"Javascript policy '{pname}' sets timeLimit={tl}ms (> 200ms).")
+                Finding("PERF-001", "warning", rel_pol, f"Javascript policy '{pname}' sets timeLimit={tl}ms (> 200ms).")
             )
       except ET.ParseError as exc:
         findings.append(
@@ -779,20 +824,54 @@ def lint_xml_bundle(
         )
 
   referenced_policies: set[str] = set()
+  fault_rule_policies: set[str] = set()
+  xml_request_sequences: list[list[str]] = []
   target_names: set[str] = set()
+
+  def _collect_xml_flows_and_faults(root_el: ET.Element) -> None:
+    for flow_container in (
+        root_el.findall("./PreFlow/Request")
+        + root_el.findall("./PostFlow/Request")
+        + root_el.findall("./Flows/Flow/Request")
+        + ([root_el] if is_sharedflow else [])
+    ):
+      seq = [
+          el.text.strip()
+          for el in flow_container.findall("./Step/Name")
+          if el.text and el.text.strip()
+      ]
+      if seq:
+        xml_request_sequences.append(seq)
+    for fr_container in root_el.findall("./FaultRules/FaultRule") + root_el.findall("./DefaultFaultRule"):
+      for name_el in fr_container.findall(".//Step/Name"):
+        if name_el.text and name_el.text.strip():
+          fault_rule_policies.add(name_el.text.strip())
 
   targets_dir = bundle_dir / "targets"
   if targets_dir.is_dir():
     for txml in sorted(targets_dir.glob("*.xml")):
+      rel_tgt = _rel(txml, repo_root)
       try:
         root = ET.parse(txml).getroot()
         target_names.add(root.attrib.get("name") or txml.stem)
+        _collect_xml_flows_and_faults(root)
         for name_el in root.findall(".//Step/Name"):
           if name_el.text:
             referenced_policies.add(name_el.text.strip())
+        # SEC-008: SSLInfo/IgnoreValidationErrors=true on target XML
+        ignore_val = root.findtext(".//HTTPTargetConnection/SSLInfo/IgnoreValidationErrors")
+        if ignore_val is not None and _is_true(ignore_val):
+          findings.append(
+              Finding(
+                  "SEC-008",
+                  "error",
+                  rel_tgt,
+                  "TargetEndpoint sets HTTPTargetConnection/SSLInfo/IgnoreValidationErrors=true, disabling TLS certificate validation.",
+              )
+          )
       except ET.ParseError as exc:
         findings.append(
-            Finding("XML-001", "error", _rel(txml, repo_root), f"Invalid target XML: {exc}")
+            Finding("XML-001", "error", rel_tgt, f"Invalid target XML: {exc}")
         )
 
   endpoints_dir = bundle_dir / ("sharedflows" if is_sharedflow else "proxies")
@@ -801,6 +880,7 @@ def lint_xml_bundle(
       rel_ep = _rel(exml, repo_root)
       try:
         root = ET.parse(exml).getroot()
+        _collect_xml_flows_and_faults(root)
         for name_el in root.findall(".//Step/Name"):
           if name_el.text:
             referenced_policies.add(name_el.text.strip())
@@ -820,6 +900,36 @@ def lint_xml_bundle(
                 )
       except ET.ParseError as exc:
         findings.append(Finding("XML-001", "error", rel_ep, f"Invalid endpoint XML: {exc}"))
+
+  # SEC-003 parity for XML bundles
+  for pname, ptype, rel_pol in fail_open_auth_policies:
+    followed = any(
+        any(policy_types.get(later) == "RaiseFault" for later in seq[idx + 1 :])
+        for seq in xml_request_sequences
+        for idx, s in enumerate(seq)
+        if s == pname
+    )
+    findings.append(
+        Finding(
+            "SEC-003",
+            "warning" if followed else "error",
+            rel_pol,
+            f"Auth policy '{pname}' ({ptype}) sets continueOnError='true'; ensure fail-closed RaiseFault enforcement immediately follows.",
+        )
+    )
+
+  # SEC-007 parity for XML bundles
+  for pname in sorted(fault_rule_policies):
+    if policy_types.get(pname) == "RaiseFault":
+      rel_pol = _rel(defined_policies[pname], repo_root) if pname in defined_policies else rel_bundle
+      findings.append(
+          Finding(
+              "SEC-007",
+              "error",
+              rel_pol,
+              f"RaiseFault policy '{pname}' is referenced inside FaultRules/DefaultFaultRule; use AssignMessage instead.",
+          )
+      )
 
   for ref in sorted(referenced_policies):
     if ref not in defined_policies:

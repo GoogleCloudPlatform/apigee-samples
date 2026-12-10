@@ -487,6 +487,109 @@ class AftLintTest(unittest.TestCase):
       rules = self._rule_ids(aft_lint.lint_aft_template(tmpl, root))
       self.assertIn("SEC-010", rules)
 
+  def test_catches_duplicate_policy_sec003_scope_and_cross_feature_sec009(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp)
+      tmpl = _write(
+          root,
+          "multi/template.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: multi
+          type: template
+          proxyOperationMode:
+            value: MCP
+          features:
+            - features/auth.yaml
+            - features/mcp.yaml
+          endpoints:
+            - name: default
+              basePath: /v1/samples/multi
+              routes:
+                - name: NoRoute
+          """,
+      )
+      _write(
+          root,
+          "multi/features/auth.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: auth
+          type: feature
+          priority: 10
+          defaultEndpoint:
+            flows:
+              - name: PreFlow
+                mode: Request
+                steps:
+                  - name: VA-Key
+              - name: OtherFlow
+                mode: Request
+                steps:
+                  - name: RF-Unrelated
+          policies:
+            - name: VA-Key
+              type: VerifyAPIKey
+              content:
+                VerifyAPIKey:
+                  metadata:
+                    continueOnError: 'true'
+                    name: VA-Key
+            - name: RF-Unrelated
+              type: RaiseFault
+              content:
+                RaiseFault:
+                  metadata:
+                    name: RF-Unrelated
+            - name: AM-Dup
+              type: AssignMessage
+              content:
+                AssignMessage:
+                  metadata:
+                    name: AM-Dup
+          """,
+      )
+      _write(
+          root,
+          "multi/features/mcp.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: mcp
+          type: feature
+          priority: 20
+          defaultEndpoint:
+            flows:
+              - name: PreFlow
+                mode: Request
+                steps:
+                  - name: PP-Parse
+                  - name: AM-Dup
+          policies:
+            - name: PP-Parse
+              type: ParsePayload
+              content:
+                ParsePayload:
+                  metadata:
+                    name: PP-Parse
+            - name: AM-Dup
+              type: AssignMessage
+              content:
+                AssignMessage:
+                  metadata:
+                    name: AM-Dup
+          """,
+      )
+      findings = aft_lint.lint_aft_template(tmpl, root)
+      rules = self._rule_ids(findings)
+      self.assertIn("AFT-006", rules)
+      self.assertIn("SEC-009", rules)
+      sec003 = [f for f in findings if f.rule_id == "SEC-003"]
+      self.assertEqual(len(sec003), 1)
+      self.assertEqual(sec003[0].severity, "error")
+
   def test_xml_bundle_lint(self) -> None:
     with tempfile.TemporaryDirectory() as tmp:
       root = Path(tmp)
@@ -496,8 +599,14 @@ class AftLintTest(unittest.TestCase):
           """
           <ProxyEndpoint name="default">
             <PreFlow name="PreFlow">
-              <Request><Step><Name>Missing-Pol</Name></Step></Request>
+              <Request>
+                <Step><Name>Missing-Pol</Name></Step>
+                <Step><Name>VA-FailOpen</Name></Step>
+              </Request>
             </PreFlow>
+            <DefaultFaultRule name="dfr">
+              <Step><Name>RF-Bad</Name></Step>
+            </DefaultFaultRule>
             <HTTPProxyConnection><BasePath>/bad/path</BasePath></HTTPProxyConnection>
             <RouteRule name="default"><TargetEndpoint>missing</TargetEndpoint></RouteRule>
           </ProxyEndpoint>
@@ -505,12 +614,37 @@ class AftLintTest(unittest.TestCase):
       )
       _write(
           root,
+          "legacy/apiproxy/targets/backend.xml",
+          """
+          <TargetEndpoint name="backend">
+            <HTTPTargetConnection>
+              <URL>https://example.com</URL>
+              <SSLInfo>
+                <Enabled>true</Enabled>
+                <IgnoreValidationErrors>true</IgnoreValidationErrors>
+              </SSLInfo>
+            </HTTPTargetConnection>
+          </TargetEndpoint>
+          """,
+      )
+      _write(
+          root,
           "legacy/apiproxy/policies/Unused.xml",
           """<AssignMessage name="Unused"/>""",
       )
+      _write(
+          root,
+          "legacy/apiproxy/policies/VA-FailOpen.xml",
+          """<VerifyAPIKey name="VA-FailOpen" continueOnError="true"/>""",
+      )
+      _write(
+          root,
+          "legacy/apiproxy/policies/RF-Bad.xml",
+          """<RaiseFault name="RF-Bad"/>""",
+      )
       rules = self._rule_ids(aft_lint.lint_xml_bundle(root / "legacy" / "apiproxy", root))
-      for expected in ("EX-001", "PD001", "BN010", "BN005"):
-        self.assertIn(expected, rules)
+      for expected in ("EX-001", "PD001", "BN010", "BN005", "SEC-003", "SEC-007", "SEC-008"):
+        self.assertIn(expected, rules, f"Expected {expected} in {rules}")
 
 
 if __name__ == "__main__":

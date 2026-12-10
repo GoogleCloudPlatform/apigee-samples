@@ -47,7 +47,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Python docs dependencies
-        run: pip install --no-cache-dir mkdocs-material pyyaml
+        run: pip install --no-cache-dir -r tools/catalog/requirements-docs.txt
 
       - name: Validate metadata catalog and generated indexes
         run: python3 tools/catalog/build_catalog.py --check
@@ -62,6 +62,9 @@ jobs:
 
       - name: Run AFT YAML linter
         run: python3 tools/aft-lint/aft_lint.py --strict .
+
+      - name: Verify bundled aft_lint.py matches canonical copy
+        run: diff -q tools/aft-lint/aft_lint.py apigee-agent-skills/skills/apigee-proxy-review/scripts/aft_lint.py
 
       - name: Validate portable Apigee Agent Skills
         run: ./apigee-agent-skills/validate-skills.sh

@@ -17,7 +17,7 @@ schemaVersion: 1.0.0
 name: llm-sse-security
 displayName: LLM SSE Security
 type: feature
-description: Verifies API key and Vertex AI region, loads Model Armor config from KVM, strips upstream API key, screens streamed SSE text and function calls continuously with SanitizeModelResponse (ContinuousScan), and captures output token counts on verified events with DataCapture.
+description: Verifies API key and Vertex AI region, loads Model Armor config from KVM, strips upstream API key, screens streamed SSE text and function calls continuously with SanitizeModelResponse (ContinuousScan), and captures verified SSE event counts with DataCapture.
 defaultEndpoint:
   flows:
     - name: PreFlow

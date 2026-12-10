@@ -92,7 +92,7 @@ The repository includes `AGENTS.md`, `GEMINI.md`, and `.agents/` rules so suppor
     codex
     ```
 
-    Codex reads `AGENTS.md` automatically. Describe your target proxy requirements in plain language and ask Codex to validate generated templates with `python3 tools/aft-lint/aft_lint.py --strict`.
+    Codex reads `AGENTS.md` automatically. Describe your target proxy requirements in plain language and ask Codex to validate generated templates with `python3 tools/aft-lint/aft_lint.py --skip-ex001 --strict`.
 
 ## 3. Example Prompts by Practitioner Goal
 

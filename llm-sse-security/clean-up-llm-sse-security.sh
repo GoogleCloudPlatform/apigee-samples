@@ -44,7 +44,7 @@ KVM_NAME="llm-sse-security-config"
 DATA_COLLECTOR_NAME="dc_sse_verified_events"
 PRODUCT_NAME="llm-sse-security-product"
 DEV_MONIKER="llm-sse-security-developer"
-DEV_EMAIL="${DEV_MONIKER}@acme.com"
+DEV_EMAIL="${DEV_MONIKER}@example.com"
 APP_NAME="llm-sse-security-app"
 SA_EMAIL="${SERVICE_ACCOUNT_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 
@@ -106,6 +106,7 @@ curl -sS -X DELETE \
   -H "Authorization: Bearer $TOKEN" \
   "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/datacollectors/$DATA_COLLECTOR_NAME" >/dev/null 2>&1 || true
 
+# Remove runtime IAM roles (including legacy serviceAccountUser if present from older runs)
 for role in "roles/aiplatform.user" "roles/modelarmor.user" "roles/iam.serviceAccountUser"; do
   gcloud projects remove-iam-policy-binding "$PROJECT_ID" \
     --member="serviceAccount:${SA_EMAIL}" \

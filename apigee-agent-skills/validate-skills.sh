@@ -92,6 +92,12 @@ for skill in expected_skills:
 linter = skills_dir / "apigee-proxy-review" / "scripts" / "aft_lint.py"
 assert linter.is_file(), "Missing bundled apigee-proxy-review/scripts/aft_lint.py"
 
+canonical_linter = root.parent / "tools" / "aft-lint" / "aft_lint.py"
+if canonical_linter.is_file():
+    assert linter.read_bytes() == canonical_linter.read_bytes(), (
+        "Bundled apigee-proxy-review/scripts/aft_lint.py drifted from tools/aft-lint/aft_lint.py"
+    )
+
 with tempfile.TemporaryDirectory() as tmp:
     troot = Path(tmp)
     (troot / "features").mkdir(parents=True)

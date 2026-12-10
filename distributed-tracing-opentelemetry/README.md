@@ -23,6 +23,8 @@ Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics
 
 ## Prerequisites
 
+> **Shared environments:** `deploy-distributed-tracing-opentelemetry.sh` updates the environment-wide `traceConfig` on `$APIGEE_ENV` to use `OPEN_TELEMETRY_CLOUD_TRACE` (`OTLP` + `OTEL`, 5% baseline), and `clean-up-distributed-tracing-opentelemetry.sh` sets environment-wide trace sampling to `OFF` by default. If other proxies in `$APIGEE_ENV` depend on existing trace settings, run this sample in an isolated development environment or pass `KEEP_ENV_TRACE_CONFIG=true` during cleanup.
+
 1. [Provision Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) or Apigee Hybrid 1.15+ with external routing configured.
 2. Enable the Cloud Trace API (`cloudtrace.googleapis.com`) and Telemetry API (`telemetry.googleapis.com`) in your project (the deploy script enables them automatically if you have permission).
 3. Verify your Apigee service agent (`service-<PROJECT_NUMBER>@gcp-sa-apigee.iam.gserviceaccount.com`) has `roles/apigee.serviceAgent` (which includes `cloudtrace.traces.patch` and `telemetry.traces.write`), or grant `roles/telemetry.tracesWriter` and `roles/cloudtrace.agent` for custom runtime service accounts.

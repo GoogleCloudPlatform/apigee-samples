@@ -79,12 +79,13 @@ with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEF
         if item.filename == target_xml:
             text = data.decode("utf-8")
             if 'defaultFormat="OPENAI_CHAT_COMPLETIONS"' not in text:
-                text = text.replace(
+                new_text = text.replace(
                     "<ProxyOperationMode>LLM</ProxyOperationMode>",
                     '<ProxyOperationMode defaultFormat="OPENAI_CHAT_COMPLETIONS">LLM</ProxyOperationMode>',
                 )
-                data = text.encode("utf-8")
-                patched = True
+                if new_text != text:
+                    data = new_text.encode("utf-8")
+                    patched = True
         zout.writestr(item, data)
 print("true" if patched else "false")
 PY
