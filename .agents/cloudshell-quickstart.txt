@@ -1,0 +1,23 @@
+================================================================================
+Apigee Samples - Cloud Shell Quickstart
+================================================================================
+
+Option 1: Run any sample directly (1-command bash, zero Node.js required)
+  cd <sample-dir>
+  # Edit env.sh with your PROJECT, APIGEE_ENV, and APIGEE_HOST
+  source ./env.sh
+  ./deploy-*.sh
+  ./clean-up-*.sh
+
+Option 2: AI-assisted walkthrough in Cloud Shell (Antigravity CLI / Gemini CLI)
+  Recommended (Antigravity CLI, pre-installed in Cloud Shell):
+    agy
+    > Help me configure, deploy, test, and clean up <sample-dir>
+
+  Alternative (Gemini CLI, pre-installed in Cloud Shell):
+    gemini
+    > Help me configure, deploy, test, and clean up <sample-dir>
+
+  Also works with Claude Code, Cursor, and Codex via root AGENTS.md and
+  .agents/skills/apigee-sample-runner/SKILL.md.
+================================================================================
