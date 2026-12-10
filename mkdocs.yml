@@ -105,6 +105,5 @@ nav:
       - Developer Experience: lenses/dev-experience.md
       - Discovery & Agentic: lenses/discovery-agentic.md
       - Operations & Analytics: lenses/operations-analytics.md
-  - Quickstart & Tooling:
-      - AI-Assisted Quickstart: getting-started/ai-quickstart.md
-      - Ecosystem & Companion Repos: getting-started/ecosystem.md
+      - Ecosystem & Tooling: getting-started/ecosystem.md
+  - AI Quickstart: getting-started/ai-quickstart.md

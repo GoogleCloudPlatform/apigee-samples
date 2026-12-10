@@ -10,6 +10,7 @@ These rules apply to the root `README.md`, all `docs/` portal pages, every sampl
    - Do not use emojis, em-dashes, or en-dashes in public documentation.
    - Lead portal overview copy with customer outcomes and capabilities rather than internal test mechanics. Call sample verification scripts `tests` rather than repeating "smoke test" across public prose.
    - Keep platform compatibility notes scoped to each sample (`README.md` + `metadata.yaml`) and the Sample Explorer platform filter rather than repeating Apigee X vs. Hybrid disclaimers across the homepage or track intros.
+   - Write AI quickstart prompts in natural practitioner language (expressing desired capabilities such as OAuth 2.0 client credentials or per-tool MCP quotas) rather than requiring users to cite specific sample folder slugs or skill file paths.
    - Avoid casual filler (`Let's get started!`, `Congrats`, `Congratulations!`, `Yay!`). Use direct headings such as `## Quickstart with Cloud Shell`, `## Summary`, and `## Cleanup`.
 
 2. **Single source of truth for sample documentation:**
@@ -18,7 +19,7 @@ These rules apply to the root `README.md`, all `docs/` portal pages, every sampl
    - Never commit duplicate sample markdown pages under `docs/samples/` (only `docs/samples/index.md` belongs in Git).
 
 3. **Portal information architecture (Decide vs. Find):**
-   - Keep top navigation to 4 balanced tabs: `Overview`, `Samples`, `Guides`, and `Quickstart & Tooling`.
+   - Keep top navigation to 4 balanced tabs: `Overview`, `Samples`, `Guides` (including `Ecosystem & Tooling`), and `AI Quickstart`.
    - **Guides (`docs/lenses/*.md`)** focus on decision matrices, trade-offs, and best practices, linking directly to in-portal sample pages (`../samples/<id>.md`) and pre-filtered Sample Explorer views (`../../samples/?track=<lens>`). Do not duplicate full static catalog tables in Guide pages.
    - **Sample Explorer (`docs/samples/index.md`)** handles faceted filtering across all samples and opens cards inside the portal (`/samples/<id>/`), keeping `Open in Cloud Shell` and `View source on GitHub` in the rendered sample page header right beside prerequisites.
    - Serve `docs/llms.txt` and `docs/llms-full.txt` silently at the site root (referenced only in `AGENTS.md`, never as visible "Machine-Readable Index" sections on human pages).

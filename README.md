@@ -20,31 +20,20 @@ Browse the filterable catalog, quickstarts, and practitioner guides on the **[Ap
 
 ## Quickstart
 
-### Prerequisites
+Choose how you want to start:
 
-1. A Google Cloud project with [Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) or [Apigee Hybrid](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
-2. `gcloud`, `curl`, and `jq` installed (all pre-installed in Google Cloud Shell).
+1. **Try in Cloud Shell (zero local setup):** Open any sample on the [Docs Portal](https://googlecloudplatform.github.io/apigee-samples/samples/) and click **Open in Cloud Shell**, or launch the full repo directly:
 
-### Run any sample in 3 commands
+   [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_open_in_editor=README.md&cloudshell_print=.agents/cloudshell-quickstart.txt)
 
-```bash
-git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
-cd apigee-samples/spike-arrest
-# Edit env.sh with your PROJECT, APIGEE_ENV, and APIGEE_HOST
-source ./env.sh && ./deploy-spike-arrest.sh
-```
+2. **Build custom proxies with an AI coding assistant:** Follow the [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md) to describe the Apigee capabilities you need in plain language using Antigravity CLI (`agy`), Gemini CLI (`gemini`), Claude Code, Cursor, or Codex.
 
-Each deployment script verifies the deployed proxy and prints direct Google Cloud Console links to the Apigee Debug and Develop pages. Clean up when finished with `./clean-up-*.sh`.
+3. **Clone and run locally:** Every sample directory is self-contained (declarative config, `env.sh`, deploy, test, and cleanup scripts) and runs with `gcloud`, `curl`, and `jq` against a Google Cloud project with [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
 
-### Open in Cloud Shell
+## Portable Skills & Contributing
 
-[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_open_in_editor=README.md&cloudshell_print=.agents/cloudshell-quickstart.txt)
-
-## Using with AI Coding Assistants
-
-- **Interactive quickstart:** Follow the [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md) to run or customize samples with Antigravity CLI (`agy`), Gemini CLI (`gemini`), Claude Code, Cursor, or Codex.
-- **Portable Apigee Skills:** Install [`apigee-agent-skills/`](apigee-agent-skills/README.md) to bring 7 Apigee proxy engineering and review skills into your own repositories.
-- **Contributors:** See [CONTRIBUTING.md](./CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and `python3 tools/aft-lint/aft_lint.py --strict .` for repository validation workflows.
+- **Install Apigee Agent Skills in your own repos:** Copy the 7 standalone skills from [`apigee-agent-skills/`](apigee-agent-skills/README.md) into any workspace.
+- **Contribute or validate samples:** See [CONTRIBUTING.md](./CONTRIBUTING.md), [AGENTS.md](AGENTS.md), `python3 tools/aft-lint/aft_lint.py --strict .`, and `python3 tools/catalog/check_docs_quality.py`.
 
 ## Companion Repositories
 

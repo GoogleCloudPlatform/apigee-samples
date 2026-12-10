@@ -37,6 +37,75 @@ Explore ready-to-run configuration examples covering API security, AI Gateway an
 
 ---
 
+## Three Ways to Start
+
+<div class="grid cards" markdown>
+
+-   **1. Try in Cloud Shell (Zero Setup)**
+
+    ---
+
+    Pick any capability in the Sample Explorer and click **Open in Cloud Shell** to launch an interactive, step-by-step walkthrough in your browser with `gcloud`, `curl`, and `jq` pre-installed.
+
+    [Open Sample Explorer](samples/index.md)
+
+-   **2. Build Custom Proxies with AI**
+
+    ---
+
+    Describe the API or AI Gateway behavior you need in plain language using Antigravity CLI, Gemini CLI, Claude Code, Cursor, or Codex. Your assistant discovers verified samples and applies Apigee Agent Skills automatically.
+
+    [AI-Assisted Quickstart](getting-started/ai-quickstart.md)
+
+-   **3. Clone & Customize Locally**
+
+    ---
+
+    Every sample is a self-contained directory with declarative config, `env.sh`, deployment, tests, and cleanup scripts so you can inspect, adapt, and tear down resources cleanly.
+
+    [Browse on GitHub](https://github.com/GoogleCloudPlatform/apigee-samples)
+
+</div>
+
+## Modern Apigee at a Glance
+
+Modern samples author proxies as concise, declarative **Apigee Feature Templates** (YAML) and deploy natively with `gcloud apigee`, without proprietary build tools or verbose boilerplate:
+
+=== "Declarative Proxy (template.yaml)"
+
+    ```yaml
+    gateway: apigee
+    schemaVersion: 1.0.0
+    name: my-api-proxy
+    type: template
+    features:
+      - features/rate-limiting.yaml
+    endpoints:
+      - name: default
+        basePath: /v1/orders
+        routes:
+          - name: default
+            target: orders-backend
+    ```
+
+=== "Deploy with gcloud"
+
+    ```bash
+    # Import a declarative AFT YAML template directly into Apigee
+    gcloud apigee apis import my-api-proxy \
+      --from-template=template.yaml \
+      --organization="$PROJECT"
+
+    # Deploy the imported revision to an environment
+    gcloud apigee apis deploy 1 \
+      --api=my-api-proxy \
+      --environment="$APIGEE_ENV" \
+      --organization="$PROJECT" \
+      --override
+    ```
+
+---
+
 ## What You Can Build Here
 
 <div class="grid cards" markdown>
@@ -66,26 +135,6 @@ Explore ready-to-run configuration examples covering API security, AI Gateway an
     Catalog REST APIs, MCP tool servers, and agent skills in Apigee API hub, connect AWS and Azure gateways, and equip coding assistants with portable `agentskills.io` Apigee skills.
 
 </div>
-
----
-
-## Try a Sample in 3 Steps
-
-Every sample is self-contained and runs with `gcloud`, `curl`, and `jq` (all pre-installed in Google Cloud Shell):
-
-```bash
-# 1. Clone the repository and open a sample
-git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
-cd apigee-samples/spike-arrest
-
-# 2. Configure your project, environment, and hostname
-source ./env.sh
-
-# 3. Deploy and test
-./deploy-spike-arrest.sh
-```
-
-Clean up deployed resources anytime with `./clean-up-spike-arrest.sh`.
 
 ---
 

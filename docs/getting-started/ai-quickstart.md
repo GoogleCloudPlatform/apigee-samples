@@ -1,16 +1,21 @@
+---
+hide:
+  - navigation
+---
+
 <!-- cspell:ignore agentskills agy aftlint apihub batchCompute guardrails mcpTool PostClientFlow -->
 # AI-Assisted Quickstart
 
-Use your preferred AI coding assistant in Google Cloud Shell or your local IDE to go beyond running individual examples: combine live-verified **functional references** from this repository with the portable **Apigee Agent Skills** in [`apigee-agent-skills`](../samples/apigee-agent-skills.md) to synthesize, harden, migrate, and verify custom Apigee proxies.
+Use your preferred AI coding assistant in Google Cloud Shell or your local IDE to go beyond running individual examples: describe the API or AI Gateway capabilities you need in plain language, and let your assistant draw from live-verified **functional references** and portable **Apigee Agent Skills** to build, harden, migrate, and test custom Apigee proxies.
 
 ## How Functional References and Skills Work Together
 
-Rather than forcing every proxy into rigid composable templates, this repository separates two complementary building blocks:
+Rather than forcing every proxy into rigid composable templates, this repository pairs two complementary building blocks:
 
-- **Live-verified functional references ([Sample Explorer](../samples/index.md)):** Each sample isolates one Apigee capability (such as OAuth 2.0 scopes, `PromptTokenLimit`, `ParsePayload` MCP governance, or `PostClientFlow` Cloud Logging) with working AFT YAML, API Product JSON, and runnable tests.
-- **Portable Apigee Agent Skills ([`apigee-agent-skills`](../samples/apigee-agent-skills.md)):** 7 `agentskills.io` skills encoding Apigee runtime security, performance, AFT YAML conventions, AI Gateway and MCP patterns, API hub workflows, and automated linting (`aft_lint.py`).
+- **Live-verified functional references ([Sample Explorer](../samples/index.md)):** Each sample isolates one Apigee capability (such as OAuth 2.0 client credentials and scopes, prompt token limits, MCP tool governance, or asynchronous Cloud Logging) with working configuration, API Product definitions, and runnable tests.
+- **Portable Apigee Agent Skills ([`apigee-agent-skills`](../samples/apigee-agent-skills.md)):** 7 `agentskills.io` skills encoding Apigee runtime security, performance, AFT YAML conventions, AI Gateway and MCP patterns, API hub workflows, and offline linting (`aft_lint.py`).
 
-When you point a coding assistant at 2 to 3 relevant reference samples plus the skills pack, the assistant uses the samples as verified syntax baselines and applies the skills to compose a bespoke proxy tailored to your endpoints, auth model, and governance boundaries.
+You do not need to memorize sample folder names or policy XML syntax. When you ask your coding assistant for a capability in plain language, it uses `AGENTS.md`, the catalog metadata, and the Apigee Agent Skills to locate the relevant reference samples, apply security and performance best practices, validate locally, and generate runnable deployment and test scripts.
 
 ## 1. Open in Cloud Shell
 
@@ -34,12 +39,11 @@ The repository includes `AGENTS.md`, `GEMINI.md`, and `.agents/` rules so suppor
     Example prompt:
 
     ```text
-    Using oauth-client-credentials, llm-proxy-mode-and-prompt-limits, and cloud-logging as
-    functional references along with the skills in apigee-agent-skills/skills/, build a new
-    AFT YAML proxy for my Vertex AI chat endpoint. Require OAuth 2.0 scope "ai:chat", enforce
-    a 400-token PromptTokenLimit and per-user LLMTokenQuota with OpenAI-formatted LLMResponse
-    errors, invoke a shared security FlowCallout for org-wide guardrails, and log token usage
-    in PostClientFlow. Validate with aft_lint.py --strict and write curl/jq tests.
+    Build a declarative Apigee proxy for my Vertex AI chat endpoint that authenticates callers
+    with OAuth 2.0 client credentials and an "ai:chat" scope, enforces prompt burst protection
+    and per-user token limits with OpenAI-formatted error responses, keeps organization-wide
+    security checks in a Shared Flow, and logs token usage asynchronously to Cloud Logging.
+    Validate the proxy locally and include deployment, test, and cleanup scripts.
     ```
 
 === "Gemini CLI"
@@ -54,11 +58,10 @@ The repository includes `AGENTS.md`, `GEMINI.md`, and `.agents/` rules so suppor
     Example prompt:
 
     ```text
-    Use mcp-proxy-governance and apihub-mcp-and-skills-registry as baselines together with
-    apigee-agent-skills/skills/apigee-ai-gateway and apigee-apihub-integration. Create an
-    AFT YAML MCP proxy for my inventory MCP server with read-only vs. admin API Products,
-    automatic tools/list filtering, independent per-tool quotas, and an API hub registration
-    script with mcpTool schemas. Lint with aft_lint.py --strict before deploying to dev.
+    Help me expose our internal inventory MCP server through Apigee with separate read-only
+    and admin API Product tiers, automatic tools/list filtering, independent per-tool rate
+    limits, and an Apigee API hub registration script with MCP tool schemas. Validate the
+    proxy configuration locally before deploying to my dev environment.
     ```
 
 === "Claude Code"
@@ -71,17 +74,16 @@ The repository includes `AGENTS.md`, `GEMINI.md`, and `.agents/` rules so suppor
     Example prompt:
 
     ```text
-    Read AGENTS.md and apigee-agent-skills/skills/apigee-proxy-review/SKILL.md. Audit my
-    existing Apigee proxy against apigee-security-engineering and apigee-performance-engineering,
-    fix any Content-Type bypasses, fault leaks, or Rhino JS anti-patterns, and verify with
-    python3 tools/aft-lint/aft_lint.py --strict --include-xml.
+    Audit my existing Apigee proxy in ./my-proxy for runtime security and performance issues
+    (including Content-Type bypasses, fault header leaks, and slow JavaScript policies),
+    patch what you find without breaking existing routes, and verify everything locally.
     ```
 
 === "Cursor"
 
     Open the cloned `apigee-samples` directory in Cursor. Cursor discovers `AGENTS.md` and `.agents/rules/` automatically in chat and composer sessions.
 
-    Reference `apigee-agent-skills/skills/` alongside 2 to 3 samples from the [Sample Explorer](../samples/index.md) when prompting Composer to scaffold or migrate a proxy.
+    Describe the API security, AI Gateway, MCP, or migration outcome you want in Composer, and Cursor will locate matching reference samples and Apigee Agent Skills automatically.
 
 === "Codex"
 
@@ -90,27 +92,25 @@ The repository includes `AGENTS.md`, `GEMINI.md`, and `.agents/` rules so suppor
     codex
     ```
 
-    Codex reads `AGENTS.md` automatically. Point it at reference samples plus `apigee-agent-skills/skills/` and have it verify generated templates with `python3 tools/aft-lint/aft_lint.py --strict`.
+    Codex reads `AGENTS.md` automatically. Describe your target proxy requirements in plain language and ask Codex to validate generated templates with `python3 tools/aft-lint/aft_lint.py --strict`.
 
 ## 3. Example Prompts by Practitioner Goal
 
-Adapt these prompts to your own Apigee organization, backends, and security requirements:
+Adapt these natural-language prompts to your own Apigee organization, backends, and security requirements:
 
 === "AI Gateway Synthesis"
 
-    **Goal:** Combine OAuth scopes, prompt burst limits, per-user token budgets, Model Armor screening, and asynchronous telemetry into one bespoke proxy.
+    **Goal:** Combine OAuth 2.0 scopes, Model Armor screening, token budgets, and asynchronous telemetry into one bespoke proxy.
 
     ```text
-    Use oauth-client-credentials, llm-proxy-mode-and-prompt-limits, llm-security-v2, and
-    cloud-logging as functional references, following apigee-agent-skills/skills/.
-    Author a single AFT YAML proxy targeting Vertex AI that:
-    1. Enforces OAuth 2.0 bearer tokens with scope "llm:invoke".
-    2. Screens prompts and responses with native Model Armor policies.
-    3. Applies a 500-token PromptTokenLimit and per-user LLMTokenQuota keyed on x-user-id,
-       returning OpenAI-compatible LLMResponse JSON on 401 and 429 faults.
-    4. Logs structured latency and token counts asynchronously in PostClientFlow.
-    Keep organization-wide baseline security checks in a Shared Flow via FlowCallout,
-    validate with aft_lint.py --strict, and generate deploy, test, and cleanup scripts.
+    Author a declarative Apigee YAML proxy targeting Vertex AI that:
+    1. Authenticates callers with OAuth 2.0 client credentials and requires the "llm:invoke" scope.
+    2. Screens inbound prompts and model responses with Model Armor.
+    3. Enforces a 500-token prompt burst limit and a per-user token quota keyed on x-user-id,
+       returning OpenAI-compatible JSON errors on 401 and 429 responses.
+    4. Writes structured latency and token counts asynchronously to Google Cloud Logging.
+    Keep organization-wide baseline security guardrails in a Shared Flow, validate the proxy
+    offline, and generate deployment, verification test, and cleanup scripts.
     ```
 
 === "MCP Governance & API hub"
@@ -118,15 +118,14 @@ Adapt these prompts to your own Apigee organization, backends, and security requ
     **Goal:** Front an internal MCP tool server with tiered access control and publish it for agent discovery.
 
     ```text
-    Using mcp-proxy-governance and apihub-mcp-and-skills-registry as verified references
-    with apigee-agent-skills/skills/, build a proxy and API hub onboarding workflow for our
-    internal billing MCP server:
-    1. Parse JSON-RPC 2.0 MCP tool invocations with ParsePayload.
-    2. Define two API Products (analyst: read-only tools at 20 req/min; finance-admin:
-       includes refund tool at 2 req/min) relying on automatic tools/list filtering.
-    3. Register the server in Apigee API hub as apiStyle=mcp-api with native mcpTool
-       operations and safety annotations (readOnlyHint, destructiveHint).
-    Verify all proxy YAML with aft_lint.py --strict and generate end-to-end tests.
+    Help me govern our internal billing MCP server behind Apigee and register it in API hub:
+    1. Parse JSON-RPC 2.0 MCP tool invocations at the proxy layer.
+    2. Configure two API Product tiers: an analyst tier limited to read-only tools at 20 req/min,
+       and a finance-admin tier that adds the refund tool at 2 req/min, filtering unauthorized
+       tools out of tools/list automatically.
+    3. Register the MCP server and its tool schemas (including readOnly and destructive safety
+       annotations) in Apigee API hub for discovery.
+    Validate the proxy configuration locally and include end-to-end verification tests.
     ```
 
 === "Security Audit & Hardening"
@@ -134,14 +133,12 @@ Adapt these prompts to your own Apigee organization, backends, and security requ
     **Goal:** Review an existing proxy against Apigee runtime security and Advanced API Security baselines.
 
     ```text
-    Follow apigee-agent-skills/skills/apigee-proxy-review and apigee-security-engineering,
-    using threat-protection and advanced-api-security-actions-and-risk as references:
-    1. Run aft_lint.py --strict --include-xml on ./my-proxy and perform a semantic review for
-       Content-Type bypasses, JSON duplicate-key differentials, unchecked dynamic target URLs,
-       and DefaultFaultRule header leaks.
-    2. Patch the findings cleanly without breaking existing basePaths or contracts.
-    3. Draft a Risk Assessment v2 custom profile and batchCompute verification script to score
-       the hardened proxy in my dev environment.
+    Audit my Apigee proxy in ./my-proxy for security and performance issues:
+    1. Run offline static checks and review the flows for Content-Type bypasses, JSON
+       duplicate-key differentials, unchecked dynamic target URLs, and error header leaks.
+    2. Patch the findings cleanly without breaking existing basePaths or API contracts.
+    3. Create a custom Advanced API Security Risk Assessment v2 profile and scoring script
+       so I can evaluate the hardened proxy in my dev environment.
     ```
 
 === "Legacy XML to AFT YAML Migration"
@@ -149,25 +146,24 @@ Adapt these prompts to your own Apigee organization, backends, and security requ
     **Goal:** Modernize an existing XML proxy bundle and Maven pipeline to AFT YAML and `gcloud`.
 
     ```text
-    Use deploy-apigee-proxy-yaml and apigee-agent-skills/skills/apigee-aft-authoring as
-    references to migrate ./legacy-xml-proxy to Apigee Feature Templates (template.yaml +
-    features/*.yaml):
-    1. Preserve the existing basePath, routes, and API Product contract.
-    2. Replace Rhino JS payload extraction with AssignMessage MessageTemplate functions where
-       possible, and keep any Shared Flow dependencies referenced via FlowCallout.
-    3. Generate a Cloud Build pipeline using gcloud apigee apis import --from-template and
-       deploy, plus curl/jq verification tests.
-    4. Validate with aft_lint.py --strict.
+    Migrate my legacy XML proxy in ./legacy-proxy to declarative Apigee Feature Templates
+    (YAML) while preserving its existing basePath, routes, and API Product contract:
+    1. Replace custom JavaScript payload extraction with native policies or MessageTemplates
+       where possible, and keep any Shared Flow dependencies invoked cleanly.
+    2. Generate a Cloud Build CI/CD pipeline using native gcloud apigee import and deploy
+       commands along with bash curl/jq verification tests.
+    3. Validate the migrated template offline before deployment.
     ```
 
-=== "Run & Trace an Existing Sample"
+=== "Explore an Existing Pattern"
 
-    **Goal:** Try out any existing sample interactively in Cloud Shell before building your own.
+    **Goal:** Try out any capability in this repository interactively in Cloud Shell before building your own.
 
     ```text
-    Help me configure env.sh for mcp-proxy-governance using my current gcloud project and
-    Apigee dev environment, deploy it, run the tests, walk me through the Apigee Debug
-    trace for tools/list filtering, and clean up all created resources afterward.
+    Find the sample in this repository for governing MCP tools with per-tool quotas, help me
+    configure it for my current Google Cloud project and Apigee dev environment, deploy and
+    test it, walk me through the Apigee Debug trace for tools/list filtering, and clean up
+    all created resources afterward.
     ```
 
 ## 4. Install Portable Apigee Agent Skills in Your Own Projects
@@ -183,7 +179,7 @@ cp -R apigee-agent-skills/skills/* /path/to/your-repo/.agents/skills/
 
 When building a bespoke proxy with AI assistance:
 
-1. **Select 2 to 3 functional references:** Use the [Sample Explorer](../samples/index.md) or [Guides](../lenses/security.md) to identify verified baselines covering each capability you need.
+1. **Describe the capabilities you need:** State your auth model, traffic or AI controls, telemetry, and backend requirements in plain language; your assistant maps them to verified reference samples in the catalog.
 2. **Apply the right reuse boundary:** Place non-bypassable organization-wide guardrails in **Shared Flows + Flow Hooks**, and proxy-specific mediation in **AFT YAML templates** (invoking Shared Flows via `FlowCallout` where needed).
 3. **Validate locally before deploying:** Run `python3 tools/aft-lint/aft_lint.py --strict <proxy-dir>` (add `--skip-ex001` in repositories with custom basePath conventions).
 4. **Verify live and trace:** Deploy to a development environment, run positive and negative `curl`/`jq` tests, inspect the Apigee Debug session, and clean up temporary test resources.
