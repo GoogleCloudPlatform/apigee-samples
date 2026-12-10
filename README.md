@@ -1,55 +1,106 @@
-<!-- cspell:ignore agy aftlint apihub guardrails -->
-# Apigee Samples
+<!-- cspell:ignore agentskills agy aftlint apihub guardrails opentelemetry PostClientFlow -->
+# <img src="docs/img/Apigee-512-color.png" alt="Apigee Logo" width="40" style="vertical-align: middle; margin-right: 8px;" /> Apigee Samples
 
-Ready-to-run configuration examples for [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) covering API security, AI Gateway and LLM governance, MCP tool controls, API hub discovery, and CI/CD automation.
+[![Documentation](https://img.shields.io/badge/docs-GitHub_Pages-blue.svg)](https://googlecloudplatform.github.io/apigee-samples/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.txt)
 
-Each sample isolates a focused capability with self-contained deployment, test, and cleanup scripts so you can deploy and explore patterns in minutes.
+Ready-to-run configuration examples for **[Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee)** covering API security, AI Gateway and LLM governance, Model Context Protocol (MCP) tool controls, API hub discovery, observability, and CI/CD automation. Every sample is self-contained so you can deploy, trace, test, and tear down individual capabilities in minutes, or pair them with portable **Apigee Agent Skills** so your AI coding assistant builds custom proxies with you.
 
-## Documentation Portal & Sample Explorer
+Full documentation and the interactive Sample Explorer are available at **[https://googlecloudplatform.github.io/apigee-samples/](https://googlecloudplatform.github.io/apigee-samples/)**.
 
-Browse the filterable catalog, quickstarts, and practitioner guides on the **[Apigee Samples Docs Portal](https://googlecloudplatform.github.io/apigee-samples/)**, or jump directly into a track:
+---
 
-| Practitioner Track | Focus Areas | Guide |
+## Core Concept: Working Samples + Agent Skills
+
+Rather than bundling everything into a monolithic template, each directory isolates one Apigee capability using declarative **Apigee Feature Templates (YAML)** and `gcloud` (with standard XML bundles preserved where required, such as Shared Flows and Java callouts):
+
+| Focus Area | Capabilities Covered | Representative Samples | Guide |
+| :--- | :--- | :--- | :--- |
+| **Security** | OAuth 2.0 scopes, external IdP JWTs, CORS, Cloud DLP redaction, threat protection, Model Armor, mTLS, Advanced API Security | [`oauth-client-credentials`](oauth-client-credentials/), [`llm-security-v2`](llm-security-v2/), [`advanced-api-security-actions-and-risk`](advanced-api-security-actions-and-risk/) | [Security Guide](docs/lenses/security.md) |
+| **AI Gateway & Agents** | Native LLM proxy mode, prompt burst limits, per-user token quotas, semantic caching, multi-provider routing, SSE guardrails, MCP tool governance | [`llm-proxy-mode-and-prompt-limits`](llm-proxy-mode-and-prompt-limits/), [`llm-sse-security`](llm-sse-security/), [`mcp-proxy-governance`](mcp-proxy-governance/) | [AI Gateway & Agents Guide](docs/lenses/ai-gateway.md) |
+| **API Hub & Discovery** | API hub cataloging, MCP and skills registry, integrated developer portals, AWS/Azure multi-gateway plugins | [`apihub-mcp-and-skills-registry`](apihub-mcp-and-skills-registry/), [`apihub-portal-publish`](apihub-portal-publish/), [`apihub-plugins`](apihub-plugins/README.md) | [API Hub & Discovery Guide](docs/lenses/api-hub-discovery.md) |
+| **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT boundaries, offline linting, portable Agent Skills | [`deploy-apigee-proxy-yaml`](deploy-apigee-proxy-yaml/), [`apigee-agent-skills`](apigee-agent-skills/README.md), [`java-callout`](java-callout/) | [Developer Experience Guide](docs/lenses/dev-experience.md) |
+| **Performance & Operations** | Caching, spike arrest, gRPC, WebSockets, OpenTelemetry Cloud Trace, async `PostClientFlow` logging, SSE telemetry, shadow mirroring | [`distributed-tracing-opentelemetry`](distributed-tracing-opentelemetry/), [`cloud-logging`](cloud-logging/), [`traffic-mirroring-sharedflow`](traffic-mirroring-sharedflow/) | [Performance & Operations Guide](docs/lenses/performance-operations.md) |
+
+---
+
+## Quickstart (5 Minutes)
+
+> **Prerequisites:** A Google Cloud project with [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured, plus `gcloud`, `curl`, and `jq` (all pre-installed in Google Cloud Shell).
+
+### 1. Launch in Cloud Shell (Zero Local Setup)
+
+Open the repository directly in Cloud Shell or browse individual walkthroughs in the [Sample Explorer](https://googlecloudplatform.github.io/apigee-samples/samples/):
+
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_open_in_editor=README.md&cloudshell_print=.agents/cloudshell-quickstart.txt)
+
+### 2. Author Declaratively and Deploy with `gcloud`
+
+Modern samples define proxies as concise AFT YAML templates and deploy directly with the `gcloud` CLI:
+
+```yaml
+# template.yaml
+gateway: apigee
+schemaVersion: 1.0.0
+name: my-api-proxy
+type: template
+features:
+  - features/rate-limiting.yaml
+endpoints:
+  - name: default
+    basePath: /v1/orders
+    routes:
+      - name: default
+        target: orders-backend
+```
+
+```bash
+# 1. Run any sample end to end (configure env.sh, deploy, test, and clean up)
+cd spike-arrest
+source ./env.sh
+./deploy-spike-arrest.sh
+./clean-up-spike-arrest.sh
+
+# 2. Or import and deploy your own AFT YAML proxy directly with gcloud
+gcloud apigee apis import my-api-proxy \
+  --from-template=template.yaml \
+  --organization="$PROJECT"
+
+gcloud apigee apis deploy 1 \
+  --api=my-api-proxy \
+  --environment="$APIGEE_ENV" \
+  --organization="$PROJECT" \
+  --override
+```
+
+### 3. Build Custom Proxies with Your AI Coding Assistant
+
+This repository includes `AGENTS.md`, `GEMINI.md`, and 7 portable `agentskills.io` skills under [`apigee-agent-skills/`](apigee-agent-skills/README.md). Launch your assistant from the repo root (Antigravity CLI `agy` and Gemini CLI `gemini` are pre-installed in Cloud Shell, alongside Claude Code, Cursor, and Codex):
+
+```bash
+cd apigee-samples
+agy      # or: gemini / claude / codex
+```
+
+Describe the API, LLM, or MCP controls you need in plain language (see example prompts in the [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md)), or copy `apigee-agent-skills/skills/` into your own application repositories.
+
+---
+
+## Documentation Navigation
+
+The documentation portal is organized into four task-oriented sections:
+
+| Section | Pages & Guides | What You Will Find |
 | :--- | :--- | :--- |
-| **Getting Started** | Interactive Sample Explorer, AI-Assisted Quickstart, companion repos | [Overview](docs/index.md) · [Sample Explorer](docs/samples/index.md) |
-| **Security** | OAuth 2.0, JWT, external IdP, CORS, DLP, threat protection, Model Armor, mTLS, Advanced API Security | [Security](docs/lenses/security.md) |
-| **AI Gateway & Agents** | LLM proxy mode, prompt and token quotas, semantic cache, routing, circuit breaking, SSE guardrails, MCP | [AI Gateway & Agents](docs/lenses/ai-gateway.md) |
-| **API Hub & Discovery** | API hub cataloging, MCP and skills registry, developer portals, AWS/Azure multi-gateway plugins | [API Hub & Discovery](docs/lenses/api-hub-discovery.md) |
-| **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT, Apigee Agent Skills | [Developer Experience](docs/lenses/dev-experience.md) |
-| **Performance & Operations** | Caching, spike arrest, gRPC, WebSockets, OpenTelemetry tracing, Cloud Logging, SSE telemetry, traffic mirroring, monitoring | [Performance & Operations](docs/lenses/performance-operations.md) |
+| **1. Getting Started** | - [Portal Overview](docs/index.md)<br>- [Interactive Sample Explorer](docs/samples/index.md)<br>- [Ecosystem & Tooling](docs/getting-started/ecosystem.md) | Filterable catalog by policy, format, and Apigee X / Hybrid support, plus tool selection across `gcloud`, `apigeecli`, `apigee-go-gen`, and Terraform. |
+| **2. Practitioner Guides** | - [Security](docs/lenses/security.md)<br>- [AI Gateway & Agents](docs/lenses/ai-gateway.md)<br>- [API Hub & Discovery](docs/lenses/api-hub-discovery.md)<br>- [Developer Experience](docs/lenses/dev-experience.md)<br>- [Performance & Operations](docs/lenses/performance-operations.md) | Decision matrices, runtime trade-offs, Shared Flows vs. AFT boundaries, and direct links to working samples. |
+| **3. AI-Assisted Workflows** | - [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md)<br>- [Portable Apigee Agent Skills](apigee-agent-skills/README.md)<br>- [Repository Agent Guide (`AGENTS.md`)](AGENTS.md) | Practitioner prompts for proxy synthesis, MCP governance, security hardening, and XML-to-AFT migration, plus installable skills for external repos. |
+| **4. Tooling & Community** | - [AFT YAML Linter (`tools/aft-lint`)](tools/aft-lint/aft_lint.py)<br>- [Contributing Guidelines](CONTRIBUTING.md)<br>- [Apigee Documentation](https://cloud.google.com/apigee/docs)<br>- [Apigee Accelerator Video Playlist](https://goo.gle/ApigeeAcceleratorSeries)<br>- [Apigee Community Forum](https://www.googlecloudcommunity.com/gc/Apigee/bd-p/cloud-apigee) | Offline static validation (`python3 tools/aft-lint/aft_lint.py --strict .`), PR guidelines, official docs, video walkthroughs, and community forum. |
 
-## Quickstart
-
-Choose how you want to start:
-
-1. **Try in Cloud Shell (zero local setup):** Open any sample on the [Docs Portal](https://googlecloudplatform.github.io/apigee-samples/samples/) and click **Open in Cloud Shell**, or launch the full repo directly:
-
-   [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_open_in_editor=README.md&cloudshell_print=.agents/cloudshell-quickstart.txt)
-
-2. **Build custom proxies with an AI coding assistant:** Follow the [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md) to describe the Apigee capabilities you need in plain language using Antigravity CLI (`agy`), Gemini CLI (`gemini`), Claude Code, Cursor, or Codex.
-
-3. **Clone and run locally:** Every sample directory is self-contained and runs with `gcloud`, `curl`, and `jq` against a Google Cloud project with [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
-
-## Portable Skills & Contributing
-
-- **Install Apigee Agent Skills in your own repos:** Copy the 7 standalone skills from [`apigee-agent-skills/`](apigee-agent-skills/README.md) into any workspace.
-- **Contribute or validate samples:** See [CONTRIBUTING.md](./CONTRIBUTING.md), [AGENTS.md](AGENTS.md), `python3 tools/aft-lint/aft_lint.py --strict .`, and `python3 tools/catalog/check_docs_quality.py`.
-
-## Companion Repositories
-
-For Terraform landing zones, Apigee Hybrid cluster/Helm operations, and full multi-service architectures, see the [Ecosystem & Companion Repositories](docs/getting-started/ecosystem.md) guide.
-
-## Resources
-
-- [Apigee Documentation](https://cloud.google.com/apigee/docs)
-- [Apigee Accelerator Video Playlist](https://goo.gle/ApigeeAcceleratorSeries)
-- [Google Cloud Community - Apigee Forum](https://www.googlecloudcommunity.com/gc/Apigee/bd-p/cloud-apigee)
-- [Contributing Guidelines](./CONTRIBUTING.md)
+---
 
 ## License
 
-All solutions within this repository are provided under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license. See [LICENSE.txt](./LICENSE.txt) for details.
+All solutions within this repository are provided under the **Apache License, Version 2.0**. See [LICENSE.txt](LICENSE.txt) or [https://www.apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0) for details.
 
-## Not Google Product Clause
-
-This is not an officially supported Google product, nor is it part of an official Google product.
+> **Disclaimer:** This is not an officially supported Google product, nor is it part of an official Google product.

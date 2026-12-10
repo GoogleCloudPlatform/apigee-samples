@@ -44,7 +44,7 @@ Guides for centralizing API and agent catalogs in Apigee API hub, publishing int
 <!-- BEGIN TRACK CTA: api-hub-discovery -->
 <div class="apigee-track-cta">
   <div>
-    <strong>Explore all 8 API Hub & Discovery samples</strong>
+    <strong>Explore all 7 API Hub & Discovery samples</strong>
     <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=api-hub-discovery">Open API Hub & Discovery in Sample Explorer</a>

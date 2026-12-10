@@ -1,18 +1,6 @@
 # GoogleCloudPlatform/apigee-samples - Full Active Reference Index
 
-Total active samples: 53
-
-## adk-auto-insurance-agent (ADK Auto Insurance Agent)
-- Path: `adk-auto-insurance-agent`
-- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent
-- Lenses: ai-gateway, api-hub-discovery
-- Format: xml-proxy | Scope: multi-service
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI.)
-- Summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
-- Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
-- Deploy script: `deploy-adk-auto-insurance-agent.sh`
-- Smoke test: `none`
-- Cleanup script: `cleanup-adk-auto-insurance-agent.sh`
+Total active samples: 52
 
 ## advanced-api-security-actions-and-risk (Advanced API Security Actions and Risk Assessment v2)
 - Path: `advanced-api-security-actions-and-risk`

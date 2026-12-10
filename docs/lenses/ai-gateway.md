@@ -25,7 +25,7 @@ Decision guide and runtime patterns for governing LLMs and AI agents with Apigee
 <!-- BEGIN TRACK CTA: ai-gateway -->
 <div class="apigee-track-cta">
   <div>
-    <strong>Explore all 16 AI Gateway & Agents samples</strong>
+    <strong>Explore all 15 AI Gateway & Agents samples</strong>
     <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=ai-gateway">Open AI Gateway & Agents in Sample Explorer</a>

@@ -1,4 +1,7 @@
+<!-- cspell:ignore apihub -->
 # Auto Insurance Agent APIs
+
+> **Deprecation notice:** This sample is deprecated because its companion agent in `google/adk-samples` is no longer available. For agent tool discovery and governance with Apigee, use [apihub-mcp-and-skills-registry](../apihub-mcp-and-skills-registry/) and [mcp-proxy-governance](../mcp-proxy-governance/).
 
 This sample provides a set of APIs designed to act as tools for an [AI agent](https://cloud.google.com/discover/what-are-ai-agents) for auto insurance.
 

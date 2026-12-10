@@ -1,8 +1,8 @@
 {
   "version": 1,
   "total_samples": 58,
-  "active_samples": 53,
-  "deprecated_samples": 5,
+  "active_samples": 52,
+  "deprecated_samples": 6,
   "lenses": {
     "security": {
       "title": "Security",
@@ -26,44 +26,6 @@
     }
   },
   "samples": [
-    {
-      "id": "adk-auto-insurance-agent",
-      "path": "adk-auto-insurance-agent",
-      "title": "ADK Auto Insurance Agent",
-      "summary": "Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.",
-      "status": "active",
-      "superseded_by": null,
-      "scope": "multi-service",
-      "lenses": [
-        "ai-gateway",
-        "api-hub-discovery"
-      ],
-      "platforms": {
-        "apigee_x": true,
-        "apigee_hybrid": true,
-        "min_hybrid_version": null,
-        "compatibility_note": "Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI."
-      },
-      "format": "xml-proxy",
-      "submodules": [
-        "api-hub",
-        "ai-gateway"
-      ],
-      "policies": [
-        "AssignMessage",
-        "CORS",
-        "ExtractVariables",
-        "Javascript",
-        "VerifyAPIKey"
-      ],
-      "deploy_script": "deploy-adk-auto-insurance-agent.sh",
-      "cleanup_script": "cleanup-adk-auto-insurance-agent.sh",
-      "smoke_test": null,
-      "video_url": null,
-      "cloudshell_tutorial": "adk-auto-insurance-agent/docs/cloudshell-tutorial.md",
-      "portal_url": "samples/adk-auto-insurance-agent/",
-      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent"
-    },
     {
       "id": "advanced-api-security-actions-and-risk",
       "path": "advanced-api-security-actions-and-risk",
@@ -1877,6 +1839,44 @@
       "cloudshell_tutorial": "websockets/docs/cloudshell-tutorial.md",
       "portal_url": "samples/websockets/",
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets"
+    },
+    {
+      "id": "adk-auto-insurance-agent",
+      "path": "adk-auto-insurance-agent",
+      "title": "ADK Auto Insurance Agent (Deprecated)",
+      "summary": "Deprecated ADK auto insurance sample whose companion agent in google/adk-samples is no longer available; use apihub-mcp-and-skills-registry and mcp-proxy-governance instead.",
+      "status": "deprecated",
+      "superseded_by": "apihub-mcp-and-skills-registry",
+      "scope": "multi-service",
+      "lenses": [
+        "ai-gateway",
+        "api-hub-discovery"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Deprecated; companion google/adk-samples agent is no longer available. Use apihub-mcp-and-skills-registry and mcp-proxy-governance for agent tool discovery and governance."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "api-hub",
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "Javascript",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-adk-auto-insurance-agent.sh",
+      "cleanup_script": "cleanup-adk-auto-insurance-agent.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "cloudshell_tutorial": "adk-auto-insurance-agent/docs/cloudshell-tutorial.md",
+      "portal_url": "samples/adk-auto-insurance-agent/",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent"
     },
     {
       "id": "deploy-apigee-proxy",

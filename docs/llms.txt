@@ -16,9 +16,8 @@
 - [Developer Experience](lenses/dev-experience.md): AFT YAML authoring, gcloud CI/CD, Shared Flows vs. AFT, CEL/Java callouts, offline linting, and Apigee Agent Skills.
 - [Performance & Operations](lenses/performance-operations.md): Caching, spike arrest, gRPC, WebSockets, OpenTelemetry Cloud Trace, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring.
 
-## Active Samples (53)
+## Active Samples (52)
 
-- [adk-auto-insurance-agent](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent) (xml-proxy, Apigee X & Hybrid, multi-service): Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
 - [advanced-api-security-actions-and-risk](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk) (aft-yaml, Apigee X & Hybrid 1.16.0+, functional-reference): Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
 - [apigee-agent-skills](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills) (agent-skills, Apigee X & Hybrid, skills): Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and automated proxy review with aft_lint.py).
 - [apihub-mcp-and-skills-registry](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry) (cli-script, Apigee X & Hybrid, functional-reference): Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
@@ -72,8 +71,9 @@
 - [traffic-mirroring-sharedflow](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow) (xml-sharedflow, Apigee X & Hybrid, functional-reference): Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.
 - [websockets](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets) (xml-proxy, Apigee X & Hybrid, functional-reference): Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.
 
-## Superseded Samples (5)
+## Superseded Samples (6)
 
+- adk-auto-insurance-agent -> use apihub-mcp-and-skills-registry: Deprecated ADK auto insurance sample whose companion agent in google/adk-samples is no longer available; use apihub-mcp-and-skills-registry and mcp-proxy-governance instead.
 - deploy-apigee-proxy -> use deploy-apigee-proxy-yaml: Deprecated legacy Maven proxy deployment sample superseded by deploy-apigee-proxy-yaml.
 - llm-security -> use llm-security-v2: Deprecated v1 Model Armor ServiceCallout sample superseded by llm-security-v2.
 - llm-semantic-cache -> use llm-semantic-cache-v2: Deprecated v1 semantic caching sample superseded by llm-semantic-cache-v2.
