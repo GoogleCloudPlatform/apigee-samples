@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "total_samples": 53,
-  "active_samples": 48,
+  "total_samples": 57,
+  "active_samples": 52,
   "deprecated_samples": 5,
   "lenses": {
     "security": {
@@ -62,6 +62,41 @@
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent"
     },
     {
+      "id": "advanced-api-security-actions-and-risk",
+      "path": "advanced-api-security-actions-and-risk",
+      "title": "Advanced API Security Actions and Risk Assessment v2",
+      "summary": "Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "operations-analytics"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.16.0",
+        "compatibility_note": "Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "advanced-api-security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "JSONThreatProtection",
+        "SpikeArrest",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-advanced-api-security.sh",
+      "cleanup_script": "clean-up-advanced-api-security.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk"
+    },
+    {
       "id": "apigee-agent-skills",
       "path": "apigee-agent-skills",
       "title": "Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)",
@@ -94,6 +129,36 @@
       "smoke_test": "validate-skills.sh",
       "video_url": null,
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills"
+    },
+    {
+      "id": "apihub-mcp-and-skills-registry",
+      "path": "apihub-mcp-and-skills-registry",
+      "title": "API hub MCP and Skills Registry",
+      "summary": "Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "discovery-agentic",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X)."
+      },
+      "format": "cli-script",
+      "submodules": [
+        "api-hub",
+        "ai-gateway"
+      ],
+      "policies": [],
+      "deploy_script": "deploy-apihub-mcp-and-skills-registry.sh",
+      "cleanup_script": "clean-up-apihub-mcp-and-skills-registry.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry"
     },
     {
       "id": "apihub-plugin-aws-apigateway",
@@ -1061,6 +1126,40 @@
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging"
     },
     {
+      "id": "llm-proxy-mode-and-prompt-limits",
+      "path": "llm-proxy-mode-and-prompt-limits",
+      "title": "LLM Proxy Mode and Prompt Token Limits",
+      "summary": "Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": false,
+        "min_hybrid_version": null,
+        "compatibility_note": "PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "LLMTokenQuota",
+        "PromptTokenLimit",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-proxy-mode.sh",
+      "cleanup_script": "clean-up-llm-proxy-mode.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits"
+    },
+    {
       "id": "llm-routing",
       "path": "llm-routing",
       "title": "Multi-Provider LLM Routing",
@@ -1312,6 +1411,41 @@
       "smoke_test": "test/smoke.sh",
       "video_url": null,
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent"
+    },
+    {
+      "id": "mcp-proxy-governance",
+      "path": "mcp-proxy-governance",
+      "title": "MCP Proxy Governance",
+      "summary": "Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "discovery-agentic",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.16.1",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "ParsePayload",
+        "Quota",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-mcp-proxy-governance.sh",
+      "cleanup_script": "clean-up-mcp-proxy-governance.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance"
     },
     {
       "id": "monolith-to-microservices-based-on-paths",

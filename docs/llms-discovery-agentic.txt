@@ -2,7 +2,7 @@
 
 > API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
 
-## Active Functional References (8)
+## Active Functional References (10)
 
 ### adk-auto-insurance-agent - ADK Auto Insurance Agent
 - Path: `adk-auto-insurance-agent` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent)
@@ -19,6 +19,14 @@
 - Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
 - Policies: n/a
 - Deploy: `See README.md` | Smoke test: `validate-skills.sh` | Cleanup: `See README.md`
+
+### apihub-mcp-and-skills-registry - API hub MCP and Skills Registry
+- Path: `apihub-mcp-and-skills-registry` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry)
+- Format: `cli-script` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X).
+- Summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
+- Policies: n/a
+- Deploy: `deploy-apihub-mcp-and-skills-registry.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-apihub-mcp-and-skills-registry.sh`
 
 ### apihub-plugin-aws-apigateway - API hub On-Ramp Plugin for AWS API Gateway
 - Path: `apihub-plugins/aws/apigateway` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway)
@@ -67,3 +75,11 @@
 - Summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
 - Policies: AssignMessage, CORS, ExtractVariables, Javascript, OASValidation, VerifyAPIKey
 - Deploy: `deploy-llm-vertexai-agent.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-vertexai-agent.sh`
+
+### mcp-proxy-governance - MCP Proxy Governance
+- Path: `mcp-proxy-governance` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).
+- Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
+- Policies: AssignMessage, ParsePayload, Quota, VerifyAPIKey
+- Deploy: `deploy-mcp-proxy-governance.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-mcp-proxy-governance.sh`

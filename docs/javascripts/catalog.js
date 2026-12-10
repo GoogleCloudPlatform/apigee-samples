@@ -118,6 +118,7 @@
       ["apihub-plugin", "API hub Plugin"],
       ["agent-skills", "Agent Skills"],
       ["cicd-config", "CI/CD Config"],
+      ["cli-script", "CLI / API Script"],
       ["networking", "Networking"],
     ].forEach(function (pair) {
       var opt = el("option", "", pair[1]);

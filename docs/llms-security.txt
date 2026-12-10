@@ -2,7 +2,15 @@
 
 > Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
 
-## Active Functional References (18)
+## Active Functional References (21)
+
+### advanced-api-security-actions-and-risk - Advanced API Security Actions and Risk Assessment v2
+- Path: `advanced-api-security-actions-and-risk` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.
+- Summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
+- Policies: AssignMessage, CORS, JSONThreatProtection, SpikeArrest, VerifyAPIKey
+- Deploy: `deploy-advanced-api-security.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-advanced-api-security.sh`
 
 ### apigee-agent-skills - Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
 - Path: `apigee-agent-skills` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills)
@@ -92,6 +100,14 @@
 - Policies: ExtractVariables, Quota, VerifyAPIKey
 - Deploy: `deploy-apigee-llm.sh` | Smoke test: `none` | Cleanup: `See README.md`
 
+### llm-proxy-mode-and-prompt-limits - LLM Proxy Mode and Prompt Token Limits
+- Path: `llm-proxy-mode-and-prompt-limits` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X only
+- Compatibility: PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only.
+- Summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.
+- Policies: AssignMessage, LLMTokenQuota, PromptTokenLimit, VerifyAPIKey
+- Deploy: `deploy-llm-proxy-mode.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-proxy-mode.sh`
+
 ### llm-security-v2 - LLM Security with Native Model Armor Policies
 - Path: `llm-security-v2` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2)
 - Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
@@ -107,6 +123,14 @@
 - Summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.
 - Policies: AssignMessage, ExtractVariables, Javascript, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
 - Deploy: `deploy-llm-sse-security.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-sse-security.sh`
+
+### mcp-proxy-governance - MCP Proxy Governance
+- Path: `mcp-proxy-governance` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).
+- Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
+- Policies: AssignMessage, ParsePayload, Quota, VerifyAPIKey
+- Deploy: `deploy-mcp-proxy-governance.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-mcp-proxy-governance.sh`
 
 ### mtls-northbound - Northbound mTLS with Private CA and Global LB
 - Path: `mtls-northbound` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-northbound)

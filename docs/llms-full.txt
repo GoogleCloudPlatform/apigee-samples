@@ -1,6 +1,6 @@
 # GoogleCloudPlatform/apigee-samples - Full Active Reference Index
 
-Total active samples: 48
+Total active samples: 52
 
 ## adk-auto-insurance-agent (ADK Auto Insurance Agent)
 - Path: `adk-auto-insurance-agent`
@@ -14,6 +14,18 @@ Total active samples: 48
 - Smoke test: `none`
 - Cleanup script: `cleanup-adk-auto-insurance-agent.sh`
 
+## advanced-api-security-actions-and-risk (Advanced API Security Actions and Risk Assessment v2)
+- Path: `advanced-api-security-actions-and-risk`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk
+- Lenses: security, operations-analytics
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.)
+- Summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
+- Policies: AssignMessage, CORS, JSONThreatProtection, SpikeArrest, VerifyAPIKey
+- Deploy script: `deploy-advanced-api-security.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-advanced-api-security.sh`
+
 ## apigee-agent-skills (Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter))
 - Path: `apigee-agent-skills`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills
@@ -25,6 +37,18 @@ Total active samples: 48
 - Deploy script: `See README.md`
 - Smoke test: `validate-skills.sh`
 - Cleanup script: `See README.md`
+
+## apihub-mcp-and-skills-registry (API hub MCP and Skills Registry)
+- Path: `apihub-mcp-and-skills-registry`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry
+- Lenses: discovery-agentic, dev-experience
+- Format: cli-script | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X).)
+- Summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
+- Policies: n/a
+- Deploy script: `deploy-apihub-mcp-and-skills-registry.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-apihub-mcp-and-skills-registry.sh`
 
 ## apihub-plugin-aws-apigateway (API hub On-Ramp Plugin for AWS API Gateway)
 - Path: `apihub-plugins/aws/apigateway`
@@ -386,6 +410,18 @@ Total active samples: 48
 - Smoke test: `test/smoke.sh`
 - Cleanup script: `undeploy-llm-logging.sh`
 
+## llm-proxy-mode-and-prompt-limits (LLM Proxy Mode and Prompt Token Limits)
+- Path: `llm-proxy-mode-and-prompt-limits`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits
+- Lenses: performance-ai, security
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X only (PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only.)
+- Summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.
+- Policies: AssignMessage, LLMTokenQuota, PromptTokenLimit, VerifyAPIKey
+- Deploy script: `deploy-llm-proxy-mode.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-llm-proxy-mode.sh`
+
 ## llm-routing (Multi-Provider LLM Routing)
 - Path: `llm-routing`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing
@@ -469,6 +505,18 @@ Total active samples: 48
 - Deploy script: `deploy-llm-vertexai-agent.sh`
 - Smoke test: `test/smoke.sh`
 - Cleanup script: `clean-up-llm-vertexai-agent.sh`
+
+## mcp-proxy-governance (MCP Proxy Governance)
+- Path: `mcp-proxy-governance`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance
+- Lenses: security, discovery-agentic, performance-ai
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).)
+- Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
+- Policies: AssignMessage, ParsePayload, Quota, VerifyAPIKey
+- Deploy script: `deploy-mcp-proxy-governance.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-mcp-proxy-governance.sh`
 
 ## monolith-to-microservices-based-on-paths (Strangler-Fig Monolith to Microservices Routing)
 - Path: `monolith-to-microservices-based-on-paths`

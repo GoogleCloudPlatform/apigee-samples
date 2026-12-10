@@ -16,6 +16,7 @@ Agent index for this lens: [`llms-operations-analytics.txt`](../llms-operations-
 <!-- BEGIN GENERATED CATALOG: operations-analytics -->
 | Sample | Format | Platform | Summary |
 | --- | --- | --- | --- |
+| [`advanced-api-security-actions-and-risk`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk) | `aft-yaml` | Apigee X & Hybrid | Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback. |
 | [`cloud-logging`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging) | `aft-yaml` | Apigee X & Hybrid | Asynchronously writes structured API request logs to Google Cloud Logging using MessageLogging in PostClientFlow. |
 | [`exposing-to-internet`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet) | `networking` | Apigee X only | Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X. *(Advanced solution)* |
 | [`extension-processor-grpc`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc) | `xml-proxy` | Apigee X only | Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic. *(Advanced solution)* |

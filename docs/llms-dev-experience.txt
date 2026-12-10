@@ -2,7 +2,7 @@
 
 > AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification.
 
-## Active Functional References (18)
+## Active Functional References (19)
 
 ### apigee-agent-skills - Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
 - Path: `apigee-agent-skills` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills)
@@ -11,6 +11,14 @@
 - Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
 - Policies: n/a
 - Deploy: `See README.md` | Smoke test: `validate-skills.sh` | Cleanup: `See README.md`
+
+### apihub-mcp-and-skills-registry - API hub MCP and Skills Registry
+- Path: `apihub-mcp-and-skills-registry` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry)
+- Format: `cli-script` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X).
+- Summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
+- Policies: n/a
+- Deploy: `deploy-apihub-mcp-and-skills-registry.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-apihub-mcp-and-skills-registry.sh`
 
 ### apihub-portal-publish - API hub Onboarding and Portal Publish
 - Path: `apihub-portal-publish` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-portal-publish)

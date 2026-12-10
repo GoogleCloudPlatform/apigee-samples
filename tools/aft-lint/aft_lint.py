@@ -114,7 +114,7 @@ def _collect_steps_from_endpoint_or_target(
         )
     )
 
-  seen_flows: set[tuple[str, str]] = set()
+  seen_flow_names: dict[str, str] = {}
   for flow in _as_list(block.get("flows")):
     if not isinstance(flow, dict):
       continue
@@ -129,18 +129,19 @@ def _collect_steps_from_endpoint_or_target(
               f"{block_label} flow '{fname}' has invalid mode '{mode}' (must be 'Request' or 'Response').",
           )
       )
-    key = (fname, mode)
-    if fname and key in seen_flows:
-      findings.append(
-          Finding(
-              "AFT-001",
-              "error",
-              rel_path,
-              f"Duplicate flow '{fname}' with mode '{mode}' in {block_label}.",
-          )
-      )
+    if fname and fname in seen_flow_names:
+      prev_mode = seen_flow_names[fname]
+      if prev_mode == mode:
+        msg = f"Duplicate flow '{fname}' with mode '{mode}' in {block_label}."
+      else:
+        msg = (
+            f"Duplicate flow name '{fname}' across modes '{prev_mode}' and '{mode}' in {block_label}; "
+            "gcloud AFT emits duplicate XML elements instead of merging Request and Response, silently dropping one direction. "
+            "Use PreFlow (Request) + PostFlow (Response) or distinct flow names."
+        )
+      findings.append(Finding("AFT-001", "error", rel_path, msg))
     if fname:
-      seen_flows.add(key)
+      seen_flow_names[fname] = mode
 
     for step in _as_list(flow.get("steps")):
       if isinstance(step, dict) and step.get("name"):
