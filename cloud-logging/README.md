@@ -2,6 +2,8 @@
 
 This sample shows how to write structured JSON log messages asynchronously from an Apigee API proxy into [Google Cloud Logging](https://cloud.google.com/logging/docs/overview) using the `MessageLogging` policy in `PostClientFlow`, authored as an Apigee Feature Template (`template.yaml` and `features/cloud-logging.yaml`) and deployed with `gcloud`.
 
+Works on Apigee X and Apigee Hybrid.
+
 ## How It Works
 
 * The proxy forwards requests to `https://mocktarget.apigee.net/json` and adds an `apiproxy` response header with the proxy name and revision.

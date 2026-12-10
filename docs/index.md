@@ -76,7 +76,7 @@ Whether you are hardening enterprise APIs, managing LLM token budgets and safety
 
     ---
 
-    Optimize throughput and reliability with caching, spike arrest, gRPC, WebSockets, asynchronous `PostClientFlow` logging, SSE telemetry, shadow traffic mirroring, and posture monitoring.
+    Optimize throughput and reliability with caching, spike arrest, gRPC, WebSockets, OpenTelemetry Cloud Trace, asynchronous `PostClientFlow` logging, SSE telemetry, shadow traffic mirroring, and posture monitoring.
 
     [Performance & Operations Guide](lenses/performance-operations.md)
 

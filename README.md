@@ -16,7 +16,7 @@ Browse the filterable catalog, quickstarts, and practitioner guides on the **[Ap
 | **AI Gateway & Agents** | LLM proxy mode, prompt and token quotas, semantic cache, routing, circuit breaking, SSE guardrails, MCP | [AI Gateway & Agents](docs/lenses/ai-gateway.md) |
 | **API Hub & Discovery** | API hub cataloging, MCP and skills registry, developer portals, AWS/Azure multi-gateway plugins | [API Hub & Discovery](docs/lenses/api-hub-discovery.md) |
 | **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT, Apigee Agent Skills | [Developer Experience](docs/lenses/dev-experience.md) |
-| **Performance & Operations** | Caching, spike arrest, gRPC, WebSockets, Cloud Logging, SSE telemetry, traffic mirroring, monitoring | [Performance & Operations](docs/lenses/performance-operations.md) |
+| **Performance & Operations** | Caching, spike arrest, gRPC, WebSockets, OpenTelemetry tracing, Cloud Logging, SSE telemetry, traffic mirroring, monitoring | [Performance & Operations](docs/lenses/performance-operations.md) |
 
 ## Quickstart
 

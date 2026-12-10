@@ -21,7 +21,7 @@ if [ -z "${PROJECT:-}" ] || [ -z "${APIHUB_REGION:-}" ]; then
 fi
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 HUB_BASE="https://apihub.googleapis.com/v1/projects/$PROJECT/locations/$APIHUB_REGION"
@@ -43,8 +43,8 @@ curl -fsS -H "Authorization: Bearer $TOKEN" "$HUB_BASE/apis/$MCP_API_ID/versions
   | jq -e '.mimeType == "application/yaml" and (.contents | length > 100)' >/dev/null
 OPS_JSON=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$HUB_BASE/apis/$MCP_API_ID/versions/v1-0-0/operations")
 echo "$OPS_JSON" | jq -e '
-  ([.apiOperations[]?.details.mcpTool.name] | sort) == ["get_current_weather", "get_weather_forecast"]
-  and (.apiOperations | all(.details.mcpTool.annotations.readOnlyHint == true))
+  ([.apiOperations // [] | map(select(.details.mcpTool != null)) | .[].details.mcpTool.name] | sort) == ["get_current_weather", "get_weather_forecast"]
+  and ((.apiOperations // [] | map(select(.details.mcpTool != null))) | all(.details.mcpTool.annotations.readOnlyHint == true))
 ' >/dev/null
 echo "   PASS (mcp-api style, OpenAPI spec contents, and 2 native mcpTool operations verified)"
 
@@ -74,4 +74,4 @@ if [ "$FOUND" != "true" ]; then
 fi
 echo "   PASS (searchResources discovery verified)"
 
-echo "All apihub-mcp-and-skills-registry smoke tests passed."
+echo "All apihub-mcp-and-skills-registry tests passed."

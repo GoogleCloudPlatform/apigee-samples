@@ -4,7 +4,10 @@
 ## 1. Content-Type & Duplicate-Key Hardening
 
 - **Pre-validate `Content-Type` before body policies:** On `POST`, `PUT`, and `PATCH` routes expecting JSON, reject missing or non-JSON `Content-Type` headers (for example, `text/plain` or `application/octet-stream`) with HTTP `415` before running `JSONThreatProtection`, `ExtractVariables`, or `OASValidation`.
-- **Duplicate JSON keys:** RFC 8259 leaves duplicate object keys implementation-defined. A proxy checking the first `"role":"user"` while a backend reads the last `"role":"admin"` creates privilege escalation. For high-sensitivity authorization payloads, enforce strict duplicate-key rejection before authorization logic.
+- **Duplicate JSON keys:** RFC 8259 leaves duplicate object keys implementation-defined. `JSONThreatProtection` and default `OASValidation` do **not** reject duplicate keys, while `ExtractVariables` (first-key-wins) and `MessageTemplate` `jsonPath` (last-key-wins) can disagree with downstream backends. Choose the lowest-overhead defense for your architecture:
+  1. *Fixed payload schema (AFT YAML):* Extract allowlisted fields and reconstruct a clean outbound JSON payload via `AssignMessage` using `{escapeJSON(...)}` so raw caller JSON never reaches the backend.
+  2. *Arbitrary JSON schema (AFT YAML):* Run a bounded ES5 `'use strict'` IIFE single-pass RFC 8259 scanner in Rhino JS (`timeLimit <= 200` ms, capped payload length and depth, zero `.asJSON`, decoding `\uXXXX` escapes and rejecting `__proto__`/`constructor`/`prototype` plus duplicate keys at every nesting depth).
+  3. *Ultra-high-TPS production or shared enforcement:* Use an `ExternalCallout` (gRPC to Cloud Run) or a standard XML bundle / Shared Flow backed by a stateless Jackson `STRICT_DUPLICATE_DETECTION` Java `BaseCallout`.
 - **Unresolved variable hygiene:** Always set `IgnoreUnresolvedVariables` deliberately (`false` when missing security inputs must fail closed) and never read claims from `DecodeJWT` before `VerifyJWT` succeeds.
 
 ## 2. Authentication, Authorization, and IP Controls

@@ -102,6 +102,8 @@ def _collect_steps_from_endpoint_or_target(
     findings: list[Finding],
     referenced_policies: set[str],
     normal_flow_policies: set[str],
+    fault_rule_policies: set[str],
+    request_step_sequences: list[tuple[str, list[str]]],
     check_default_post_client: bool = False,
 ) -> None:
   if check_default_post_client and block.get("postClientFlow") is not None:
@@ -143,11 +145,15 @@ def _collect_steps_from_endpoint_or_target(
     if fname:
       seen_flow_names[fname] = mode
 
+    step_names: list[str] = []
     for step in _as_list(flow.get("steps")):
       if isinstance(step, dict) and step.get("name"):
         step_name = str(step["name"])
         referenced_policies.add(step_name)
         normal_flow_policies.add(step_name)
+        step_names.append(step_name)
+    if step_names and mode in ("", "Request"):
+      request_step_sequences.append((rel_path, step_names))
 
   for special_key in ("postClientFlow", "eventFlow"):
     special = block.get(special_key)
@@ -162,13 +168,30 @@ def _collect_steps_from_endpoint_or_target(
     if isinstance(fr, dict):
       for step in _as_list(fr.get("steps")):
         if isinstance(step, dict) and step.get("name"):
-          referenced_policies.add(str(step["name"]))
+          step_name = str(step["name"])
+          referenced_policies.add(step_name)
+          fault_rule_policies.add(step_name)
 
   dfr = block.get("defaultFaultRule")
   if isinstance(dfr, dict):
     for step in _as_list(dfr.get("steps")):
       if isinstance(step, dict) and step.get("name"):
-        referenced_policies.add(str(step["name"]))
+        step_name = str(step["name"])
+        referenced_policies.add(step_name)
+        fault_rule_policies.add(step_name)
+
+  # SEC-008: SSLInfo.IgnoreValidationErrors='true' on httpTargetConnection
+  http_conn = _as_dict(block.get("httpTargetConnection"))
+  ssl_info = _as_dict(http_conn.get("SSLInfo"))
+  if _is_true(ssl_info.get("IgnoreValidationErrors")):
+    findings.append(
+        Finding(
+            "SEC-008",
+            "error",
+            rel_path,
+            f"{block_label} sets httpTargetConnection.SSLInfo.IgnoreValidationErrors='true', disabling TLS certificate validation.",
+        )
+    )
 
 
 def _scan_secrets_in_text(text: str, rel_path: str, findings: list[Finding]) -> None:
@@ -268,8 +291,33 @@ def _lint_policy_dict(
           )
       )
 
-  # SEC-006: Whitespace after comma inside MessageTemplate jsonPath(...) silently resolves to empty string
-  def _check_jsonpath_whitespace(obj: Any) -> None:
+  # AFT-010: policy.name mismatching content.<Type>.metadata.name
+  meta_name = metadata.get("name")
+  if meta_name is not None and str(meta_name).strip() and str(meta_name).strip() != pname:
+    findings.append(
+        Finding(
+            "AFT-010",
+            "error",
+            rel_path,
+            f"Policy '{pname}' declares mismatched metadata.name '{meta_name}'.",
+        )
+    )
+
+  # AFT-009: FlowCallout missing SharedFlowBundle
+  if ptype == "FlowCallout":
+    sfb = body.get("SharedFlowBundle")
+    if not sfb or not str(sfb).strip():
+      findings.append(
+          Finding(
+              "AFT-009",
+              "error",
+              rel_path,
+              f"FlowCallout policy '{pname}' is missing required SharedFlowBundle.",
+          )
+      )
+
+  # SEC-006 & AFT-008: MessageTemplate jsonPath(...) comma whitespace and nested firstnonnull(jsonPath(...))
+  def _check_template_strings(obj: Any) -> None:
     if isinstance(obj, str):
       if re.search(r"jsonPath\([^)]*,\s+[^)]+\)", obj):
         findings.append(
@@ -281,14 +329,24 @@ def _lint_policy_dict(
                 "Apigee MessageTemplate treats leading spaces as part of the variable name and silently returns empty string.",
             )
         )
+      if re.search(r"firstnonnull\([^}]*jsonPath\(", obj):
+        findings.append(
+            Finding(
+                "AFT-008",
+                "error",
+                rel_path,
+                f"Policy '{pname}' ({ptype}) nests jsonPath(...) inside firstnonnull(...); "
+                "Apigee splits firstnonnull arguments on inner commas. Extract jsonPath into a prior AssignVariable first.",
+            )
+        )
     elif isinstance(obj, dict):
       for v in obj.values():
-        _check_jsonpath_whitespace(v)
+        _check_template_strings(v)
     elif isinstance(obj, list):
       for item in obj:
-        _check_jsonpath_whitespace(item)
+        _check_template_strings(item)
 
-  _check_jsonpath_whitespace(body)
+  _check_template_strings(body)
 
   # PERF-001: Javascript timeLimit
   if ptype == "Javascript":
@@ -375,6 +433,8 @@ def lint_aft_template(
   defined_policies: dict[str, tuple[dict[str, Any], str]] = {}
   referenced_policies: set[str] = set()
   normal_flow_policies: set[str] = set()
+  fault_rule_policies: set[str] = set()
+  request_step_sequences: list[tuple[str, list[str]]] = []
   seen_priorities: dict[int, str] = {}
   has_default_endpoint_event_flow = False
 
@@ -382,14 +442,14 @@ def lint_aft_template(
     if isinstance(ep, dict):
       endpoints.append(ep)
       _collect_steps_from_endpoint_or_target(
-          ep, f"template endpoint '{ep.get('name', 'default')}'", rel_template, findings, referenced_policies, normal_flow_policies
+          ep, f"template endpoint '{ep.get('name', 'default')}'", rel_template, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
       )
 
   for tgt in _as_list(tmpl.get("targets")):
     if isinstance(tgt, dict):
       targets.append(tgt)
       _collect_steps_from_endpoint_or_target(
-          tgt, f"template target '{tgt.get('name', 'default')}'", rel_template, findings, referenced_policies, normal_flow_policies
+          tgt, f"template target '{tgt.get('name', 'default')}'", rel_template, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
       )
 
   features_list = _as_list(tmpl.get("features"))
@@ -487,7 +547,7 @@ def lint_aft_template(
     if isinstance(feat.get("defaultEndpoint"), dict):
       de = feat["defaultEndpoint"]
       _collect_steps_from_endpoint_or_target(
-          de, "defaultEndpoint", rel_feat, findings, referenced_policies, normal_flow_policies, check_default_post_client=True
+          de, "defaultEndpoint", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences, check_default_post_client=True
       )
       if de.get("eventFlow") is not None:
         has_default_endpoint_event_flow = True
@@ -496,19 +556,19 @@ def lint_aft_template(
       if isinstance(ep, dict):
         endpoints.append(ep)
         _collect_steps_from_endpoint_or_target(
-            ep, f"endpoint '{ep.get('name', 'default')}'", rel_feat, findings, referenced_policies, normal_flow_policies
+            ep, f"endpoint '{ep.get('name', 'default')}'", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
         )
 
     if isinstance(feat.get("defaultTarget"), dict):
       _collect_steps_from_endpoint_or_target(
-          feat["defaultTarget"], "defaultTarget", rel_feat, findings, referenced_policies, normal_flow_policies
+          feat["defaultTarget"], "defaultTarget", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
       )
 
     for tgt in _as_list(feat.get("targets")):
       if isinstance(tgt, dict):
         targets.append(tgt)
         _collect_steps_from_endpoint_or_target(
-            tgt, f"target '{tgt.get('name', 'default')}'", rel_feat, findings, referenced_policies, normal_flow_policies
+            tgt, f"target '{tgt.get('name', 'default')}'", rel_feat, findings, referenced_policies, normal_flow_policies, fault_rule_policies, request_step_sequences
         )
 
     for pol in _as_list(feat.get("policies")):
@@ -623,7 +683,14 @@ def lint_aft_template(
   # Policy-level deterministic security & performance checks
   is_noroute_only = bool(all_routes) and all(not r.get("target") for r in all_routes) and not targets
   has_raise_fault = any(str(pol.get("type", "")) == "RaiseFault" for pol, _ in defined_policies.values())
+  has_verify_api_key = any(str(pol.get("type", "")) == "VerifyAPIKey" for pol, _ in defined_policies.values())
+  has_oauth_verify_token = any(
+      str(pol.get("type", "")) == "OAuthV2"
+      and str(_as_dict(_as_dict(pol.get("content")).get("OAuthV2")).get("Operation", "")).strip() == "VerifyAccessToken"
+      for pol, _ in defined_policies.values()
+  )
   for pname, (pol, rel_feat) in defined_policies.items():
+    ptype = str(pol.get("type", ""))
     _lint_policy_dict(
         pol,
         rel_feat,
@@ -632,6 +699,46 @@ def lint_aft_template(
         has_raise_fault,
         findings,
     )
+    # SEC-007: RaiseFault attached inside faultRules or defaultFaultRule
+    if ptype == "RaiseFault" and pname in fault_rule_policies:
+      findings.append(
+          Finding(
+              "SEC-007",
+              "error",
+              rel_feat,
+              f"RaiseFault policy '{pname}' is referenced inside faultRules/defaultFaultRule; use AssignMessage instead.",
+          )
+      )
+    # SEC-010: Quota/LLMTokenQuota referencing verifyapikey.* when proxy uses OAuthV2 VerifyAccessToken without VerifyAPIKey
+    if ptype in ("Quota", "LLMTokenQuota") and has_oauth_verify_token and not has_verify_api_key:
+      if "verifyapikey." in json.dumps(pol.get("content", {})):
+        findings.append(
+            Finding(
+                "SEC-010",
+                "warning",
+                rel_feat,
+                f"Policy '{pname}' ({ptype}) references 'verifyapikey.*' variables, but this proxy uses OAuthV2 VerifyAccessToken without VerifyAPIKey; use unprefixed 'apiproduct.developer.*' variables instead.",
+            )
+        )
+
+  # SEC-009: In MCP proxyOperationMode, VerifyAPIKey must run after ParsePayload
+  pom = _as_dict(tmpl.get("proxyOperationMode"))
+  if str(pom.get("value", "")).strip().upper() == "MCP":
+    for seq_path, step_names in request_step_sequences:
+      types_in_order = [
+          str(defined_policies[s][0].get("type", "")) if s in defined_policies else ""
+          for s in step_names
+      ]
+      if "VerifyAPIKey" in types_in_order and "ParsePayload" in types_in_order:
+        if types_in_order.index("VerifyAPIKey") < types_in_order.index("ParsePayload"):
+          findings.append(
+              Finding(
+                  "SEC-009",
+                  "error",
+                  seq_path,
+                  "MCP proxy attaches VerifyAPIKey before ParsePayload; run ParsePayload first so API Product payloadOperationGroup tool authorization can inspect the parsed MCP operation.",
+              )
+          )
 
   return findings
 

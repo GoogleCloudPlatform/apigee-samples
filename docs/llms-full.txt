@@ -19,7 +19,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk
 - Lenses: security, performance-operations
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.)
+- Platform: Apigee X & Hybrid 1.16.0+ (Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.)
 - Summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
 - Policies: AssignMessage, CORS, JSONThreatProtection, SpikeArrest, VerifyAPIKey
 - Deploy script: `deploy-advanced-api-security.sh`
@@ -271,7 +271,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/distributed-tracing-opentelemetry
 - Lenses: performance-operations, dev-experience
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics).)
+- Platform: Apigee X & Hybrid 1.15+ (Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics).)
 - Summary: Exports OpenTelemetry (OTLP) spans from Apigee to Cloud Trace with W3C traceparent propagation, per-proxy sampling overrides, and custom TraceCapture attributes.
 - Policies: AssignMessage, TraceCapture, VerifyAPIKey
 - Deploy script: `deploy-distributed-tracing-opentelemetry.sh`
@@ -451,7 +451,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2
 - Lenses: security, ai-gateway
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API).)
+- Platform: Apigee X & Hybrid 1.14+ (Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API).)
 - Summary: Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.
 - Policies: AssignMessage, CORS, ExtractVariables, KeyValueMapOperations, OASValidation, RaiseFault, SanitizeModelResponse, SanitizeUserPrompt, VerifyAPIKey
 - Deploy script: `deploy-llm-security-v2.sh`
@@ -463,7 +463,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2
 - Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.14+ (requires Vertex AI Vector Search).)
+- Platform: Apigee X & Hybrid 1.14+ (Works on Apigee X and Apigee Hybrid 1.14+ (requires Vertex AI Vector Search).)
 - Summary: Caches semantically equivalent LLM responses using native SemanticCacheLookup and SemanticCachePopulate policies backed by Vertex AI Vector Search.
 - Policies: AssignMessage, SemanticCacheLookup, SemanticCachePopulate
 - Deploy script: `deploy-llm-semantic-cache-v2.sh`
@@ -475,7 +475,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging
 - Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).)
+- Platform: Apigee X & Hybrid 1.15+ (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).)
 - Summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.
 - Policies: AssignMessage, ExtractVariables, Javascript, MessageLogging, RaiseFault
 - Deploy script: `deploy-llm-sse-logging.sh`
@@ -487,7 +487,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security
 - Lenses: security, ai-gateway
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE; ContinuousScan, KeepAlive, and ErrorEvent require Apigee X or Hybrid 1.17+).)
+- Platform: Apigee X & Hybrid 1.15+ (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE; ContinuousScan, KeepAlive, and ErrorEvent require Apigee X or Hybrid 1.17+).)
 - Summary: Screens streaming Server-Sent Events (SSE) LLM text and function calls in real time using continuous-scan Model Armor gRPC, EventFlow KeepAlive and ErrorEvent controls, and DataCapture event telemetry.
 - Policies: AssignMessage, DataCapture, ExtractVariables, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
 - Deploy script: `deploy-llm-sse-security.sh`
@@ -499,7 +499,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2
 - Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.14+.)
+- Platform: Apigee X & Hybrid 1.14+ (Works on Apigee X and Apigee Hybrid 1.14+.)
 - Summary: Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.
 - Policies: AssignMessage, DataCapture, ExtractVariables, LLMTokenQuota, VerifyAPIKey
 - Deploy script: `deploy-llm-token-limits-v2.sh`
@@ -523,7 +523,7 @@ Total active samples: 53
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance
 - Lenses: ai-gateway, security, api-hub-discovery
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).)
+- Platform: Apigee X & Hybrid 1.16.1+ (Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).)
 - Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
 - Policies: AssignMessage, ParsePayload, Quota, VerifyAPIKey
 - Deploy script: `deploy-mcp-proxy-governance.sh`

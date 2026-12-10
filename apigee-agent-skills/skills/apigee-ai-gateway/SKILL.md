@@ -30,7 +30,9 @@ Check target runtime support before recommending or generating AI Gateway polici
 
 - **Apigee X & Hybrid 1.14+:** `SanitizeUserPrompt`, `SanitizeModelResponse`, `SemanticCacheLookup`, `SemanticCachePopulate`, `LLMTokenQuota`.
 - **Apigee X & Hybrid 1.15+:** `EventFlow` SSE streaming security and logging, and OpenTelemetry (`OTLP` + `OTEL` span semantics) distributed tracing.
-- **Apigee X & Hybrid 1.17+ (verify Hybrid release notes for exact patch):** `ProxyOperationMode=LLM`, `SanitizeModelResponse` `<ContinuousScan>true</ContinuousScan>`, SSE `KeepAlive`/`ErrorEvent`, and MCP `server/discover`.
+- **Apigee X & Hybrid 1.16.1+:** `ProxyOperationMode=MCP`, `ParsePayload`, `payloadOperationGroup` per-tool RBAC and automatic `tools/list` filtering (`server/discover` requires Apigee X or Hybrid 1.17.4+).
+- **Apigee X & Hybrid 1.17+:** `SanitizeModelResponse` `<ContinuousScan>true</ContinuousScan>`, SSE `KeepAlive`/`ErrorEvent`.
+- **Apigee X only (verify latest Hybrid release notes before assuming parity):** `ProxyOperationMode=LLM` and `<LLMResponse>` provider-native fault envelopes.
 
 ## 4. Policy Details Reference
 

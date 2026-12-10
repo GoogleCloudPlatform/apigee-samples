@@ -24,10 +24,12 @@ This tutorial walks through enabling OpenTelemetry (`OTLP`) distributed tracing 
 
 ## Configure the environment
 
-Ensure your active Google Cloud account is selected in Cloud Shell:
+Ensure your Cloud Shell project is configured and discover your Apigee environment and hostname:
 
 ```sh
-gcloud auth login
+gcloud config get-value project
+gcloud apigee environments list
+gcloud apigee envgroups list
 ```
 
 Change to the `distributed-tracing-opentelemetry` directory:
@@ -65,6 +67,12 @@ The test suite verifies the OTLP environment configuration, the per-proxy overri
 
 ---
 
+## Inspect traces
+
+Open the **Cloud Trace Explorer** and **Apigee Debug** links printed by the deploy script to inspect the exported OpenTelemetry spans, W3C `traceparent` parent-child linkage, and custom `TraceCapture` attributes (`sample.app_name`, `sample.service_tier`, `sample.correlation_id`, `sample.proxy_basepath`, `sample.target_status`, and `sample.target_host`).
+
+---
+
 ## Summary
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
@@ -80,3 +88,9 @@ Remove the app, developer, API product, per-proxy trace override, environment sa
 ```bash
 ./clean-up-distributed-tracing-opentelemetry.sh
 ```
+
+> **Shared environments:** By default, cleanup sets environment-level `traceConfig` sampling to `OFF`. If other proxies in this environment rely on OpenTelemetry tracing, preserve the environment trace configuration while removing only this sample's override and proxy:
+>
+> ```bash
+> KEEP_ENV_TRACE_CONFIG=true ./clean-up-distributed-tracing-opentelemetry.sh
+> ```

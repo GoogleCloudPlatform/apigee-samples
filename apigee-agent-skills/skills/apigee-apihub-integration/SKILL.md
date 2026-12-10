@@ -28,3 +28,7 @@ Use this skill when registering APIs, OpenAPI specifications, MCP servers, or ag
 - Always derive `APIGEE_PORTAL_ID` cleanly from `APIGEE_PORTAL_URL` (`${APIGEE_PORTAL_URL/.apigee.io/}`) in both deploy and cleanup scripts.
 - Ensure cleanup scripts remove API hub specs/versions/deployments (`--force` on API delete where supported), portal catalog docs, API Products, and proxies idempotently.
 - Never embed static API keys or service account JSON secrets in OpenAPI specs or API hub deployment metadata.
+
+## 4. MCP Registry and Managed Deployment Reference
+
+Read [references/mcp-registry-and-deployments.md](references/mcp-registry-and-deployments.md) for verified API hub REST payloads (`apiStyle: mcp-api`, native `mcpTool` operations with safety annotations, `STRICT` base64 OpenAPI upload, and managed Apigee `Deployment` creation and version linkage).

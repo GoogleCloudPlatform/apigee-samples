@@ -70,7 +70,7 @@ LENS_META = {
     ),
     "performance-operations": (
         "Performance & Operations",
-        "Caching, spike arrest, gRPC, WebSockets, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring.",
+        "Caching, spike arrest, gRPC, WebSockets, OpenTelemetry Cloud Trace, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring.",
     ),
 }
 VALID_LENSES = frozenset(LENS_META.keys()) | {"getting-started"}
@@ -227,11 +227,13 @@ def load_and_validate_catalog(repo_root: Path) -> tuple[list[dict[str, Any]], li
 def _format_platform_badge(item: dict[str, Any]) -> str:
   p = item["platforms"]
   if p["apigee_x"] and p["apigee_hybrid"]:
-    return "Apigee X & Hybrid"
+    min_ver = p.get("min_hybrid_version")
+    return f"Apigee X & Hybrid {min_ver}+" if min_ver else "Apigee X & Hybrid"
   if p["apigee_x"]:
     return "Apigee X only"
   if p["apigee_hybrid"]:
-    return "Apigee Hybrid only"
+    min_ver = p.get("min_hybrid_version")
+    return f"Apigee Hybrid {min_ver}+ only" if min_ver else "Apigee Hybrid only"
   return "Platform-agnostic"
 
 

@@ -10,7 +10,7 @@ Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics
 - **Environment-level OTLP tracing (`traceConfig`):** Exports traces to Cloud Trace using `exporter: OPEN_TELEMETRY_CLOUD_TRACE`, `traceProtocol: OTLP`, and `spanSemantics: OTEL` with a 5% probability baseline.
 - **Per-proxy sampling overrides (`traceConfig/overrides`):** Elevates sampling for `distributed-tracing-opentelemetry` (50% by default) without increasing trace volume across unrelated proxies in the same environment.
 - **W3C Trace Context propagation:** Accepts inbound `traceparent`, `tracestate`, and `baggage` headers, emits child spans under the caller's trace ID, and forwards the updated `traceparent` header to the target backend while stripping client credentials (`x-apikey`).
-- **Custom span attributes (`TraceCapture`):** Attaches business and operational metadata (`sample.app_name`, `sample.service_tier`, `sample.correlation_id`, `sample.target_status`) directly onto execution spans without writing custom JavaScript or Java.
+- **Custom span attributes (`TraceCapture`):** Attaches six business and operational metadata attributes (`sample.app_name`, `sample.service_tier`, `sample.correlation_id`, `sample.proxy_basepath`, `sample.target_status`, and `sample.target_host`) directly onto execution spans without writing custom JavaScript or Java. An `AssignMessage` helper (`AM-PrepareResponseTraceVars`) renders numeric response variables such as `response.status.code` into string flow variables first because `TraceCapture` expects string values.
 - **End-to-end Cloud Trace verification:** The automated test sends a sampled W3C request, verifies outbound header propagation, and queries the Cloud Trace API to confirm spans and custom attributes landed in Cloud Trace.
 
 ## Components
@@ -51,6 +51,7 @@ source ./env.sh
 To send a manual traced request and inspect it in Cloud Trace Explorer:
 
 ```bash
+export APIKEY="<API_KEY_FROM_DEPLOY_OUTPUT>"
 TRACE_ID=$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')
 SPAN_ID=$(od -An -tx1 -N8 /dev/urandom | tr -d ' \n')
 

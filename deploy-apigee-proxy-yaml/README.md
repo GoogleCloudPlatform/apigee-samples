@@ -2,6 +2,8 @@
 
 This sample demonstrates how to deploy an Apigee API proxy authored as an Apigee Feature Template (`template.yaml` and `features/hello-cicd.yaml`) using [Cloud Build](https://cloud.google.com/build/docs/overview) and `gcloud apigee` without Maven, `apigeecli`, or Node.js dependencies.
 
+Works on Apigee X and Apigee Hybrid.
+
 For the legacy Maven-based pipeline, see [deploy-apigee-proxy](../deploy-apigee-proxy/).
 
 ## Components

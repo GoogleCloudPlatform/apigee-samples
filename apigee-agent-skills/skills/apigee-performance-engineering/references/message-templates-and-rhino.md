@@ -13,6 +13,8 @@ Before writing a JavaScript policy, check whether chained `<AssignVariable>` blo
 
 **`substring()` gotcha:** Pass exact character offsets (`{substring(var,0,8)}`) and verify non-empty inputs before slicing so out-of-range offsets do not produce unexpected empty strings or unresolved template outputs.
 
+**`jsonPath()` & `firstnonnull()` gotchas:** Never place spaces after commas inside `jsonPath('$.path',request.content,true)` (Apigee treats leading whitespace as part of the variable name and silently returns empty string; enforced by `SEC-006`). Never nest `jsonPath(...)` directly inside `firstnonnull(...)` because `firstnonnull` splits arguments on every inner comma (`AFT-008`); extract `jsonPath(...)` into an intermediate `AssignVariable` first, then apply `firstnonnull(...)` in the next `AssignVariable`.
+
 ## 2. Six Rules for High-Performance Rhino JavaScript
 
 1. **Wrap every script in `'use strict'` IIFE:** `(function() { 'use strict'; ... })();` prevents accidental global properties from persisting across pooled Rhino scopes.

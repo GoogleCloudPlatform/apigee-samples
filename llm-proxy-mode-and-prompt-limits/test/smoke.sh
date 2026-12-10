@@ -45,7 +45,9 @@ post_chat() {
   if [ -n "$key" ]; then
     headers+=(-H "x-apikey: $key")
   fi
-  curl -sS -D "$TMP_HDR" -o "$TMP_BODY" -w "%{http_code}" -X POST "$BASE_URL" "${headers[@]}" -d "$payload"
+  local status
+  status=$(curl -sS -D "$TMP_HDR" -o "$TMP_BODY" -w "%{http_code}" -X POST "$BASE_URL" "${headers[@]}" -d "$payload" 2>/dev/null || true)
+  echo "${status:-000}"
 }
 
 echo "1. Verify missing API key returns 401 in OpenAI error format..."
@@ -103,4 +105,4 @@ if [ "$STATUS" != "200" ]; then
 fi
 echo "   PASS (HTTP 200 for $USER_B)"
 
-echo "All llm-proxy-mode-and-prompt-limits smoke tests passed."
+echo "All llm-proxy-mode-and-prompt-limits tests passed."

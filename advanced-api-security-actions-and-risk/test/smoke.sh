@@ -21,7 +21,7 @@ if [ -z "${PROJECT:-}" ] || [ -z "${APIGEE_ENV:-}" ] || [ -z "${APIGEE_HOST:-}" 
 fi
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 API_BASE="https://apigee.googleapis.com/v1/organizations/$PROJECT"
@@ -34,7 +34,8 @@ TMP_BODY="$(mktemp)"
 trap 'rm -f "$TMP_BODY"' EXIT
 
 echo "1. Verify demo proxy rejects unauthenticated requests (401)..."
-STATUS=$(curl -sS -o "$TMP_BODY" -w "%{http_code}" "https://$APIGEE_HOST/v1/samples/advanced-api-security")
+STATUS=$(curl -sS -o "$TMP_BODY" -w "%{http_code}" "https://$APIGEE_HOST/v1/samples/advanced-api-security" 2>/dev/null || true)
+STATUS="${STATUS:-000}"
 if [ "$STATUS" != "401" ]; then
   echo "FAIL: Expected 401 without API key, got $STATUS: $(cat "$TMP_BODY")" >&2
   exit 1
@@ -42,7 +43,8 @@ fi
 echo "   PASS (HTTP 401)"
 
 echo "2. Verify demo proxy accepts authorized requests (200)..."
-STATUS=$(curl -sS -o "$TMP_BODY" -w "%{http_code}" -H "x-apikey: $API_KEY" "https://$APIGEE_HOST/v1/samples/advanced-api-security")
+STATUS=$(curl -sS -o "$TMP_BODY" -w "%{http_code}" -H "x-apikey: $API_KEY" "https://$APIGEE_HOST/v1/samples/advanced-api-security" 2>/dev/null || true)
+STATUS="${STATUS:-000}"
 if [ "$STATUS" != "200" ]; then
   echo "FAIL: Expected 200 with API key, got $STATUS: $(cat "$TMP_BODY")" >&2
   exit 1
@@ -80,4 +82,4 @@ curl -fsS -H "Authorization: Bearer $TOKEN" "$API_BASE/securityFeedback" \
   | jq -e --arg dn "$FEEDBACK_DISPLAY" '.securityFeedback[] | select(.displayName == $dn and .feedbackType == "EXCLUDED_DETECTION")' >/dev/null
 echo "   PASS (security feedback verified)"
 
-echo "All advanced-api-security-actions-and-risk smoke tests passed."
+echo "All advanced-api-security-actions-and-risk tests passed."
