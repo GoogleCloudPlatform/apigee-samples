@@ -2,7 +2,15 @@
 
 > Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
 
-## Active Functional References (9)
+## Active Functional References (10)
+
+### advanced-api-security-actions-and-risk - Advanced API Security Actions and Risk Assessment v2
+- Path: `advanced-api-security-actions-and-risk` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.
+- Summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
+- Policies: AssignMessage, CORS, JSONThreatProtection, SpikeArrest, VerifyAPIKey
+- Deploy: `deploy-advanced-api-security.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-advanced-api-security.sh`
 
 ### cloud-logging - Cloud Logging via PostClientFlow
 - Path: `cloud-logging` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging)

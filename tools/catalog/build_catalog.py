@@ -48,6 +48,7 @@ VALID_FORMATS = frozenset({
     "apihub-plugin",
     "agent-skills",
     "cicd-config",
+    "cli-script",
     "networking",
 })
 LENS_META = {

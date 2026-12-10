@@ -2,7 +2,7 @@
 
 > LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing.
 
-## Active Functional References (19)
+## Active Functional References (21)
 
 ### apigee-agent-skills - Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
 - Path: `apigee-agent-skills` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills)
@@ -84,6 +84,14 @@
 - Policies: AssignMessage, ExtractVariables, MessageLogging, RaiseFault
 - Deploy: `deploy-llm-logging.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-logging.sh`
 
+### llm-proxy-mode-and-prompt-limits - LLM Proxy Mode and Prompt Token Limits
+- Path: `llm-proxy-mode-and-prompt-limits` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X only
+- Compatibility: PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only.
+- Summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.
+- Policies: AssignMessage, LLMTokenQuota, PromptTokenLimit, VerifyAPIKey
+- Deploy: `deploy-llm-proxy-mode.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-proxy-mode.sh`
+
 ### llm-routing - Multi-Provider LLM Routing
 - Path: `llm-routing` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing)
 - Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
@@ -139,6 +147,14 @@
 - Summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
 - Policies: AssignMessage, CORS, ExtractVariables, Javascript, OASValidation, VerifyAPIKey
 - Deploy: `deploy-llm-vertexai-agent.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-vertexai-agent.sh`
+
+### mcp-proxy-governance - MCP Proxy Governance
+- Path: `mcp-proxy-governance` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).
+- Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
+- Policies: AssignMessage, ParsePayload, Quota, VerifyAPIKey
+- Deploy: `deploy-mcp-proxy-governance.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-mcp-proxy-governance.sh`
 
 ### spike-arrest - Traffic Smoothing with Spike Arrest
 - Path: `spike-arrest` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest)

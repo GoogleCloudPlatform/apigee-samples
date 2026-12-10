@@ -132,7 +132,7 @@ class AftLintTest(unittest.TestCase):
                 steps:
                   - name: MissingPolicy
               - name: PreFlow
-                mode: Request
+                mode: Response
                 steps: []
             postClientFlow:
               name: PostClientFlow
