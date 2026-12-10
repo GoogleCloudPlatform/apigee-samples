@@ -3,6 +3,7 @@
 ---
 
 This sample shows how to protect against traffic spikes using Apigee's [SpikeArrest](https://cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy) policy, deployed from Apigee Feature Templates with `gcloud`.
+
 ---
 
 ## Setup environment

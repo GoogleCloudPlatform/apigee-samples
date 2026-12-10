@@ -91,6 +91,7 @@ grpcurl -H "Authorization: Bearer ${ID_TOKEN}" \
         -d '{"to":5}' \
         ${CR_HOSTNAME}:443 helloworld.Greeter.CountTo
 ```
+
 ---
 
 ## Create External Global Load Balancer

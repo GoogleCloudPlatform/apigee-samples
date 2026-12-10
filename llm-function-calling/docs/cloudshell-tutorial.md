@@ -11,6 +11,7 @@ This sample deploys an Apigee proxy defined with Apigee Feature Templates (`temp
 3. Provision and deploy Apigee artifacts
 4. Verify with `test/smoke.sh` and `curl`
 5. Run the Python notebook
+
 ---
 
 ## Ensure Authentication

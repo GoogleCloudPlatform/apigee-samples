@@ -2,6 +2,7 @@
 
 ---
 This sample shows how to implement dynamic per-app API consumption limits using Apigee's [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy) policy, deployed from an Apigee Feature Template using `gcloud`.
+
 ---
 
 ## Setup environment

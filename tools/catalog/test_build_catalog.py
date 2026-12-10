@@ -41,13 +41,14 @@ class BuildCatalogTest(unittest.TestCase):
       root = Path(tmp)
       _write(root, "demo-a/docs/cloudshell-tutorial.md", "# Demo A Tutorial\n")
       _write(root, "demo-a/images/arch.png", "PNGDATA")
+      _write(root, "demo-a/demo.ipynb", "{}\n")
       _write(
           root,
           "demo-a/README.md",
           """
           # Demo A
 
-          ![Arch](./images/arch.png)
+          [![Arch](./images/arch.png)](demo.ipynb)
           See [deploy.sh](./deploy.sh) and [Demo Old](../demo-old/README.md).
           """,
       )
@@ -131,6 +132,7 @@ class BuildCatalogTest(unittest.TestCase):
           cat["samples"][0], cat["lenses"], root, path_to_id, assets
       )
       self.assertIn("_assets/demo-a/demo-a/images/arch.png", rendered)
+      self.assertIn("https://github.com/GoogleCloudPlatform/apigee-samples/blob/main/demo-a/demo.ipynb", rendered)
       self.assertIn("https://github.com/GoogleCloudPlatform/apigee-samples/blob/main/demo-a/deploy.sh", rendered)
       self.assertIn("demo-old.md", rendered)
       self.assertIn("samples/_assets/demo-a/demo-a/images/arch.png", assets)

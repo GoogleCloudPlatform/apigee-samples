@@ -1,6 +1,7 @@
 # Logging
 
 This sample creates and deploys an LLM proxy that asynchronously logs prompts and candidate responses to Google Cloud Logging in `PostClientFlow`. The proxy is defined with modular Apigee Feature Templates (`template.yaml` and `features/*.yaml`) and deployed directly with `gcloud`.
+
 ---
 
 ## Prepare project dependencies

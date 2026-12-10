@@ -1,5 +1,4 @@
 ---
-title: Sample Explorer
 hide:
   - navigation
   - toc

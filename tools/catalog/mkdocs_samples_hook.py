@@ -52,7 +52,8 @@ FORMAT_LABELS = {
 
 IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"})
 
-# Matches Markdown links/images outside fenced code blocks.
+# Matches nested linked images [![alt](img)](href) and standard Markdown links/images.
+NESTED_IMG_LINK_RE = re.compile(r"(\[!\[[^\]]*\]\()([^)\s]+)(\)\]\()([^)\s]+)(\))")
 MD_LINK_RE = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)([^)]*\))")
 REF_LINK_RE = re.compile(r"(?m)^(\[[^\]]+\]:\s*)(\S+)(.*)$")
 HTML_IMG_RE = re.compile(r"<img\b([^>]*?)/?>", re.IGNORECASE)
@@ -272,6 +273,14 @@ def _rewrite_non_code_segments(
       return f"![{alt}]({new_src})"
 
     chunk = HTML_IMG_RE.sub(_repl_img_tag, chunk)
+
+    def _repl_nested_img_link(match: re.Match[str]) -> str:
+      p1, img_href, p2, link_href, p3 = match.groups()
+      new_img = _rewrite_href(img_href, is_image=True)
+      new_link = _rewrite_href(link_href, is_image=False)
+      return f"{p1}{new_img}{p2}{new_link}{p3}"
+
+    chunk = NESTED_IMG_LINK_RE.sub(_repl_nested_img_link, chunk)
 
     def _repl_md_link(match: re.Match[str]) -> str:
       prefix, href, suffix = match.group(1), match.group(2), match.group(3)

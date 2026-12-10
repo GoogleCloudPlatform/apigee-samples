@@ -22,6 +22,7 @@ Here are the steps we'll be going through:
 2. Create a template for Model Armor. This template ID is needed to deploy the proxy.
 3. Provision all Apigee artifacts: proxy (from Apigee Feature Templates), KVM, product, developer, app, and service account.
 4. Invoke and verify the APIs.
+
 ---
 
 ## Authenticate to Google Cloud

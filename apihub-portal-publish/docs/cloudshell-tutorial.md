@@ -1,6 +1,7 @@
 # Apigee API hub Portal Publishing Sample
 
 This sample shows how unmanaged APIs can be registered to Apigee API hub, turned into managed APIs in Apigee, and then published to an Apigee portal.
+
 ---
 
 ## Prepare project dependencies

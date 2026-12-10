@@ -2,6 +2,7 @@
 
 ---
 This sample demonstrates how Apigee can secure your [gRPC-Web](https://github.com/grpc/grpc-web) backends. By utilizing Apigee's Threat Protection policies, this example specifically showcases how to detect and block HTML tags in payloads, returning a 400 error code to prevent potential malicious input.
+
 ---
 
 ## Setup environment

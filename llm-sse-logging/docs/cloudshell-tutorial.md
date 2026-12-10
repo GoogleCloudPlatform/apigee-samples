@@ -15,6 +15,7 @@ For more information, see [Streaming server-sent events](https://cloud.google.co
    - [gcloud SDK](https://cloud.google.com/sdk/docs/install)
    - `curl`
    - `jq`
+
 ---
 
 ## Setup environment

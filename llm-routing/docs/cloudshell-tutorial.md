@@ -17,6 +17,7 @@ Steps in this walkthrough:
 1. Ensure Vertex AI and Cloud Logging are enabled in your Google Cloud project.
 2. Provision the service account, KVM, Apigee proxy (via `gcloud`), API Product, Developer, and App.
 3. Verify routing and optional Cloud Logging with `test/smoke.sh` and `curl`.
+
 ---
 
 ## Authenticate to Google Cloud

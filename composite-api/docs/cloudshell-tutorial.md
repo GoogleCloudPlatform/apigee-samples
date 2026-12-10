@@ -2,6 +2,7 @@
 
 ---
 This sample shows how to implement a composite API (mashup) using Apigee's [ServiceCallout](https://cloud.google.com/apigee/docs/api-platform/reference/policies/service-callout-policy) and [ExtractVariables](https://cloud.google.com/apigee/docs/api-platform/reference/policies/extract-variables-policy) policies, deployed from an Apigee Feature Template using `gcloud`.
+
 ---
 
 ## Setup environment

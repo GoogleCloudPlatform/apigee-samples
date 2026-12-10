@@ -1,4 +1,4 @@
-<!-- cspell:ignore aftlint apihub frontmatter guardrails infra llms mkdocs -->
+<!-- cspell:ignore aftlint apihub frontmatter guardrails infra llms mkdocs shlib -->
 # Documentation Guardrails
 
 These rules apply to the root `README.md`, all `docs/` portal pages, every sample `README.md`, `metadata.yaml`, and every `docs/cloudshell-tutorial*.md` walkthrough in `GoogleCloudPlatform/apigee-samples`. They are verified automatically by `python3 tools/catalog/check_docs_quality.py`.

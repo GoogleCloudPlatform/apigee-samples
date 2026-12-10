@@ -2,6 +2,7 @@
 
 ---
 This sample shows how to extract fields from XML and JSON responses using `ExtractVariables`, `XMLToJSON`, and `AssignMessage`, deployed from an Apigee Feature Template using `gcloud`.
+
 ---
 
 ## Setup environment

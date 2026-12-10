@@ -48,6 +48,7 @@ BANNED_PUBLIC_PHRASES = (
     (re.compile(r"(?i)compiler\s+traps?"), "disparaging phrasing ('compiler traps')"),
     (re.compile(r"(?i)\badvanced[\s-]solution\b"), "complexity label ('advanced solution')"),
 )
+NESTED_IMG_LINK_RE = re.compile(r"\[!\[[^\]]*\]\(([^)\s]+)\)\]\(([^)\s]+)\)")
 MD_LINK_RE = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)([^)]*\))")
 WALKTHROUGH_FILE_RE = re.compile(r'walkthrough-editor-open-file[^>]+filePath="([^"]+)"')
 CLOUDSHELL_TUTORIAL_PARAM_RE = re.compile(r"cloudshell_tutorial=([^&\)\"'\s]+)")
@@ -193,8 +194,12 @@ def check_repo(repo_root: Path) -> list[str]:
 
     rendered_no_code = _strip_fenced_code(rendered)
     headings = {_slugify(m.group(1)) for m in re.finditer(r"(?m)^#{1,6}\s+(.+)$", rendered_no_code)}
+    hrefs_to_check: list[str] = []
+    for nm in NESTED_IMG_LINK_RE.finditer(rendered_no_code):
+      hrefs_to_check.extend([nm.group(1), nm.group(2)])
     for m in MD_LINK_RE.finditer(rendered_no_code):
-      href = m.group(2)
+      hrefs_to_check.append(m.group(2))
+    for href in hrefs_to_check:
       if href.startswith(("http://", "https://", "mailto:", "data:")):
         continue
       if href.startswith("#"):

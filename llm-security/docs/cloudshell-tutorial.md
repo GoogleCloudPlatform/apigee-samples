@@ -60,6 +60,7 @@ Then, source the `env.sh` file in the Cloud shell.
 ```sh
 source ./env.sh
 ```
+
 ---
 
 ## Ensure Model Armor and Vertex AI are enabled

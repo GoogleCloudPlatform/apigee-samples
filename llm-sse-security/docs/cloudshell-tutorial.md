@@ -29,6 +29,7 @@ gcloud model-armor templates create -q --location "$MODEL_ARMOR_REGION" "$TEMPLA
    - [gcloud SDK](https://cloud.google.com/sdk/docs/install)
    - [apigeecli](https://github.com/apigee/apigeecli) (installed automatically if missing; used for KVM, product, developer, and app setup)
    - `curl` and `jq`
+
 ---
 
 ## Setup environment

@@ -2,6 +2,7 @@
 
 ---
 This sample shows how to define a [Property Set](https://cloud.google.com/apigee/docs/api-platform/cache/property-sets) resource (`myProps.properties`) and read its values using `AssignMessage` and `JavaScript`, deployed from an Apigee Feature Template using `gcloud`.
+
 ---
 
 ## Setup environment

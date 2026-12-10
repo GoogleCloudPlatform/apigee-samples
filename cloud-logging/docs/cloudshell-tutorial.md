@@ -2,6 +2,7 @@
 
 ---
 This sample configures an Apigee API proxy that writes structured JSON entries asynchronously to Google Cloud Logging in `PostClientFlow`, deployed from an Apigee Feature Template using `gcloud`.
+
 ---
 
 ## Setup environment

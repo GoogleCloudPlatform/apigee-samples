@@ -1,6 +1,7 @@
 # Circuit Breaking
 
 This sample creates an LLM proxy from Apigee Feature Templates (`template.yaml` and `features/llm-circuit-breaking.yaml`) with 2 target pools: Primary and Secondary. Each target represents a GCP project and region with its own Gemini quota. It also uses a Cloud Tasks queue to simulate a burst of API calls intended to exceed the Primary target quota so Apigee retries overflowing calls against the Secondary target pool and routes subsequent calls through the circuit breaker.
+
 ---
 
 ## Prepare project dependencies

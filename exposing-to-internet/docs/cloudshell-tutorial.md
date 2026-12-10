@@ -2,6 +2,7 @@
 
 ---
 This sample shows how to expose an Apigee instance to the internet using an [external HTTP(S) load balancer](https://cloud.google.com/load-balancing/docs/https) and [Private Service Connect](https://cloud.google.com/apigee/docs/api-platform/system-administration/northbound-networking-psc).
+
 ---
 
 ## Setup environment

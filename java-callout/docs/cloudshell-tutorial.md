@@ -2,6 +2,7 @@
 
 ---
 This sample helps you configure an Apigee Proxy with a Java Callout Policy
+
 ---
 
 ## Setup environment
