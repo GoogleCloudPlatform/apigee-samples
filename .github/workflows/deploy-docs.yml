@@ -18,6 +18,7 @@ on: # yamllint disable-line rule:truthy
   push:
     branches:
       - main
+      - feat/modernize-v2 # Temporary fork preview trigger; remove before upstream PR
   pull_request:
     branches:
       - main
