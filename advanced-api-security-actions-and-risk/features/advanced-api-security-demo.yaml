@@ -1,0 +1,203 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+gateway: apigee
+schemaVersion: 1.0.0
+name: advanced-api-security-demo
+displayName: Advanced API Security Demo
+type: feature
+description: Applies VerifyAPIKey, SpikeArrest, CORS, and JSONThreatProtection for Risk Assessment v2 scoring and Security Actions testing.
+parameters: []
+defaultEndpoint:
+  flows:
+    - name: PreFlow
+      mode: Request
+      steps:
+        - name: CORS-AllowConfiguredOrigins
+        - name: SA-ProtectBurst
+        - name: VA-VerifyAPIKey
+        - name: AM-StripAPIKey
+        - name: JTP-ProtectJSON
+          condition: (request.verb = "POST") and (request.header.Content-Type =| "application/json")
+    - name: PostFlow
+      mode: Response
+      steps:
+        - name: AM-MockResponse
+  defaultFaultRule:
+    name: default-fault-rule
+    alwaysEnforce: true
+    steps:
+      - name: AM-HandleFault
+        condition: sanitized_error_applied != "true"
+policies:
+  - name: CORS-AllowConfiguredOrigins
+    type: CORS
+    content:
+      CORS:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: CORS-AllowConfiguredOrigins
+        DisplayName: CORS-AllowConfiguredOrigins
+        AllowOrigins: https://example.com
+        AllowMethods: GET, POST, OPTIONS
+        AllowHeaders: Content-Type, x-apikey
+        ExposeHeaders: X-Security-Flag
+        MaxAge: '3600'
+        AllowCredentials: 'false'
+        GeneratePreflightResponse: 'true'
+        IgnoreUnresolvedVariables: 'true'
+  - name: SA-ProtectBurst
+    type: SpikeArrest
+    content:
+      SpikeArrest:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: SA-ProtectBurst
+        DisplayName: SA-ProtectBurst
+        Rate: 30pm
+        UseEffectiveCount: true
+  - name: VA-VerifyAPIKey
+    type: VerifyAPIKey
+    content:
+      VerifyAPIKey:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: VA-VerifyAPIKey
+        DisplayName: VA-VerifyAPIKey
+        Properties: {}
+        APIKey:
+          metadata:
+            ref: request.header.x-apikey
+  - name: AM-StripAPIKey
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-StripAPIKey
+        DisplayName: AM-StripAPIKey
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: x-apikey
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: request
+  - name: JTP-ProtectJSON
+    type: JSONThreatProtection
+    content:
+      JSONThreatProtection:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: JTP-ProtectJSON
+        DisplayName: JTP-ProtectJSON
+        ArrayElementCount: '50'
+        ContainerDepth: '10'
+        ObjectEntryCount: '50'
+        ObjectEntryNameLength: '100'
+        StringValueLength: '1024'
+        Source: request
+  - name: AM-MockResponse
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-MockResponse
+        DisplayName: AM-MockResponse
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Security-Flag
+                _text: "{firstnonnull(request.header.X-Security-Flag,'none')}"
+          Payload:
+            metadata:
+              contentType: application/json
+            _text: |-
+              {
+                "status": "ok",
+                "proxy": "advanced-api-security-demo",
+                "securityFlag": "{firstnonnull(request.header.X-Security-Flag,'none')}"
+              }
+          StatusCode: '200'
+          ReasonPhrase: OK
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'true'
+            transport: http
+            type: response
+  - name: AM-HandleFault
+    type: AssignMessage
+    content:
+      AssignMessage:
+        metadata:
+          continueOnError: 'false'
+          enabled: 'true'
+          name: AM-HandleFault
+        DisplayName: AM-HandleFault
+        Remove:
+          Headers:
+            Header:
+              - metadata:
+                  name: Server
+              - metadata:
+                  name: X-Powered-By
+        Set:
+          Headers:
+            Header:
+              - metadata:
+                  name: Cache-Control
+                _text: no-store
+              - metadata:
+                  name: X-Content-Type-Options
+                _text: nosniff
+              - metadata:
+                  name: X-Frame-Options
+                _text: DENY
+          Payload:
+            metadata:
+              contentType: application/problem+json
+            _text: |-
+              {
+                "title": "Request processing failed",
+                "status": {firstnonnull(error.status.code,'500')}
+              }
+          StatusCode: "{firstnonnull(error.status.code,'500')}"
+        AssignVariable:
+          Name: sanitized_error_applied
+          Value: 'true'
+        IgnoreUnresolvedVariables: true
+        AssignTo:
+          metadata:
+            createNew: 'false'
+            transport: http
+            type: response
