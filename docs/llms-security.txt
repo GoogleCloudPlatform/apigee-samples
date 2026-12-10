@@ -1,0 +1,141 @@
+# Apigee Samples - Security Lens
+
+> Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
+
+## Active Functional References (17)
+
+### apiproduct-operations - API Product Operations
+- Path: `apiproduct-operations` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apiproduct-operations)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Enforces fine-grained path, HTTP method, and quota rules using Apigee API Product Operations and OAuth 2.0.
+- Policies: AssignMessage, OAuthV2, RaiseFault, VerifyAPIKey
+- Deploy: `setup-apiproduct-operations.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-apiproduct-operations.sh`
+
+### authorize-idp-access-tokens - Authorize External IdP Access Tokens
+- Path: `authorize-idp-access-tokens` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/authorize-idp-access-tokens)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Validates JWKS-signed JWT access tokens from an external Identity Provider and maps claims to Apigee API Products.
+- Policies: AssignMessage, GenerateJWT, GetOAuthV2Info, KeyValueMapOperations, OAuthV2, RaiseFault, VerifyAPIKey, VerifyJWT
+- Deploy: `deploy-authorize-idp-access-tokens.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-authorize-idp-access-tokens.sh`
+
+### basic-quota - Basic API Quota
+- Path: `basic-quota` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Enforces per-app API consumption quotas driven by Apigee API Product quota configuration.
+- Policies: AssignMessage, Quota, VerifyAPIKey
+- Deploy: `deploy-basic-quota.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-basic-quota.sh`
+
+### cel-evaluator - CEL Expression Evaluator Java Callout
+- Path: `cel-evaluator` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cel-evaluator)
+- Format: `java-callout` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Evaluates Common Expression Language (CEL) expressions safely inside an API proxy using a reusable Java Callout.
+- Policies: AssignMessage, JavaCallout
+- Deploy: `deploy-cel-evaluator.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-cel-evaluator.sh`
+
+### cloud-functions - Invoke Cloud Functions with GoogleIDToken
+- Path: `cloud-functions` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-functions)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires a GCP service account with Cloud Functions Invoker).
+- Summary: Routes API requests securely to a private Cloud Functions HTTP trigger using Apigee GoogleIDToken authentication.
+- Policies: AssignMessage, RaiseFault
+- Deploy: `deploy-cloud-functions.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-cloud-functions.sh`
+
+### cloud-run - Invoke Private Cloud Run Service
+- Path: `cloud-run` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-run)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires a GCP service account with Cloud Run Invoker).
+- Summary: Authenticates Apigee outbound traffic to a private Cloud Run service with GoogleIDToken and strict TLS.
+- Policies: AssignMessage
+- Deploy: `deploy-cloud-run.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-cloud-run.sh`
+
+### cors - Cross-Origin Resource Sharing (CORS)
+- Path: `cors` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cors)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Handles browser preflight OPTIONS requests and injects CORS response headers using Apigee's native CORS policy.
+- Policies: AssignMessage, CORS
+- Deploy: `deploy-cors.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-cors.sh`
+
+### data-deidentification - PII De-identification with Sensitive Data Protection
+- Path: `data-deidentification` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/data-deidentification)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires Cloud DLP API and IAM permissions).
+- Summary: Masks sensitive PII fields in JSON and XML payloads using Google Cloud DLP (Sensitive Data Protection).
+- Policies: AssignMessage, RaiseFault, ServiceCallout
+- Deploy: `import-and-deploy.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-data-deidentification.sh`
+
+### json-web-tokens - Generate and Verify JSON Web Tokens (JWT)
+- Path: `json-web-tokens` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/json-web-tokens)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Generates and validates signed HS256/RS256 JSON Web Tokens using Apigee's out-of-the-box JWT policies.
+- Policies: AssignMessage, GenerateJWT, KeyValueMapOperations, RaiseFault, VerifyJWT
+- Deploy: `deploy-jwt.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-jwt.sh`
+
+### llm-inference-gateway - Apigee with GKE Inference Gateway
+- Path: `llm-inference-gateway` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster).
+- Summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
+- Policies: ExtractVariables, Quota, VerifyAPIKey
+- Deploy: `deploy-apigee-llm.sh` | Smoke test: `none` | Cleanup: `See README.md`
+
+### llm-security-v2 - LLM Security with Native Model Armor Policies
+- Path: `llm-security-v2` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API).
+- Summary: Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.
+- Policies: AssignMessage, CORS, ExtractVariables, KeyValueMapOperations, OASValidation, RaiseFault, SanitizeModelResponse, SanitizeUserPrompt, VerifyAPIKey
+- Deploy: `deploy-llm-security-v2.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-security-v2.sh`
+
+### llm-sse-security - Streaming LLM SSE Model Armor Security
+- Path: `llm-sse-security` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).
+- Summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.
+- Policies: AssignMessage, ExtractVariables, Javascript, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
+- Deploy: `deploy-llm-sse-security.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-sse-security.sh`
+
+### mtls-northbound - Northbound mTLS with Private CA and Global LB
+- Path: `mtls-northbound` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-northbound)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X only
+- Compatibility: Apigee X only (configures GCP Global Load Balancer and Private CA TrustConfig).
+- Summary: Configures client certificate mutual TLS (mTLS) at the Global Load Balancer using Google Cloud Private CA.
+- Policies: AssignMessage, RaiseFault
+- Deploy: `deploy-sample-mtls-proxy.sh` | Smoke test: `none` | Cleanup: `clean-up-mtls.sh`
+
+### mtls-southbound - Southbound mTLS to Backend Services
+- Path: `mtls-southbound` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-southbound)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Secures Apigee-to-backend connections with mutual TLS using Apigee Keystores, Truststores, and references.
+- Policies: n/a
+- Deploy: `deploy-sample.sh` | Smoke test: `none` | Cleanup: `clean-up-sample.sh`
+
+### oauth-client-credentials - OAuth 2.0 Client Credentials and Scopes
+- Path: `oauth-client-credentials` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/oauth-client-credentials)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Issues short-lived OAuth 2.0 opaque bearer tokens and enforces read/write scopes across HTTP methods.
+- Policies: AssignMessage, OAuthV2, RaiseFault
+- Deploy: `deploy-oauth-client-credentials.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-oauth-client-credentials.sh`
+
+### spike-arrest - Traffic Smoothing with Spike Arrest
+- Path: `spike-arrest` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Protects upstream backends from sudden request bursts using Apigee's SpikeArrest smoothing policy.
+- Policies: AssignMessage, SpikeArrest
+- Deploy: `deploy-spike-arrest.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-spike-arrest.sh`
+
+### threat-protection - JSON, XML, and Regex Threat Protection
+- Path: `threat-protection` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/threat-protection)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Blocks malformed JSON/XML payloads and injection patterns using JSONThreatProtection, XMLThreatProtection, and RegularExpressionProtection.
+- Policies: AssignMessage, JSONThreatProtection, RaiseFault, RegularExpressionProtection
+- Deploy: `deploy-threat-protection.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-threat-protection.sh`

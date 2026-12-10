@@ -1,0 +1,43 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+id: llm-sse-security
+title: Streaming LLM SSE Model Armor Security
+summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and
+  EventFlow.
+status: active
+scope: functional-reference
+lenses:
+- security
+- performance-ai
+platforms:
+  apigee_x: true
+  apigee_hybrid: true
+  compatibility_note: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).
+  min_hybrid_version: '1.15'
+format: aft-yaml
+submodules:
+- ai-gateway
+- security
+policies:
+- AssignMessage
+- ExtractVariables
+- Javascript
+- KeyValueMapOperations
+- RaiseFault
+- SanitizeModelResponse
+- VerifyAPIKey
+deploy_script: deploy-llm-sse-security.sh
+cleanup_script: clean-up-llm-sse-security.sh
+smoke_test: test/smoke.sh

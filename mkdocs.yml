@@ -1,0 +1,77 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+site_name: Apigee Samples
+site_description: Live-verified 5-minute functional references for Apigee X and Apigee Hybrid, designed for both human practitioners and AI coding agents.
+repo_name: GoogleCloudPlatform/apigee-samples
+repo_url: https://github.com/GoogleCloudPlatform/apigee-samples
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  font:
+    text: Google Sans
+    code: Roboto Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/catalog.js
+
+nav:
+  - Getting Started:
+      - Overview: index.md
+      - Sample Explorer: getting-started/catalog.md
+      - AI-Assisted Quickstart: getting-started/ai-quickstart.md
+      - Ecosystem & External Solutions: getting-started/ecosystem.md
+  - Security: lenses/security.md
+  - Performance & AI: lenses/performance-ai.md
+  - Developer Experience: lenses/dev-experience.md
+  - Discovery & Agentic: lenses/discovery-agentic.md
+  - Operations & Analytics: lenses/operations-analytics.md

@@ -1,0 +1,61 @@
+# Apigee Samples - Discovery and Agentic Lens
+
+> API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
+
+## Active Functional References (7)
+
+### adk-auto-insurance-agent - ADK Auto Insurance Agent
+- Path: `adk-auto-insurance-agent` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI.
+- Summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
+- Deploy: `deploy-adk-auto-insurance-agent.sh` | Smoke test: `none` | Cleanup: `cleanup-adk-auto-insurance-agent.sh`
+
+### apihub-plugin-aws-apigateway - API hub On-Ramp Plugin for AWS API Gateway
+- Path: `apihub-plugins/aws/apigateway` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway)
+- Format: `apihub-plugin` | Scope: `plugin` | Platform: Apigee X & Hybrid
+- Compatibility: Requires Apigee API hub and an AWS API Gateway account.
+- Summary: Configures the built-in system-aws-apigateway plugin plus optional EventBridge real-time sync to Apigee API hub.
+- Policies: n/a
+- Deploy: `See README.md` | Smoke test: `none` | Cleanup: `See README.md`
+
+### apihub-plugin-azure-apim-eventgrid - API hub Real-Time On-Ramp for Azure APIM (Event Grid + WIF)
+- Path: `apihub-plugins/azure/apim` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure/apim)
+- Format: `apihub-plugin` | Scope: `plugin` | Platform: Apigee X & Hybrid
+- Compatibility: Requires Apigee API hub and an Azure APIM instance with Workload Identity Federation.
+- Summary: Streams Azure APIM create/update/delete events into Apigee API hub via Event Grid and Workload Identity Federation.
+- Policies: n/a
+- Deploy: `See README.md` | Smoke test: `none` | Cleanup: `See README.md`
+
+### apihub-plugin-azure-apim-integration - API hub On-Ramp Plugin for Azure APIM (Application Integration)
+- Path: `apihub-plugins/azure-apim` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure-apim)
+- Format: `apihub-plugin` | Scope: `plugin` | Platform: Apigee X & Hybrid
+- Compatibility: Requires Apigee API hub and Google Cloud Application Integration.
+- Summary: Synchronizes Azure API Management metadata into Apigee API hub using Application Integration templates.
+- Policies: n/a
+- Deploy: `deploy_integration.sh` | Smoke test: `none` | Cleanup: `See README.md`
+
+### apihub-portal-publish - API hub Onboarding and Portal Publish
+- Path: `apihub-portal-publish` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-portal-publish)
+- Format: `xml-proxy` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid with Apigee API hub and Integrated Developer Portal.
+- Summary: Onboards an unmanaged API into Apigee API hub, deploys a managed proxy, and publishes docs to an Apigee Integrated Developer Portal.
+- Policies: n/a
+- Deploy: `deploy-managed-api.sh` | Smoke test: `none` | Cleanup: `cleanup-solution.sh`
+
+### llm-function-calling - LLM Function Calling Tool Proxy
+- Path: `llm-function-calling` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-function-calling)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Exposes a managed Apigee API proxy as a verified tool endpoint for Gemini function calling workflows.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
+- Deploy: `deploy-llm-function-calling.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-function-calling.sh`
+
+### llm-vertexai-agent - Vertex AI Agent Backed by Apigee Proxy
+- Path: `llm-vertexai-agent` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, OASValidation, VerifyAPIKey
+- Deploy: `deploy-llm-vertexai-agent.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-vertexai-agent.sh`

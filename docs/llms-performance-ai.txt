@@ -1,0 +1,149 @@
+# Apigee Samples - Performance and AI Lens
+
+> LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing.
+
+## Active Functional References (18)
+
+### basic-caching - Basic Response Caching
+- Path: `basic-caching` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-caching)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Caches upstream responses using Apigee's ResponseCache policy to reduce backend load and latency.
+- Policies: AssignMessage, LookupCache, PopulateCache, ResponseCache
+- Deploy: `deploy-basic-caching.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-basic-caching.sh`
+
+### basic-quota - Basic API Quota
+- Path: `basic-quota` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Enforces per-app API consumption quotas driven by Apigee API Product quota configuration.
+- Policies: AssignMessage, Quota, VerifyAPIKey
+- Deploy: `deploy-basic-quota.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-basic-quota.sh`
+
+### extension-processor-grpc - Service Extensions Callout Processor (gRPC)
+- Path: `extension-processor-grpc` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X only
+- Compatibility: Apigee X only (uses Cloud Load Balancing Service Extensions).
+- Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy: `See README.md` | Smoke test: `none` | Cleanup: `clean-api-product.sh`
+
+### extension-processor-http - Service Extensions Callout Processor (HTTP)
+- Path: `extension-processor-http` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X only
+- Compatibility: Apigee X only (uses Cloud Load Balancing Service Extensions).
+- Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
+- Policies: VerifyAPIKey
+- Deploy: `See README.md` | Smoke test: `none` | Cleanup: `clean-api-product.sh`
+
+### grpc - gRPC Proxy to Cloud Run
+- Path: `grpc` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc)
+- Format: `xml-proxy` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Proxies native HTTP/2 gRPC traffic securely through Apigee to a gRPC service running on Cloud Run.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy: `deploy.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up.sh`
+
+### llm-circuit-breaking - LLM Multi-Region Circuit Breaking and Failover
+- Path: `llm-circuit-breaking` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires Vertex AI access).
+- Summary: Protects Vertex AI LLM endpoints with rolling-window quota circuit breaking and automatic secondary-region failover.
+- Policies: AssignMessage, DataCapture, ExtractVariables, Quota, RaiseFault, ServiceCallout
+- Deploy: `deploy-llm-circuit-breaking.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-circuit-breaking.sh`
+
+### llm-function-calling - LLM Function Calling Tool Proxy
+- Path: `llm-function-calling` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-function-calling)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Exposes a managed Apigee API proxy as a verified tool endpoint for Gemini function calling workflows.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
+- Deploy: `deploy-llm-function-calling.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-function-calling.sh`
+
+### llm-inference-gateway - Apigee with GKE Inference Gateway
+- Path: `llm-inference-gateway` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster).
+- Summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
+- Policies: ExtractVariables, Quota, VerifyAPIKey
+- Deploy: `deploy-apigee-llm.sh` | Smoke test: `none` | Cleanup: `See README.md`
+
+### llm-logging - LLM Prompt and Response Logging
+- Path: `llm-logging` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Asynchronously logs structured LLM prompts and candidate responses to Google Cloud Logging via PostClientFlow.
+- Policies: AssignMessage, ExtractVariables, MessageLogging, RaiseFault
+- Deploy: `deploy-llm-logging.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-logging.sh`
+
+### llm-routing - Multi-Provider LLM Routing
+- Path: `llm-routing` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Routes OpenAI-compatible chat completion requests across Vertex AI, Mistral, and HuggingFace using KVM-backed routing.
+- Policies: AssignMessage, CORS, ExtractVariables, KeyValueMapOperations, MessageLogging, OASValidation, RaiseFault, VerifyAPIKey
+- Deploy: `deploy-llm-routing.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-routing.sh`
+
+### llm-security-v2 - LLM Security with Native Model Armor Policies
+- Path: `llm-security-v2` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API).
+- Summary: Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.
+- Policies: AssignMessage, CORS, ExtractVariables, KeyValueMapOperations, OASValidation, RaiseFault, SanitizeModelResponse, SanitizeUserPrompt, VerifyAPIKey
+- Deploy: `deploy-llm-security-v2.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-security-v2.sh`
+
+### llm-semantic-cache-v2 - LLM Semantic Caching with Native Policies
+- Path: `llm-semantic-cache-v2` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.14+ (requires Vertex AI Vector Search).
+- Summary: Caches semantically equivalent LLM responses using native SemanticCacheLookup and SemanticCachePopulate policies backed by Vertex AI Vector Search.
+- Policies: AssignMessage, SemanticCacheLookup, SemanticCachePopulate
+- Deploy: `deploy-llm-semantic-cache-v2.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-semantic-cache-v2.sh`
+
+### llm-sse-logging - Streaming LLM SSE Logging
+- Path: `llm-sse-logging` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).
+- Summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.
+- Policies: AssignMessage, ExtractVariables, Javascript, MessageLogging, RaiseFault
+- Deploy: `deploy-llm-sse-logging.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-sse-logging.sh`
+
+### llm-sse-security - Streaming LLM SSE Model Armor Security
+- Path: `llm-sse-security` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).
+- Summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.
+- Policies: AssignMessage, ExtractVariables, Javascript, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
+- Deploy: `deploy-llm-sse-security.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-sse-security.sh`
+
+### llm-token-limits-v2 - LLM Token Quotas with API Products
+- Path: `llm-token-limits-v2` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.14+.
+- Summary: Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.
+- Policies: AssignMessage, DataCapture, ExtractVariables, LLMTokenQuota, VerifyAPIKey
+- Deploy: `deploy-llm-token-limits-v2.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-token-limits-v2.sh`
+
+### llm-vertexai-agent - Vertex AI Agent Backed by Apigee Proxy
+- Path: `llm-vertexai-agent` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
+- Policies: AssignMessage, CORS, ExtractVariables, Javascript, OASValidation, VerifyAPIKey
+- Deploy: `deploy-llm-vertexai-agent.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-vertexai-agent.sh`
+
+### spike-arrest - Traffic Smoothing with Spike Arrest
+- Path: `spike-arrest` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Protects upstream backends from sudden request bursts using Apigee's SpikeArrest smoothing policy.
+- Policies: AssignMessage, SpikeArrest
+- Deploy: `deploy-spike-arrest.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-spike-arrest.sh`
+
+### websockets - WebSockets Proxy to Cloud Run
+- Path: `websockets` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets)
+- Format: `xml-proxy` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy: `deploy.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up.sh`

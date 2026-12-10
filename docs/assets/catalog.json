@@ -1,0 +1,1750 @@
+{
+  "version": 1,
+  "total_samples": 52,
+  "active_samples": 47,
+  "deprecated_samples": 5,
+  "lenses": {
+    "security": {
+      "title": "Security",
+      "description": "Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security."
+    },
+    "performance-ai": {
+      "title": "Performance and AI",
+      "description": "LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing."
+    },
+    "dev-experience": {
+      "title": "Developer Experience",
+      "description": "AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification."
+    },
+    "discovery-agentic": {
+      "title": "Discovery and Agentic",
+      "description": "API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills."
+    },
+    "operations-analytics": {
+      "title": "Operations and Analytics",
+      "description": "Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry."
+    }
+  },
+  "samples": [
+    {
+      "id": "adk-auto-insurance-agent",
+      "path": "adk-auto-insurance-agent",
+      "title": "ADK Auto Insurance Agent",
+      "summary": "Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "discovery-agentic"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "api-hub",
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "Javascript",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-adk-auto-insurance-agent.sh",
+      "cleanup_script": "cleanup-adk-auto-insurance-agent.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent"
+    },
+    {
+      "id": "apihub-plugin-aws-apigateway",
+      "path": "apihub-plugins/aws/apigateway",
+      "title": "API hub On-Ramp Plugin for AWS API Gateway",
+      "summary": "Configures the built-in system-aws-apigateway plugin plus optional EventBridge real-time sync to Apigee API hub.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "plugin",
+      "lenses": [
+        "discovery-agentic"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Requires Apigee API hub and an AWS API Gateway account."
+      },
+      "format": "apihub-plugin",
+      "submodules": [
+        "api-hub"
+      ],
+      "policies": [],
+      "deploy_script": null,
+      "cleanup_script": null,
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway"
+    },
+    {
+      "id": "apihub-plugin-azure-apim-eventgrid",
+      "path": "apihub-plugins/azure/apim",
+      "title": "API hub Real-Time On-Ramp for Azure APIM (Event Grid + WIF)",
+      "summary": "Streams Azure APIM create/update/delete events into Apigee API hub via Event Grid and Workload Identity Federation.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "plugin",
+      "lenses": [
+        "discovery-agentic"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Requires Apigee API hub and an Azure APIM instance with Workload Identity Federation."
+      },
+      "format": "apihub-plugin",
+      "submodules": [
+        "api-hub"
+      ],
+      "policies": [],
+      "deploy_script": null,
+      "cleanup_script": null,
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure/apim"
+    },
+    {
+      "id": "apihub-plugin-azure-apim-integration",
+      "path": "apihub-plugins/azure-apim",
+      "title": "API hub On-Ramp Plugin for Azure APIM (Application Integration)",
+      "summary": "Synchronizes Azure API Management metadata into Apigee API hub using Application Integration templates.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "plugin",
+      "lenses": [
+        "discovery-agentic"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Requires Apigee API hub and Google Cloud Application Integration."
+      },
+      "format": "apihub-plugin",
+      "submodules": [
+        "api-hub"
+      ],
+      "policies": [],
+      "deploy_script": "deploy_integration.sh",
+      "cleanup_script": null,
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure-apim"
+    },
+    {
+      "id": "apihub-portal-publish",
+      "path": "apihub-portal-publish",
+      "title": "API hub Onboarding and Portal Publish",
+      "summary": "Onboards an unmanaged API into Apigee API hub, deploys a managed proxy, and publishes docs to an Apigee Integrated Developer Portal.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "discovery-agentic",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid with Apigee API hub and Integrated Developer Portal."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "api-hub"
+      ],
+      "policies": [],
+      "deploy_script": "deploy-managed-api.sh",
+      "cleanup_script": "cleanup-solution.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-portal-publish"
+    },
+    {
+      "id": "apiproduct-operations",
+      "path": "apiproduct-operations",
+      "title": "API Product Operations",
+      "summary": "Enforces fine-grained path, HTTP method, and quota rules using Apigee API Product Operations and OAuth 2.0.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "OAuthV2",
+        "RaiseFault",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "setup-apiproduct-operations.sh",
+      "cleanup_script": "clean-apiproduct-operations.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apiproduct-operations"
+    },
+    {
+      "id": "authorize-idp-access-tokens",
+      "path": "authorize-idp-access-tokens",
+      "title": "Authorize External IdP Access Tokens",
+      "summary": "Validates JWKS-signed JWT access tokens from an external Identity Provider and maps claims to Apigee API Products.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "GenerateJWT",
+        "GetOAuthV2Info",
+        "KeyValueMapOperations",
+        "OAuthV2",
+        "RaiseFault",
+        "VerifyAPIKey",
+        "VerifyJWT"
+      ],
+      "deploy_script": "deploy-authorize-idp-access-tokens.sh",
+      "cleanup_script": "clean-up-authorize-idp-access-tokens.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/authorize-idp-access-tokens"
+    },
+    {
+      "id": "basic-caching",
+      "path": "basic-caching",
+      "title": "Basic Response Caching",
+      "summary": "Caches upstream responses using Apigee's ResponseCache policy to reduce backend load and latency.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "LookupCache",
+        "PopulateCache",
+        "ResponseCache"
+      ],
+      "deploy_script": "deploy-basic-caching.sh",
+      "cleanup_script": "clean-up-basic-caching.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-caching"
+    },
+    {
+      "id": "basic-quota",
+      "path": "basic-quota",
+      "title": "Basic API Quota",
+      "summary": "Enforces per-app API consumption quotas driven by Apigee API Product quota configuration.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "performance-ai",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "Quota",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-basic-quota.sh",
+      "cleanup_script": "clean-up-basic-quota.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=ep7h_tGHtiw",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota"
+    },
+    {
+      "id": "cel-evaluator",
+      "path": "cel-evaluator",
+      "title": "CEL Expression Evaluator Java Callout",
+      "summary": "Evaluates Common Expression Language (CEL) expressions safely inside an API proxy using a reusable Java Callout.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience",
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "java-callout",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "JavaCallout"
+      ],
+      "deploy_script": "deploy-cel-evaluator.sh",
+      "cleanup_script": "clean-up-cel-evaluator.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cel-evaluator"
+    },
+    {
+      "id": "cloud-functions",
+      "path": "cloud-functions",
+      "title": "Invoke Cloud Functions with GoogleIDToken",
+      "summary": "Routes API requests securely to a private Cloud Functions HTTP trigger using Apigee GoogleIDToken authentication.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience",
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (requires a GCP service account with Cloud Functions Invoker)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "RaiseFault"
+      ],
+      "deploy_script": "deploy-cloud-functions.sh",
+      "cleanup_script": "clean-cloud-functions.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-functions"
+    },
+    {
+      "id": "cloud-logging",
+      "path": "cloud-logging",
+      "title": "Cloud Logging via PostClientFlow",
+      "summary": "Asynchronously writes structured API request logs to Google Cloud Logging using MessageLogging in PostClientFlow.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "operations-analytics"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (requires Logging Log Writer IAM role)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "MessageLogging"
+      ],
+      "deploy_script": "deploy-cloud-logging.sh",
+      "cleanup_script": "clean-up-cloud-logging.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=p-ZbUExQgzw",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging"
+    },
+    {
+      "id": "cloud-run",
+      "path": "cloud-run",
+      "title": "Invoke Private Cloud Run Service",
+      "summary": "Authenticates Apigee outbound traffic to a private Cloud Run service with GoogleIDToken and strict TLS.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience",
+        "security",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (requires a GCP service account with Cloud Run Invoker)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage"
+      ],
+      "deploy_script": "deploy-cloud-run.sh",
+      "cleanup_script": "clean-up-cloud-run.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=oyFyPs0tg8Y",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-run"
+    },
+    {
+      "id": "composite-api",
+      "path": "composite-api",
+      "title": "Composite API Mashup",
+      "summary": "Aggregates responses from multiple upstream services into a single JSON response using ServiceCallout and AssignMessage.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "ExtractVariables",
+        "RaiseFault",
+        "ServiceCallout"
+      ],
+      "deploy_script": "deploy-composite-api.sh",
+      "cleanup_script": "clean-up-composite-api.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/composite-api"
+    },
+    {
+      "id": "cors",
+      "path": "cors",
+      "title": "Cross-Origin Resource Sharing (CORS)",
+      "summary": "Handles browser preflight OPTIONS requests and injects CORS response headers using Apigee's native CORS policy.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS"
+      ],
+      "deploy_script": "deploy-cors.sh",
+      "cleanup_script": "clean-up-cors.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=8T8dEuUP79w",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cors"
+    },
+    {
+      "id": "data-deidentification",
+      "path": "data-deidentification",
+      "title": "PII De-identification with Sensitive Data Protection",
+      "summary": "Masks sensitive PII fields in JSON and XML payloads using Google Cloud DLP (Sensitive Data Protection).",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (requires Cloud DLP API and IAM permissions)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "RaiseFault",
+        "ServiceCallout"
+      ],
+      "deploy_script": "import-and-deploy.sh",
+      "cleanup_script": "clean-data-deidentification.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/data-deidentification"
+    },
+    {
+      "id": "deploy-apigee-config",
+      "path": "deploy-apigee-config",
+      "title": "Deploy Apigee Config via Maven and Cloud Build",
+      "summary": "Legacy CI/CD example deploying Apigee configuration entities using apigee-config-maven-plugin and Cloud Build.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (legacy Maven pattern; prefer apigeecli or Terraform for greenfield teams)."
+      },
+      "format": "cicd-config",
+      "submodules": [
+        "cicd"
+      ],
+      "policies": [],
+      "deploy_script": null,
+      "cleanup_script": "clean-up-deploy-apigee-config.sh",
+      "smoke_test": null,
+      "video_url": "https://www.youtube.com/watch?v=RBn-8cG_i9s",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-config"
+    },
+    {
+      "id": "deploy-apigee-proxy-yaml",
+      "path": "deploy-apigee-proxy-yaml",
+      "title": "Deploy AFT YAML Proxy via gcloud and Cloud Build",
+      "summary": "Zero-Node CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with gcloud and Cloud Build.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "cicd",
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage"
+      ],
+      "deploy_script": "deploy-apigee-proxy-yaml.sh",
+      "cleanup_script": "clean-up-deploy-apigee-proxy-yaml.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-proxy-yaml"
+    },
+    {
+      "id": "deploy-apigee-sharedflow",
+      "path": "deploy-apigee-sharedflow",
+      "title": "Deploy Shared Flow via Maven and Cloud Build",
+      "summary": "CI/CD example deploying an Apigee Shared Flow bundle with apigee-deploy-maven-plugin and Cloud Build.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "xml-sharedflow",
+      "submodules": [
+        "cicd"
+      ],
+      "policies": [
+        "Quota",
+        "SpikeArrest",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": null,
+      "cleanup_script": "clean-up-deploy-apigee-sharedflow.sh",
+      "smoke_test": null,
+      "video_url": "https://www.youtube.com/watch?v=vRo8v79yGJU",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-sharedflow"
+    },
+    {
+      "id": "exposing-to-internet",
+      "path": "exposing-to-internet",
+      "title": "Expose Apigee X via External HTTPS Load Balancer",
+      "summary": "Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "operations-analytics"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": false,
+        "min_hybrid_version": null,
+        "compatibility_note": "Apigee X only (provisions GCP PSC NEG and External HTTPS Load Balancer)."
+      },
+      "format": "networking",
+      "submodules": [
+        "networking"
+      ],
+      "policies": [],
+      "deploy_script": "deploy.sh",
+      "cleanup_script": "clean-up.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=LlE05zlfnlA",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet"
+    },
+    {
+      "id": "extension-processor-grpc",
+      "path": "extension-processor-grpc",
+      "title": "Service Extensions Callout Processor (gRPC)",
+      "summary": "Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "operations-analytics",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": false,
+        "min_hybrid_version": null,
+        "compatibility_note": "Apigee X only (uses Cloud Load Balancing Service Extensions)."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "networking",
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": null,
+      "cleanup_script": "clean-api-product.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc"
+    },
+    {
+      "id": "extension-processor-http",
+      "path": "extension-processor-http",
+      "title": "Service Extensions Callout Processor (HTTP)",
+      "summary": "Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "operations-analytics",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": false,
+        "min_hybrid_version": null,
+        "compatibility_note": "Apigee X only (uses Cloud Load Balancing Service Extensions)."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "networking",
+        "core-proxy"
+      ],
+      "policies": [
+        "VerifyAPIKey"
+      ],
+      "deploy_script": null,
+      "cleanup_script": "clean-api-product.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http"
+    },
+    {
+      "id": "extract-variables",
+      "path": "extract-variables",
+      "title": "Extract Variables and Set Headers",
+      "summary": "Extracts query, header, and JSON fields with ExtractVariables and transforms responses with AssignMessage.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "ExtractVariables",
+        "XMLToJSON"
+      ],
+      "deploy_script": "deploy.sh",
+      "cleanup_script": "clean-up.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=xQPd4M08Wm4",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extract-variables"
+    },
+    {
+      "id": "grpc",
+      "path": "grpc",
+      "title": "gRPC Proxy to Cloud Run",
+      "summary": "Proxies native HTTP/2 gRPC traffic securely through Apigee to a gRPC service running on Cloud Run.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy.sh",
+      "cleanup_script": "clean-up.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc"
+    },
+    {
+      "id": "grpc-web",
+      "path": "grpc-web",
+      "title": "gRPC-Web Proxy to Cloud Run",
+      "summary": "Exposes a browser-compatible gRPC-Web service hosted on Cloud Run through an Apigee API proxy.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "JavaCallout",
+        "RaiseFault",
+        "RegularExpressionProtection"
+      ],
+      "deploy_script": "deploy.sh",
+      "cleanup_script": "clean-up.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc-web"
+    },
+    {
+      "id": "java-callout",
+      "path": "java-callout",
+      "title": "Java Callout Policy",
+      "summary": "Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and zero-Node smoke tests.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "java-callout",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "JavaCallout"
+      ],
+      "deploy_script": "deploy-java-callout.sh",
+      "cleanup_script": "clean-up-java-callout.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/java-callout"
+    },
+    {
+      "id": "json-web-tokens",
+      "path": "json-web-tokens",
+      "title": "Generate and Verify JSON Web Tokens (JWT)",
+      "summary": "Generates and validates signed HS256/RS256 JSON Web Tokens using Apigee's out-of-the-box JWT policies.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "GenerateJWT",
+        "KeyValueMapOperations",
+        "RaiseFault",
+        "VerifyJWT"
+      ],
+      "deploy_script": "deploy-jwt.sh",
+      "cleanup_script": "clean-up-jwt.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=L0egsQ_AtU4",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/json-web-tokens"
+    },
+    {
+      "id": "llm-circuit-breaking",
+      "path": "llm-circuit-breaking",
+      "title": "LLM Multi-Region Circuit Breaking and Failover",
+      "summary": "Protects Vertex AI LLM endpoints with rolling-window quota circuit breaking and automatic secondary-region failover.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "operations-analytics"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (requires Vertex AI access)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "DataCapture",
+        "ExtractVariables",
+        "Quota",
+        "RaiseFault",
+        "ServiceCallout"
+      ],
+      "deploy_script": "deploy-llm-circuit-breaking.sh",
+      "cleanup_script": "undeploy-llm-circuit-breaking.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking"
+    },
+    {
+      "id": "llm-function-calling",
+      "path": "llm-function-calling",
+      "title": "LLM Function Calling Tool Proxy",
+      "summary": "Exposes a managed Apigee API proxy as a verified tool endpoint for Gemini function calling workflows.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "discovery-agentic",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "Javascript",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-function-calling.sh",
+      "cleanup_script": "clean-up-llm-function-calling.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-function-calling"
+    },
+    {
+      "id": "llm-inference-gateway",
+      "path": "llm-inference-gateway",
+      "title": "Apigee with GKE Inference Gateway",
+      "summary": "Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "performance-ai",
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster)."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "ai-gateway",
+        "networking"
+      ],
+      "policies": [
+        "ExtractVariables",
+        "Quota",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-apigee-llm.sh",
+      "cleanup_script": null,
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway"
+    },
+    {
+      "id": "llm-logging",
+      "path": "llm-logging",
+      "title": "LLM Prompt and Response Logging",
+      "summary": "Asynchronously logs structured LLM prompts and candidate responses to Google Cloud Logging via PostClientFlow.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "operations-analytics",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "ExtractVariables",
+        "MessageLogging",
+        "RaiseFault"
+      ],
+      "deploy_script": "deploy-llm-logging.sh",
+      "cleanup_script": "undeploy-llm-logging.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging"
+    },
+    {
+      "id": "llm-routing",
+      "path": "llm-routing",
+      "title": "Multi-Provider LLM Routing",
+      "summary": "Routes OpenAI-compatible chat completion requests across Vertex AI, Mistral, and HuggingFace using KVM-backed routing.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "KeyValueMapOperations",
+        "MessageLogging",
+        "OASValidation",
+        "RaiseFault",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-routing.sh",
+      "cleanup_script": "clean-up-llm-routing.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing"
+    },
+    {
+      "id": "llm-security-v2",
+      "path": "llm-security-v2",
+      "title": "LLM Security with Native Model Armor Policies",
+      "summary": "Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.14",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "KeyValueMapOperations",
+        "OASValidation",
+        "RaiseFault",
+        "SanitizeModelResponse",
+        "SanitizeUserPrompt",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-security-v2.sh",
+      "cleanup_script": "clean-up-llm-security-v2.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2"
+    },
+    {
+      "id": "llm-semantic-cache-v2",
+      "path": "llm-semantic-cache-v2",
+      "title": "LLM Semantic Caching with Native Policies",
+      "summary": "Caches semantically equivalent LLM responses using native SemanticCacheLookup and SemanticCachePopulate policies backed by Vertex AI Vector Search.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.14",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.14+ (requires Vertex AI Vector Search)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "SemanticCacheLookup",
+        "SemanticCachePopulate"
+      ],
+      "deploy_script": "deploy-llm-semantic-cache-v2.sh",
+      "cleanup_script": "undeploy-llm-semantic-cache-v2.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2"
+    },
+    {
+      "id": "llm-sse-logging",
+      "path": "llm-sse-logging",
+      "title": "Streaming LLM SSE Logging",
+      "summary": "Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "operations-analytics",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.15",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "ExtractVariables",
+        "Javascript",
+        "MessageLogging",
+        "RaiseFault"
+      ],
+      "deploy_script": "deploy-llm-sse-logging.sh",
+      "cleanup_script": "clean-up-llm-sse-logging.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging"
+    },
+    {
+      "id": "llm-sse-security",
+      "path": "llm-sse-security",
+      "title": "Streaming LLM SSE Model Armor Security",
+      "summary": "Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.15",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "ExtractVariables",
+        "Javascript",
+        "KeyValueMapOperations",
+        "RaiseFault",
+        "SanitizeModelResponse",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-sse-security.sh",
+      "cleanup_script": "clean-up-llm-sse-security.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security"
+    },
+    {
+      "id": "llm-token-limits-v2",
+      "path": "llm-token-limits-v2",
+      "title": "LLM Token Quotas with API Products",
+      "summary": "Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "operations-analytics"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.14",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.14+."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "DataCapture",
+        "ExtractVariables",
+        "LLMTokenQuota",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-token-limits-v2.sh",
+      "cleanup_script": "undeploy-llm-token-limits-v2.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2"
+    },
+    {
+      "id": "llm-vertexai-agent",
+      "path": "llm-vertexai-agent",
+      "title": "Vertex AI Agent Backed by Apigee Proxy",
+      "summary": "Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "discovery-agentic",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "Javascript",
+        "OASValidation",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-vertexai-agent.sh",
+      "cleanup_script": "clean-up-llm-vertexai-agent.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent"
+    },
+    {
+      "id": "monolith-to-microservices-based-on-paths",
+      "path": "monolith-to-microservices-based-on-paths",
+      "title": "Strangler-Fig Monolith to Microservices Routing",
+      "summary": "Dynamically routes API paths between a legacy monolith and migrated microservices using a KVM-driven facade.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "Javascript",
+        "KeyValueMapOperations",
+        "RaiseFault"
+      ],
+      "deploy_script": "setup.sh",
+      "cleanup_script": "cleanup.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/monolith-to-microservices-based-on-paths"
+    },
+    {
+      "id": "mtls-northbound",
+      "path": "mtls-northbound",
+      "title": "Northbound mTLS with Private CA and Global LB",
+      "summary": "Configures client certificate mutual TLS (mTLS) at the Global Load Balancer using Google Cloud Private CA.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": false,
+        "min_hybrid_version": null,
+        "compatibility_note": "Apigee X only (configures GCP Global Load Balancer and Private CA TrustConfig)."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "security",
+        "networking"
+      ],
+      "policies": [
+        "AssignMessage",
+        "RaiseFault"
+      ],
+      "deploy_script": "deploy-sample-mtls-proxy.sh",
+      "cleanup_script": "clean-up-mtls.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-northbound"
+    },
+    {
+      "id": "mtls-southbound",
+      "path": "mtls-southbound",
+      "title": "Southbound mTLS to Backend Services",
+      "summary": "Secures Apigee-to-backend connections with mutual TLS using Apigee Keystores, Truststores, and references.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "advanced-solution",
+      "lenses": [
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "security",
+        "networking"
+      ],
+      "policies": [],
+      "deploy_script": "deploy-sample.sh",
+      "cleanup_script": "clean-up-sample.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-southbound"
+    },
+    {
+      "id": "oauth-client-credentials",
+      "path": "oauth-client-credentials",
+      "title": "OAuth 2.0 Client Credentials and Scopes",
+      "summary": "Issues short-lived OAuth 2.0 opaque bearer tokens and enforces read/write scopes across HTTP methods.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "OAuthV2",
+        "RaiseFault"
+      ],
+      "deploy_script": "deploy-oauth-client-credentials.sh",
+      "cleanup_script": "clean-up-oauth-client-credentials.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=8DWRIPuJxvk",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/oauth-client-credentials"
+    },
+    {
+      "id": "property-set",
+      "path": "property-set",
+      "title": "Environment Configuration with Property Sets",
+      "summary": "Reads externalized configuration key-value pairs from Apigee Property Sets using MessageTemplate expressions.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "Javascript"
+      ],
+      "deploy_script": "deploy.sh",
+      "cleanup_script": "clean-up.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": "https://www.youtube.com/watch?v=4qo_9V_eO30",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/property-set"
+    },
+    {
+      "id": "spike-arrest",
+      "path": "spike-arrest",
+      "title": "Traffic Smoothing with Spike Arrest",
+      "summary": "Protects upstream backends from sudden request bursts using Apigee's SpikeArrest smoothing policy.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "security",
+        "getting-started"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "SpikeArrest"
+      ],
+      "deploy_script": "deploy-spike-arrest.sh",
+      "cleanup_script": "clean-up-spike-arrest.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest"
+    },
+    {
+      "id": "threat-protection",
+      "path": "threat-protection",
+      "title": "JSON, XML, and Regex Threat Protection",
+      "summary": "Blocks malformed JSON/XML payloads and injection patterns using JSONThreatProtection, XMLThreatProtection, and RegularExpressionProtection.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "security"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core-proxy",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "JSONThreatProtection",
+        "RaiseFault",
+        "RegularExpressionProtection"
+      ],
+      "deploy_script": "deploy-threat-protection.sh",
+      "cleanup_script": "clean-up-threat-protection.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/threat-protection"
+    },
+    {
+      "id": "traffic-mirroring-sharedflow",
+      "path": "traffic-mirroring-sharedflow",
+      "title": "Shadow Traffic Mirroring Shared Flow",
+      "summary": "Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "operations-analytics",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "xml-sharedflow",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "FlowCallout",
+        "ServiceCallout"
+      ],
+      "deploy_script": "deploy-traffic-mirroring.sh",
+      "cleanup_script": "clean-up-traffic-mirroring.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow"
+    },
+    {
+      "id": "websockets",
+      "path": "websockets",
+      "title": "WebSockets Proxy to Cloud Run",
+      "summary": "Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "core-proxy"
+      ],
+      "policies": [
+        "AssignMessage",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy.sh",
+      "cleanup_script": "clean-up.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets"
+    },
+    {
+      "id": "deploy-apigee-proxy",
+      "path": "deploy-apigee-proxy",
+      "title": "Deploy Apigee Proxy via Maven and Cloud Build (Deprecated)",
+      "summary": "Deprecated legacy Maven proxy deployment sample superseded by deploy-apigee-proxy-yaml.",
+      "status": "deprecated",
+      "superseded_by": "deploy-apigee-proxy-yaml",
+      "scope": "functional-reference",
+      "lenses": [
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Deprecated; use deploy-apigee-proxy-yaml instead."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "cicd"
+      ],
+      "policies": [],
+      "deploy_script": null,
+      "cleanup_script": "clean-up-deploy-apigee-proxy.sh",
+      "smoke_test": null,
+      "video_url": "https://www.youtube.com/watch?v=8c0RozFEYhs",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-proxy"
+    },
+    {
+      "id": "llm-security",
+      "path": "llm-security",
+      "title": "LLM Security with Model Armor v1 (Deprecated)",
+      "summary": "Deprecated v1 Model Armor ServiceCallout sample superseded by llm-security-v2.",
+      "status": "deprecated",
+      "superseded_by": "llm-security-v2",
+      "scope": "functional-reference",
+      "lenses": [
+        "security",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Deprecated; use llm-security-v2 with native Model Armor policies instead."
+      },
+      "format": "xml-sharedflow",
+      "submodules": [
+        "ai-gateway",
+        "security"
+      ],
+      "policies": [
+        "AssignMessage",
+        "CORS",
+        "ExtractVariables",
+        "FlowCallout",
+        "Javascript",
+        "KeyValueMapOperations",
+        "OASValidation",
+        "RaiseFault",
+        "ServiceCallout",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-security.sh",
+      "cleanup_script": "clean-up-llm-security.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security"
+    },
+    {
+      "id": "llm-semantic-cache",
+      "path": "llm-semantic-cache",
+      "title": "LLM Semantic Caching v1 (Deprecated)",
+      "summary": "Deprecated v1 semantic caching sample superseded by llm-semantic-cache-v2.",
+      "status": "deprecated",
+      "superseded_by": "llm-semantic-cache-v2",
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Deprecated; use llm-semantic-cache-v2 with native SemanticCache policies instead."
+      },
+      "format": "xml-sharedflow",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssertCondition",
+        "AssignMessage",
+        "ExtractVariables",
+        "FlowCallout",
+        "Javascript",
+        "LookupCache",
+        "PopulateCache",
+        "ServiceCallout"
+      ],
+      "deploy_script": "deploy-llm-semantic-cache.sh",
+      "cleanup_script": "undeploy-llm-semantic-cache.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache"
+    },
+    {
+      "id": "llm-token-limits",
+      "path": "llm-token-limits",
+      "title": "LLM Token Limits v1 (Deprecated)",
+      "summary": "Deprecated v1 LLM token quota sample superseded by llm-token-limits-v2.",
+      "status": "deprecated",
+      "superseded_by": "llm-token-limits-v2",
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Deprecated; use llm-token-limits-v2 instead."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "DataCapture",
+        "ExtractVariables",
+        "Quota",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-token-limits.sh",
+      "cleanup_script": "undeploy-llm-token-limits.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits"
+    },
+    {
+      "id": "llm-token-limits-per-user",
+      "path": "llm-token-limits-per-user",
+      "title": "LLM Per-User Token Limits v1 (Deprecated)",
+      "summary": "Deprecated v1 per-user LLM token quota sample; see llm-token-limits-v2 for native AFT token quotas.",
+      "status": "deprecated",
+      "superseded_by": "llm-token-limits-v2",
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Deprecated; use llm-token-limits-v2 with custom quota Identifier instead."
+      },
+      "format": "xml-proxy",
+      "submodules": [
+        "ai-gateway"
+      ],
+      "policies": [
+        "AssignMessage",
+        "DataCapture",
+        "ExtractVariables",
+        "Quota",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-llm-token-limits-per-user.sh",
+      "cleanup_script": "undeploy-llm-token-limits-per-user.sh",
+      "smoke_test": null,
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-per-user"
+    }
+  ]
+}
