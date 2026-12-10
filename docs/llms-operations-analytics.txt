@@ -1,0 +1,77 @@
+# Apigee Samples - Operations and Analytics Lens
+
+> Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
+
+## Active Functional References (9)
+
+### cloud-logging - Cloud Logging via PostClientFlow
+- Path: `cloud-logging` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires Logging Log Writer IAM role).
+- Summary: Asynchronously writes structured API request logs to Google Cloud Logging using MessageLogging in PostClientFlow.
+- Policies: AssignMessage, MessageLogging
+- Deploy: `deploy-cloud-logging.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-cloud-logging.sh`
+
+### exposing-to-internet - Expose Apigee X via External HTTPS Load Balancer
+- Path: `exposing-to-internet` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet)
+- Format: `networking` | Scope: `advanced-solution` | Platform: Apigee X only
+- Compatibility: Apigee X only (provisions GCP PSC NEG and External HTTPS Load Balancer).
+- Summary: Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X.
+- Policies: n/a
+- Deploy: `deploy.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up.sh`
+
+### extension-processor-grpc - Service Extensions Callout Processor (gRPC)
+- Path: `extension-processor-grpc` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X only
+- Compatibility: Apigee X only (uses Cloud Load Balancing Service Extensions).
+- Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
+- Policies: AssignMessage, VerifyAPIKey
+- Deploy: `See README.md` | Smoke test: `none` | Cleanup: `clean-api-product.sh`
+
+### extension-processor-http - Service Extensions Callout Processor (HTTP)
+- Path: `extension-processor-http` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http)
+- Format: `xml-proxy` | Scope: `advanced-solution` | Platform: Apigee X only
+- Compatibility: Apigee X only (uses Cloud Load Balancing Service Extensions).
+- Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
+- Policies: VerifyAPIKey
+- Deploy: `See README.md` | Smoke test: `none` | Cleanup: `clean-api-product.sh`
+
+### llm-circuit-breaking - LLM Multi-Region Circuit Breaking and Failover
+- Path: `llm-circuit-breaking` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid (requires Vertex AI access).
+- Summary: Protects Vertex AI LLM endpoints with rolling-window quota circuit breaking and automatic secondary-region failover.
+- Policies: AssignMessage, DataCapture, ExtractVariables, Quota, RaiseFault, ServiceCallout
+- Deploy: `deploy-llm-circuit-breaking.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-circuit-breaking.sh`
+
+### llm-logging - LLM Prompt and Response Logging
+- Path: `llm-logging` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Asynchronously logs structured LLM prompts and candidate responses to Google Cloud Logging via PostClientFlow.
+- Policies: AssignMessage, ExtractVariables, MessageLogging, RaiseFault
+- Deploy: `deploy-llm-logging.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-logging.sh`
+
+### llm-sse-logging - Streaming LLM SSE Logging
+- Path: `llm-sse-logging` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).
+- Summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.
+- Policies: AssignMessage, ExtractVariables, Javascript, MessageLogging, RaiseFault
+- Deploy: `deploy-llm-sse-logging.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-llm-sse-logging.sh`
+
+### llm-token-limits-v2 - LLM Token Quotas with API Products
+- Path: `llm-token-limits-v2` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2)
+- Format: `aft-yaml` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid 1.14+.
+- Summary: Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.
+- Policies: AssignMessage, DataCapture, ExtractVariables, LLMTokenQuota, VerifyAPIKey
+- Deploy: `deploy-llm-token-limits-v2.sh` | Smoke test: `test/smoke.sh` | Cleanup: `undeploy-llm-token-limits-v2.sh`
+
+### traffic-mirroring-sharedflow - Shadow Traffic Mirroring Shared Flow
+- Path: `traffic-mirroring-sharedflow` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow)
+- Format: `xml-sharedflow` | Scope: `functional-reference` | Platform: Apigee X & Hybrid
+- Compatibility: Works on Apigee X and Apigee Hybrid.
+- Summary: Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.
+- Policies: AssignMessage, FlowCallout, ServiceCallout
+- Deploy: `deploy-traffic-mirroring.sh` | Smoke test: `test/smoke.sh` | Cleanup: `clean-up-traffic-mirroring.sh`

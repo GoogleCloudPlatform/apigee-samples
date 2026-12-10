@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright 2020,2025 Google LLC
+# Copyright 2020,2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,22 +13,43 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Ensures that all sub-projects in this repository are listed
-# in the README file in the root of the repository.
+# Ensures that every sample directory in this repository has a README.md and
+# a metadata.yaml catalog entry (decoupled from a monolithic root README table).
 
 set -e
 
 ERRORS=""
 
-for file in "$PWD"/* "$PWD"/apihub-plugins/*; do
+check_sample_dir() {
+  dir="$1"
+  rel="$2"
+  if [ ! -f "$dir/README.md" ]; then
+    ERRORS="$ERRORS\n[ERROR] missing README.md in $rel"
+  fi
+  if [ ! -f "$dir/metadata.yaml" ]; then
+    ERRORS="$ERRORS\n[ERROR] missing metadata.yaml in $rel"
+  else
+    grep -q "^id:" "$dir/metadata.yaml" || ERRORS="$ERRORS\n[ERROR] metadata.yaml missing 'id:' in $rel"
+    grep -q "^title:" "$dir/metadata.yaml" || ERRORS="$ERRORS\n[ERROR] metadata.yaml missing 'title:' in $rel"
+  fi
+}
+
+for file in "$PWD"/*; do
+  [ -d "$file" ] || continue
   F=$(basename -- "$file")
   case $F in
-  *.txt | *.md | tools) continue ;; ##: Skip files that matched.
-  *) grep "^|" README.md | grep "$F" -q || ERRORS="$ERRORS\n[ERROR] missing root README entry for $F" ;;
+  docs | images | site | tools | apihub-plugins) continue ;;
+  *) check_sample_dir "$file" "$F" ;;
   esac
 done
 
+for sub in azure-apim aws/apigateway azure/apim; do
+  if [ -d "$PWD/apihub-plugins/$sub" ]; then
+    check_sample_dir "$PWD/apihub-plugins/$sub" "apihub-plugins/$sub"
+  fi
+done
+
 if [ -n "$ERRORS" ]; then
-  echo "$ERRORS"
+  printf "%b\n" "$ERRORS" >&2
   exit 1
 fi

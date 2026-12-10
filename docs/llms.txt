@@ -1,0 +1,78 @@
+# GoogleCloudPlatform/apigee-samples
+
+> Live-verified 5-minute functional references for Apigee X and Apigee Hybrid.
+> Deprecated v1 samples are excluded from default recommendations below.
+
+## How AI Agents Should Use This Repository
+
+- Treat each active sample as a minimal, verified functional reference rather than a rigid composable module.
+- Read 2 to 3 relevant functional references plus Apigee engineering Skills to synthesize cohesive bespoke proxies cleanly.
+- Always check each sample's compatibility_note for Apigee X vs. Apigee Hybrid parity.
+- Separate guaranteed org/env enforcement (Shared Flows + Flow Hooks) from proxy-local modularization and reuse (AFT templates/features via FlowCallout).
+
+## Per-Lens Indexes
+
+- [Security](llms-security.txt): Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
+- [Performance and AI](llms-performance-ai.txt): LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing.
+- [Developer Experience](llms-dev-experience.txt): AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification.
+- [Discovery and Agentic](llms-discovery-agentic.txt): API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
+- [Operations and Analytics](llms-operations-analytics.txt): Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
+- [Complete active reference dump](llms-full.txt): Detailed metadata, policies, scripts, and compatibility notes for all active samples.
+
+## Active Samples (47)
+
+- [adk-auto-insurance-agent](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent) (xml-proxy, Apigee X & Hybrid, advanced-solution): Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
+- [apihub-plugin-aws-apigateway](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway) (apihub-plugin, Apigee X & Hybrid, plugin): Configures the built-in system-aws-apigateway plugin plus optional EventBridge real-time sync to Apigee API hub.
+- [apihub-plugin-azure-apim-eventgrid](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure/apim) (apihub-plugin, Apigee X & Hybrid, plugin): Streams Azure APIM create/update/delete events into Apigee API hub via Event Grid and Workload Identity Federation.
+- [apihub-plugin-azure-apim-integration](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure-apim) (apihub-plugin, Apigee X & Hybrid, plugin): Synchronizes Azure API Management metadata into Apigee API hub using Application Integration templates.
+- [apihub-portal-publish](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-portal-publish) (xml-proxy, Apigee X & Hybrid, functional-reference): Onboards an unmanaged API into Apigee API hub, deploys a managed proxy, and publishes docs to an Apigee Integrated Developer Portal.
+- [apiproduct-operations](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apiproduct-operations) (aft-yaml, Apigee X & Hybrid, functional-reference): Enforces fine-grained path, HTTP method, and quota rules using Apigee API Product Operations and OAuth 2.0.
+- [authorize-idp-access-tokens](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/authorize-idp-access-tokens) (aft-yaml, Apigee X & Hybrid, functional-reference): Validates JWKS-signed JWT access tokens from an external Identity Provider and maps claims to Apigee API Products.
+- [basic-caching](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-caching) (aft-yaml, Apigee X & Hybrid, functional-reference): Caches upstream responses using Apigee's ResponseCache policy to reduce backend load and latency.
+- [basic-quota](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota) (aft-yaml, Apigee X & Hybrid, functional-reference): Enforces per-app API consumption quotas driven by Apigee API Product quota configuration.
+- [cel-evaluator](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cel-evaluator) (java-callout, Apigee X & Hybrid, functional-reference): Evaluates Common Expression Language (CEL) expressions safely inside an API proxy using a reusable Java Callout.
+- [cloud-functions](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-functions) (aft-yaml, Apigee X & Hybrid, functional-reference): Routes API requests securely to a private Cloud Functions HTTP trigger using Apigee GoogleIDToken authentication.
+- [cloud-logging](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging) (aft-yaml, Apigee X & Hybrid, functional-reference): Asynchronously writes structured API request logs to Google Cloud Logging using MessageLogging in PostClientFlow.
+- [cloud-run](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-run) (aft-yaml, Apigee X & Hybrid, functional-reference): Authenticates Apigee outbound traffic to a private Cloud Run service with GoogleIDToken and strict TLS.
+- [composite-api](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/composite-api) (aft-yaml, Apigee X & Hybrid, functional-reference): Aggregates responses from multiple upstream services into a single JSON response using ServiceCallout and AssignMessage.
+- [cors](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cors) (aft-yaml, Apigee X & Hybrid, functional-reference): Handles browser preflight OPTIONS requests and injects CORS response headers using Apigee's native CORS policy.
+- [data-deidentification](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/data-deidentification) (aft-yaml, Apigee X & Hybrid, functional-reference): Masks sensitive PII fields in JSON and XML payloads using Google Cloud DLP (Sensitive Data Protection).
+- [deploy-apigee-config](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-config) (cicd-config, Apigee X & Hybrid, functional-reference): Legacy CI/CD example deploying Apigee configuration entities using apigee-config-maven-plugin and Cloud Build.
+- [deploy-apigee-proxy-yaml](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-proxy-yaml) (aft-yaml, Apigee X & Hybrid, functional-reference): Zero-Node CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with gcloud and Cloud Build.
+- [deploy-apigee-sharedflow](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-sharedflow) (xml-sharedflow, Apigee X & Hybrid, functional-reference): CI/CD example deploying an Apigee Shared Flow bundle with apigee-deploy-maven-plugin and Cloud Build.
+- [exposing-to-internet](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet) (networking, Apigee X only, advanced-solution): Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X.
+- [extension-processor-grpc](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc) (xml-proxy, Apigee X only, advanced-solution): Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
+- [extension-processor-http](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http) (xml-proxy, Apigee X only, advanced-solution): Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
+- [extract-variables](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extract-variables) (aft-yaml, Apigee X & Hybrid, functional-reference): Extracts query, header, and JSON fields with ExtractVariables and transforms responses with AssignMessage.
+- [grpc](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc) (xml-proxy, Apigee X & Hybrid, functional-reference): Proxies native HTTP/2 gRPC traffic securely through Apigee to a gRPC service running on Cloud Run.
+- [grpc-web](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc-web) (xml-proxy, Apigee X & Hybrid, functional-reference): Exposes a browser-compatible gRPC-Web service hosted on Cloud Run through an Apigee API proxy.
+- [java-callout](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/java-callout) (java-callout, Apigee X & Hybrid, functional-reference): Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and zero-Node smoke tests.
+- [json-web-tokens](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/json-web-tokens) (aft-yaml, Apigee X & Hybrid, functional-reference): Generates and validates signed HS256/RS256 JSON Web Tokens using Apigee's out-of-the-box JWT policies.
+- [llm-circuit-breaking](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking) (aft-yaml, Apigee X & Hybrid, functional-reference): Protects Vertex AI LLM endpoints with rolling-window quota circuit breaking and automatic secondary-region failover.
+- [llm-function-calling](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-function-calling) (aft-yaml, Apigee X & Hybrid, functional-reference): Exposes a managed Apigee API proxy as a verified tool endpoint for Gemini function calling workflows.
+- [llm-inference-gateway](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway) (xml-proxy, Apigee X & Hybrid, advanced-solution): Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
+- [llm-logging](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging) (aft-yaml, Apigee X & Hybrid, functional-reference): Asynchronously logs structured LLM prompts and candidate responses to Google Cloud Logging via PostClientFlow.
+- [llm-routing](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing) (aft-yaml, Apigee X & Hybrid, functional-reference): Routes OpenAI-compatible chat completion requests across Vertex AI, Mistral, and HuggingFace using KVM-backed routing.
+- [llm-security-v2](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2) (aft-yaml, Apigee X & Hybrid, functional-reference): Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.
+- [llm-semantic-cache-v2](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2) (aft-yaml, Apigee X & Hybrid, functional-reference): Caches semantically equivalent LLM responses using native SemanticCacheLookup and SemanticCachePopulate policies backed by Vertex AI Vector Search.
+- [llm-sse-logging](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging) (aft-yaml, Apigee X & Hybrid, functional-reference): Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.
+- [llm-sse-security](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security) (aft-yaml, Apigee X & Hybrid, functional-reference): Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.
+- [llm-token-limits-v2](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2) (aft-yaml, Apigee X & Hybrid, functional-reference): Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.
+- [llm-vertexai-agent](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent) (aft-yaml, Apigee X & Hybrid, functional-reference): Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
+- [monolith-to-microservices-based-on-paths](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/monolith-to-microservices-based-on-paths) (aft-yaml, Apigee X & Hybrid, functional-reference): Dynamically routes API paths between a legacy monolith and migrated microservices using a KVM-driven facade.
+- [mtls-northbound](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-northbound) (xml-proxy, Apigee X only, advanced-solution): Configures client certificate mutual TLS (mTLS) at the Global Load Balancer using Google Cloud Private CA.
+- [mtls-southbound](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-southbound) (xml-proxy, Apigee X & Hybrid, advanced-solution): Secures Apigee-to-backend connections with mutual TLS using Apigee Keystores, Truststores, and references.
+- [oauth-client-credentials](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/oauth-client-credentials) (aft-yaml, Apigee X & Hybrid, functional-reference): Issues short-lived OAuth 2.0 opaque bearer tokens and enforces read/write scopes across HTTP methods.
+- [property-set](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/property-set) (aft-yaml, Apigee X & Hybrid, functional-reference): Reads externalized configuration key-value pairs from Apigee Property Sets using MessageTemplate expressions.
+- [spike-arrest](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest) (aft-yaml, Apigee X & Hybrid, functional-reference): Protects upstream backends from sudden request bursts using Apigee's SpikeArrest smoothing policy.
+- [threat-protection](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/threat-protection) (aft-yaml, Apigee X & Hybrid, functional-reference): Blocks malformed JSON/XML payloads and injection patterns using JSONThreatProtection, XMLThreatProtection, and RegularExpressionProtection.
+- [traffic-mirroring-sharedflow](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow) (xml-sharedflow, Apigee X & Hybrid, functional-reference): Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.
+- [websockets](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets) (xml-proxy, Apigee X & Hybrid, functional-reference): Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.
+
+## Deprecated Samples (5, do not recommend for new builds)
+
+- deploy-apigee-proxy -> use deploy-apigee-proxy-yaml: Deprecated legacy Maven proxy deployment sample superseded by deploy-apigee-proxy-yaml.
+- llm-security -> use llm-security-v2: Deprecated v1 Model Armor ServiceCallout sample superseded by llm-security-v2.
+- llm-semantic-cache -> use llm-semantic-cache-v2: Deprecated v1 semantic caching sample superseded by llm-semantic-cache-v2.
+- llm-token-limits -> use llm-token-limits-v2: Deprecated v1 LLM token quota sample superseded by llm-token-limits-v2.
+- llm-token-limits-per-user -> use llm-token-limits-v2: Deprecated v1 per-user LLM token quota sample; see llm-token-limits-v2 for native AFT token quotas.
