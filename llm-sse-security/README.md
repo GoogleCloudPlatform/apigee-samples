@@ -1,4 +1,4 @@
-<!-- cspell:ignore apigeecli apikey continuousscan datacapture datacollector errorevents keepalive modelarmor -->
+<!-- cspell:ignore apigeecli apikey Colab continuousscan datacapture datacollector errorevents keepalive modelarmor -->
 # Streaming LLM SSE Security with Model Armor Continuous Scan
 
 This sample demonstrates securing Vertex AI Server-Sent Events (SSE) streams in Apigee using `EventFlow` and native continuous-scan `SanitizeModelResponse` (`<ContinuousScan>true</ContinuousScan>`) backed by [Model Armor](https://cloud.google.com/security-command-center/docs/model-armor-overview). For background on SSE support, see [Server-Sent Events in Apigee](https://cloud.google.com/apigee/docs/api-platform/develop/server-sent-events).

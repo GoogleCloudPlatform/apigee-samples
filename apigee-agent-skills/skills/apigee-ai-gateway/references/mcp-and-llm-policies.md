@@ -1,4 +1,4 @@
-<!-- cspell:ignore bidi ContinuousScan DataCapture ErrorEvent EventFlow FunctionCallSource FunctionResponseSource jsonPath KeepAlive llmopgrp MessageTemplate postClientFlow -->
+<!-- cspell:ignore bidi ContinuousScan DataCapture ErrorEvent EventFlow FunctionCallSource FunctionResponseSource jsonPath KeepAlive llmopgrp MessageTemplate payloadopgrp postClientFlow -->
 # Native MCP and LLM Proxy Policies Reference
 
 ## 1. Native MCP Proxy Governance (`ProxyOperationMode=MCP`)
