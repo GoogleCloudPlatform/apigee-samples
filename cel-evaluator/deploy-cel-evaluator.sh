@@ -14,15 +14,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-set -eo pipefail
+set -euo pipefail
 
-scriptdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-source "${scriptdir}/../shlib/utils.sh"
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  if [ -z "${!var:-}" ]; then
+    echo "No $var variable set" >&2
+    exit 1
+  fi
+done
 
-check_shell_variables PROJECT APIGEE_ENV APIGEE_HOST
-check_required_commands gcloud mvn java curl jq
+for cmd in gcloud mvn java curl jq; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "Required command not found: $cmd" >&2
+    exit 1
+  fi
+done
 
-cd "$scriptdir"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+PROXY_NAME="cel-evaluator-demo"
+
+cd "$SCRIPT_DIR"
 
 echo "Downloading Apigee Java callout dependencies..."
 mkdir -p callout/lib apiproxy/resources/java
@@ -58,14 +69,26 @@ mvn -q install:install-file \
 echo "Building the CEL Evaluator Java callout..."
 (cd callout && mvn clean package)
 
-TOKEN="${TOKEN:-$(gcloud auth print-access-token)}"
-insure_apigeecli
+if ! command -v apigeecli >/dev/null 2>&1; then
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+  if ! command -v apigeecli >/dev/null 2>&1; then
+    echo "Installing apigeecli..."
+    curl -fsS https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+  fi
+fi
 
-echo "Importing and deploying cel-evaluator-demo proxy..."
-REV=$(apigeecli apis create bundle -f apiproxy -n cel-evaluator-demo --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
-apigeecli apis deploy --wait --name cel-evaluator-demo --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
+# Prefer ADC token for third-party REST clients (compatible with CBA-enforced orgs),
+# falling back to the active gcloud user token when ADC is not configured.
+TOKEN="${APIGEE_TOKEN:-${TOKEN:-}}"
+if [ -z "$TOKEN" ]; then
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
+fi
 
-export PROXY_URL="$APIGEE_HOST/v1/samples/cel-evaluator-example"
+echo "Importing and deploying $PROXY_NAME proxy..."
+REV=$(apigeecli apis create bundle -f apiproxy -n "$PROXY_NAME" --org "$PROJECT" --token "$TOKEN" --disable-check | jq -r '.revision')
+apigeecli apis deploy --wait --name "$PROXY_NAME" --ovr --rev "$REV" --org "$PROJECT" --env "$APIGEE_ENV" --token "$TOKEN" --disable-check
+
+export PROXY_URL="${APIGEE_HOST%/}/v1/samples/cel-evaluator-example"
 
 echo "Running smoke tests..."
 ./test/smoke.sh
@@ -74,6 +97,8 @@ echo " "
 echo "All Apigee artifacts have been deployed and verified."
 echo " "
 echo "Proxy URL: https://$PROXY_URL"
+echo "Apigee Debug: https://console.cloud.google.com/apigee/proxies/${PROXY_NAME}/debug?project=${PROJECT}"
+echo "Apigee Develop: https://console.cloud.google.com/apigee/proxies/${PROXY_NAME}/develop/${REV}?project=${PROJECT}"
 echo " "
 echo "Sample request:"
 echo "  curl -s \"https://$PROXY_URL?name=Apigee\" | jq ."

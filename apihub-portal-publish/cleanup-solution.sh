@@ -24,9 +24,11 @@ apigeecli apihub deployments delete -i "apigee-sample-unmanaged-v1-deployment" -
 
 apigeecli apihub deployments delete -i "apigee-sample-managed-v1-deployment" -o "$PROJECT_ID" -r "$APIHUB_REGION" -t "$(gcloud auth print-access-token)"
 
+# get portal id from url if not already set
+APIGEE_PORTAL_ID="${APIGEE_PORTAL_ID:-${APIGEE_PORTAL_URL/.apigee.io/}}"
+
 # delete portal doc
-CATALOG_ID=$(apigeecli apidocs list -s "$APIGEE_PORTAL_ID" -o "$PROJECT_ID" -t "$(gcloud auth print-access-token)" | jq --raw-output '.data[] | select(.apiProductName=="apihub-portal-product") | 
-.id')
+CATALOG_ID=$(apigeecli apidocs list -s "$APIGEE_PORTAL_ID" -o "$PROJECT_ID" -t "$(gcloud auth print-access-token)" | jq --raw-output '.data[] | select(.apiProductName=="apihub-portal-product") | .id')
 apigeecli apidocs delete -i "$CATALOG_ID" -s "$APIGEE_PORTAL_ID" -o "$PROJECT_ID" -t "$(gcloud auth print-access-token)"
 
 # delete apigee product
@@ -37,6 +39,6 @@ apigeecli apis undeploy -n "apihub-portal-publish" -e "$APIGEE_ENV" -o "$PROJECT
 apigeecli apis delete -n "apihub-portal-publish" -o "$PROJECT_ID" -t "$(gcloud auth print-access-token)"
 
 # delete proxy local file
-rm apihub-portal-publish.zip
+rm -f apihub-portal-publish.zip
 
 echo "👌 Clean-up of resources complete!"

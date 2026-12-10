@@ -1,7 +1,7 @@
-# Client Credentials Grant Type
+# Client Credentials Grant Type and OAuth 2.0 Scopes
 
 ---
-This sample demonstrates issuing and verifying OAuth 2.0 opaque bearer tokens using the `client_credentials` grant type in Apigee.
+This sample demonstrates issuing and verifying OAuth 2.0 opaque bearer tokens using the `client_credentials` grant type and enforcing `read`/`write` scopes across HTTP methods in Apigee.
 
 ---
 
@@ -29,7 +29,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Run the deploy script to import and deploy the Apigee Feature Template proxy via `gcloud`, create the API Product, Developer, and Developer App, and execute the smoke tests:
+Run the deploy script to import and deploy the Apigee Feature Template proxy via `gcloud`, create the read and write API Products, Developer, and Developer Apps, and execute the smoke tests:
 
 ```sh
 ./deploy-oauth-client-credentials.sh
@@ -37,19 +37,22 @@ Run the deploy script to import and deploy the Apigee Feature Template proxy via
 
 ### Test the APIs
 
-Obtain a short-lived opaque access token using the printed client credentials:
+Obtain a read-scoped opaque access token using the printed read-scope app credentials:
 
 ```bash
-ACCESS_TOKEN=$(curl -sS -X POST "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/token" \
-  -u "${APP_CLIENT_ID}:${APP_CLIENT_SECRET}" \
-  -d "grant_type=client_credentials" | jq -r '.access_token')
+READ_TOKEN=$(curl -sS -X POST "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/token" \
+  -u "${APP_READ_SCOPE_CLIENT_ID}:${APP_READ_SCOPE_CLIENT_SECRET}" \
+  -d "grant_type=client_credentials&scope=read" | jq -r '.access_token')
 ```
 
-Call the protected resource with the bearer token:
+Verify `GET /resource` succeeds (`200 OK`) and `POST /resource` is rejected (`403 InsufficientScope`):
 
 ```bash
 curl -i "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/resource" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}"
+  -H "Authorization: Bearer ${READ_TOKEN}"
+
+curl -i -X POST "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/resource" \
+  -H "Authorization: Bearer ${READ_TOKEN}"
 ```
 
 ---
@@ -58,7 +61,7 @@ curl -i "https://${APIGEE_HOST}/v1/samples/oauth-client-credentials/resource" \
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-You have deployed and tested the OAuth 2.0 client credentials flow in Apigee.
+You have deployed and tested the OAuth 2.0 client credentials and scope enforcement flow in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
