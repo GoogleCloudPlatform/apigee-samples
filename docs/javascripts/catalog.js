@@ -50,6 +50,16 @@
     return "Platform-agnostic";
   }
 
+  function platformBadgeClass(platforms) {
+    if (platforms.apigee_x && platforms.apigee_hybrid) {
+      return "apigee-badge is-success";
+    }
+    if (platforms.apigee_x && !platforms.apigee_hybrid) {
+      return "apigee-badge is-warn";
+    }
+    return "apigee-badge";
+  }
+
   function cloudShellUrl(sample) {
     var repo = "https://github.com/GoogleCloudPlatform/apigee-samples";
     var params = new URLSearchParams({
@@ -142,13 +152,19 @@
     platformLabelEl.appendChild(platformSelect);
     controls.appendChild(platformLabelEl);
 
+    var footer = el("div", "apigee-explorer-footer");
     var depLabel = el("label", "apigee-explorer-toggle");
     var depCheck = document.createElement("input");
     depCheck.type = "checkbox";
     depCheck.checked = false;
     depLabel.appendChild(depCheck);
     depLabel.appendChild(document.createTextNode("Show deprecated v1 samples"));
-    controls.appendChild(depLabel);
+    footer.appendChild(depLabel);
+
+    var resetBtn = el("button", "apigee-reset-btn", "Reset filters");
+    resetBtn.type = "button";
+    footer.appendChild(resetBtn);
+    controls.appendChild(footer);
 
     var summaryEl = el("div", "apigee-explorer-summary");
     var grid = el("div", "apigee-sample-grid");
@@ -213,8 +229,12 @@
         card.appendChild(h3);
 
         var badges = el("div", "apigee-badge-row");
-        badges.appendChild(el("span", "apigee-badge", s.format));
-        badges.appendChild(el("span", "apigee-badge", platformLabel(s.platforms)));
+        badges.appendChild(
+          el("span", s.format === "aft-yaml" ? "apigee-badge is-primary" : "apigee-badge", s.format)
+        );
+        badges.appendChild(
+          el("span", platformBadgeClass(s.platforms), platformLabel(s.platforms))
+        );
         if (s.scope === "advanced-solution") {
           badges.appendChild(el("span", "apigee-badge is-warn", "Advanced solution"));
         }
@@ -230,6 +250,20 @@
         card.appendChild(badges);
 
         card.appendChild(el("p", "", s.summary));
+
+        if (s.policies && s.policies.length > 0) {
+          var policyRow = el("div", "apigee-policy-row");
+          s.policies.slice(0, 4).forEach(function (pol) {
+            policyRow.appendChild(el("span", "apigee-policy-chip", pol));
+          });
+          if (s.policies.length > 4) {
+            policyRow.appendChild(
+              el("span", "apigee-policy-chip", "+" + (s.policies.length - 4) + " more")
+            );
+          }
+          card.appendChild(policyRow);
+        }
+
         card.appendChild(el("div", "apigee-card-note", s.platforms.compatibility_note));
 
         var links = el("div", "apigee-card-links");
@@ -243,6 +277,15 @@
         grid.appendChild(card);
       });
     }
+
+    resetBtn.addEventListener("click", function () {
+      searchInput.value = "";
+      lensSelect.value = "";
+      formatSelect.value = "";
+      platformSelect.value = "";
+      depCheck.checked = false;
+      update();
+    });
 
     searchInput.addEventListener("input", update);
     lensSelect.addEventListener("change", update);

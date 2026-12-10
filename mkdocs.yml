@@ -13,56 +13,84 @@
 # limitations under the License.
 
 site_name: Apigee Samples
-site_description: Live-verified 5-minute functional references for Apigee X and Apigee Hybrid, designed for both human practitioners and AI coding agents.
+site_url: https://googlecloudplatform.github.io/apigee-samples/
+site_description: Live-verified 5-minute functional references for Apigee X and Apigee Hybrid, designed for human practitioners and AI coding agents.
+site_author: Google Cloud Apigee Team
 repo_name: GoogleCloudPlatform/apigee-samples
 repo_url: https://github.com/GoogleCloudPlatform/apigee-samples
 edit_uri: edit/main/docs/
 
 theme:
   name: material
-  font:
-    text: Google Sans
-    code: Roboto Mono
+  logo: img/Apigee-512-color.png
+  favicon: img/Apigee-512-color.png
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
+      primary: white
       accent: blue
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
+      primary: black
       accent: blue
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+
+  font:
+    text: Google Sans Text
+    code: Roboto Mono
+
   features:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
+    - navigation.expand
+    - navigation.path
     - navigation.top
+    - navigation.tracking
     - search.suggest
     - search.highlight
+    - search.share
     - content.code.copy
+    - content.code.annotate
     - content.tabs.link
-
-markdown_extensions:
-  - admonition
-  - tables
-  - toc:
-      permalink: true
-  - pymdownx.details
-  - pymdownx.superfences
-  - pymdownx.tabbed:
-      alternate_style: true
 
 extra_css:
   - stylesheets/extra.css
 
 extra_javascript:
   - javascripts/catalog.js
+
+markdown_extensions:
+  - admonition
+  - abbr
+  - attr_list
+  - def_list
+  - tables
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
 
 nav:
   - Getting Started:
