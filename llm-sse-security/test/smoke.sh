@@ -30,7 +30,7 @@ for cmd in curl jq; do
 done
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 if [ -z "${APIKEY:-}" ]; then

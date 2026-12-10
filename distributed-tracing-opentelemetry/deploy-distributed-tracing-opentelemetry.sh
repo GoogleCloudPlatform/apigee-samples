@@ -16,8 +16,9 @@ set -euo pipefail
 # limitations under the License.
 
 for var in PROJECT APIGEE_ENV APIGEE_HOST; do
-  if [ -z "${!var:-}" ]; then
-    echo "No $var variable set" >&2
+  val="${!var:-}"
+  if [ -z "$val" ] || [[ "$val" == \<*\> ]]; then
+    echo "Variable $var is not set (edit env.sh and replace placeholders first)." >&2
     exit 1
   fi
 done
@@ -30,7 +31,7 @@ for cmd in gcloud curl jq; do
 done
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 export PATH="$PATH:$HOME/.apigeecli/bin"
@@ -88,6 +89,9 @@ while ((attempts < 60)); do
   if [ "$STATE" = "READY" ]; then
     READY=true
     break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE" >&2
+    exit 1
   fi
   sleep 2
   attempts=$((attempts + 1))

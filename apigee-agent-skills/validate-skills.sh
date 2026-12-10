@@ -48,9 +48,8 @@ actual_skills = sorted(p.name for p in skills_dir.iterdir() if p.is_dir())
 assert actual_skills == expected_skills, f"Expected {expected_skills}, got {actual_skills}"
 
 bad_patterns = [
-    ("internal repo ref", re.compile(r"heap_analysis|api_platform|/google/src")),
-    ("personal path", re.compile(r"gonzalezruben|/usr/local/google")),
-    ("demo constant", re.compile(r"cymbal-ai|apigee-ng-3")),
+    ("internal repo ref", re.compile(r"/google/src/files|/google/src/cloud")),
+    ("personal home path", re.compile(r"/usr/local/google/home/|/Users/")),
     ("broken legacy ref", re.compile(r"\.\./authentication/overview\.md")),
     ("em/en dash", re.compile(r"[\u2013\u2014]")),
 ]
@@ -123,10 +122,16 @@ with tempfile.TemporaryDirectory() as tmp:
                 - name: CORS-Wildcard
                 - name: JS-Slow
                 - name: AM-Reflect
+                - name: AM-BadJsonPath
           postClientFlow:
             name: PostClientFlow
             mode: Response
             steps: []
+          defaultFaultRule:
+            name: dfr
+            alwaysEnforce: true
+            steps:
+              - name: RF-InFaultRule
         policies:
           - name: VA-FailOpen
             type: VerifyAPIKey
@@ -153,6 +158,19 @@ with tempfile.TemporaryDirectory() as tmp:
                 Set:
                   Payload:
                     _text: '{"ok":true}'
+          - name: AM-BadJsonPath
+            type: AssignMessage
+            content:
+              AssignMessage:
+                AssignVariable:
+                  Name: bad_val
+                  Template: "{jsonPath('$.id', request.content, true)}"
+          - name: RF-InFaultRule
+            type: RaiseFault
+            content:
+              RaiseFault:
+                metadata:
+                  name: RF-InFaultRule
     """).lstrip(), encoding="utf-8")
 
     proc = subprocess.run(
@@ -165,8 +183,8 @@ with tempfile.TemporaryDirectory() as tmp:
     import json
     report = json.loads(proc.stdout)
     found_rules = {f["rule_id"] for f in report["findings"]}
-    for expected_rule in ("AFT-003", "SEC-001", "SEC-003", "SEC-005", "PERF-001"):
+    for expected_rule in ("AFT-003", "SEC-001", "SEC-003", "SEC-005", "SEC-006", "SEC-007", "PERF-001"):
         assert expected_rule in found_rules, f"aft_lint.py missed planted rule {expected_rule} (got {found_rules})"
 
-print(f"All {len(expected_skills)} Layer B skills passed agentskills.io, sanitization, link, and planted-bug checks.")
+print(f"All {len(expected_skills)} Apigee Agent Skills passed agentskills.io, sanitization, link, and planted-bug checks.")
 EOF

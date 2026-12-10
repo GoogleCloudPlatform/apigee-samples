@@ -28,7 +28,7 @@ Do not force AFT YAML when a proxy requires capabilities unsupported by `gcloud 
 ## 3. Core AFT YAML Rules
 
 1. **Top-level schema:** Every template declares `gateway: apigee`, `schemaVersion: 1.0.0`, `name`, `type: template`, and `features: [...]`. Every feature declares `gateway: apigee`, `schemaVersion: 1.0.0`, `name`, `type: feature`.
-2. **Single-mode `Flow` (`Request` XOR `Response`):** Split request and response steps into separate flow entries (`mode: Request` and `mode: Response`). Never duplicate `(name, mode)` inside one endpoint or target.
+2. **Single-mode `Flow` (`Request` XOR `Response`) and unique flow names:** Split request and response steps into separate flow entries (`mode: Request` and `mode: Response`), and never reuse the same flow `name` across `Request` and `Response` modes inside one endpoint or target (use `PreFlow` Request + `PostFlow` Response, or distinct names).
 3. **Quote XML-mapped booleans in `metadata:`:** Write `async: 'false'`, `continueOnError: 'false'`, and `enabled: 'true'` as quoted strings for predictable XML serialization.
 4. **Explicit `endpoints:` for `postClientFlow`:** `defaultEndpoint` silently drops `postClientFlow` in `gcloud`. Whenever a proxy uses `MessageLogging` in `PostClientFlow`, declare an explicit `endpoints:` list instead of `defaultEndpoint`.
 5. **Loopback (`NoRoute`) response isolation:** Always include `AssignTo` with `createNew: 'true'`, `transport: http`, and `type: response` on normal response `AssignMessage` policies so inbound headers never echo back.

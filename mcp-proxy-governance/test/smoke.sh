@@ -36,7 +36,9 @@ post_mcp() {
   if [ -n "$api_key" ]; then
     headers+=(-H "x-apikey: $api_key")
   fi
-  curl -sS -o "$TMP_BODY" -w "%{http_code}" -X POST "$BASE_URL" "${headers[@]}" -d "$payload"
+  local status
+  status=$(curl -sS -o "$TMP_BODY" -w "%{http_code}" -X POST "$BASE_URL" "${headers[@]}" -d "$payload" 2>/dev/null || true)
+  echo "${status:-000}"
 }
 
 echo "1. Verify missing API key is rejected (401)..."
@@ -115,4 +117,4 @@ if [ "$STATUS" != "200" ]; then
 fi
 echo "   PASS (HTTP 200)"
 
-echo "All mcp-proxy-governance smoke tests passed."
+echo "All mcp-proxy-governance tests passed."

@@ -12,7 +12,7 @@ Use this skill when authenticating, deploying proxies, provisioning Apigee contr
 ## 1. Golden Path Tool Split
 
 - **API Proxy import and deploy:** Use `gcloud apigee apis import --from-template` + `gcloud apigee apis deploy --override` + `gcloud apigee deployments describe` readiness polling.
-- **Control-plane CRUD not yet in `gcloud apigee`:** Use `apigeecli` for API Products (`--opgrp` / `--llmopgrp`), Developers, Apps, KVMs, TargetServers, Keystores, Caches, and Shared Flows.
+- **Control-plane CRUD not yet in `gcloud apigee`:** Use `apigeecli` for API Products (`--opgrp` / `--llmopgrp`), Developers, Apps, KVMs, TargetServers, Keystores, Caches, and Shared Flows. Note: MCP API Products using `payloadOperationGroup` currently require direct Apigee Management REST calls (`POST` / `PUT /v1/organizations/$PROJECT/apiproducts`).
 - **API catalog and portal automation:** Use `gcloud apihub` (or `apigeecli apihub` / `apigeecli apidocs` where needed).
 - **Landing zone and Hybrid cluster infra:** Use Terraform (`cloud-foundation-fabric`) for GCP infra and Helm / Apigee Operator for Hybrid clusters (outside proxy workflows).
 

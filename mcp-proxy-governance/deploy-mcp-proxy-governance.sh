@@ -15,20 +15,13 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "${PROJECT:-}" ]; then
-  echo "No PROJECT variable set" >&2
-  exit 1
-fi
-
-if [ -z "${APIGEE_ENV:-}" ]; then
-  echo "No APIGEE_ENV variable set" >&2
-  exit 1
-fi
-
-if [ -z "${APIGEE_HOST:-}" ]; then
-  echo "No APIGEE_HOST variable set" >&2
-  exit 1
-fi
+for var in PROJECT APIGEE_ENV APIGEE_HOST; do
+  val="${!var:-}"
+  if [ -z "$val" ] || [[ "$val" == \<*\> ]]; then
+    echo "Variable $var is not set (edit env.sh and replace placeholders first)." >&2
+    exit 1
+  fi
+done
 
 for cmd in gcloud curl jq; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -38,7 +31,7 @@ for cmd in gcloud curl jq; do
 done
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 export PATH="$PATH:$HOME/.apigeecli/bin"
@@ -87,6 +80,9 @@ while ((attempts < 60)); do
   if [ "$STATE" = "READY" ]; then
     READY=true
     break
+  elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "FAILED" ]; then
+    echo "Deployment of $PROXY_NAME revision $REV failed with state: $STATE" >&2
+    exit 1
   fi
   sleep 2
   attempts=$((attempts + 1))
@@ -253,8 +249,8 @@ ADMIN_KEY=$(ensure_app_key "$ADMIN_APP" "$ADMIN_PRODUCT")
 echo ""
 echo "Deployment complete."
 echo "Endpoint: https://$APIGEE_HOST/v1/samples/mcp-proxy-governance"
-echo "Inspect proxy: https://console.cloud.google.com/apigee/proxies/$PROXY_NAME/develop?project=$PROJECT"
+echo "Inspect proxy: https://console.cloud.google.com/apigee/proxies/$PROXY_NAME/develop/$REV?project=$PROJECT"
 echo "Debug session: https://console.cloud.google.com/apigee/proxies/$PROXY_NAME/debug?project=$PROJECT"
 echo ""
-echo "Running smoke tests..."
+echo "Running verification tests..."
 BASIC_API_KEY="$BASIC_KEY" ADMIN_API_KEY="$ADMIN_KEY" "$SCRIPT_DIR/test/smoke.sh"

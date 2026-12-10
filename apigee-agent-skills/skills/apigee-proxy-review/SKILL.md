@@ -1,11 +1,11 @@
 ---
 name: apigee-proxy-review
-description: Zero-Node skill-based replacement for apigeelint combining bundled deterministic aft_lint.py checks with a semantic Apigee security, performance, and Shared Flows vs. AFT architecture audit.
+description: Standalone Python skill-based replacement for apigeelint combining bundled deterministic aft_lint.py checks with a semantic Apigee security, performance, and Shared Flows vs. AFT architecture audit.
 ---
 
 <!-- cspell:ignore aftlint apigeelint defaultEndpoint nosniff postClientFlow -->
 
-# Apigee Proxy Review (Zero-Node `apigeelint` Replacement)
+# Apigee Proxy Review (Standalone Python `apigeelint` Replacement)
 
 Use this skill to audit Apigee Feature Template (AFT YAML) proxies, legacy XML `apiproxy/` bundles, Shared Flows, and Rhino JS resources with zero Node.js dependencies.
 
@@ -23,9 +23,9 @@ python3 scripts/aft_lint.py --strict --include-xml <sample-dir>
 
 ### Deterministic Rules Covered
 
-- **AFT schema & compiler traps (`AFT-001`..`AFT-007`):** Duplicate/invalid single-mode `Flow`, `uid` parameter drift, `defaultEndpoint.postClientFlow` silent drop, `EqualPriorityConflict`, unquoted YAML booleans in XML `metadata:`, missing schema keys/feature files, and `EventFlow` streaming caveats.
+- **AFT schema & compiler checks (`AFT-001`..`AFT-010`):** Duplicate/invalid single-mode `Flow` (including reusing the same flow `name` across `Request` and `Response`), `uid` parameter drift, `defaultEndpoint.postClientFlow` silent drop, `EqualPriorityConflict`, unquoted YAML booleans in XML `metadata:`, missing schema keys/feature files, `EventFlow` streaming caveats, nested `jsonPath()` inside `firstnonnull()`, `FlowCallout` missing `SharedFlowBundle`, and `policy.name` vs. `metadata.name` mismatches.
 - **Bundle referential graph (`BN005`, `BN010`, `PD001`, `TD004`):** Unattached policies, dangling policy step references, undefined route targets, and empty target connections.
-- **Deterministic security & performance (`SEC-001`, `SEC-003`, `SEC-004`, `SEC-005`, `PERF-001`, `JS-001`):** Loopback `NoRoute` `AssignMessage` missing `createNew='true'`, fail-open auth (`continueOnError='true'`), hardcoded secrets, wildcard `CORS` + credentials, JS `timeLimit > 200ms`, and Rhino `.asJSON`/`.asXML`.
+- **Deterministic security & performance (`SEC-001`, `SEC-003`..`SEC-010`, `PERF-001`, `JS-001`):** Loopback `NoRoute` `AssignMessage` missing `createNew='true'`, fail-open auth (`continueOnError='true'`), hardcoded secrets, wildcard `CORS` + credentials, `jsonPath(...)` comma whitespace, `RaiseFault` inside `FaultRules`/`DefaultFaultRule`, `SSLInfo.IgnoreValidationErrors='true'`, `VerifyAPIKey` placed before `ParsePayload` in MCP mode, `OAuthV2` + `verifyapikey.*` quota prefix mismatch, JS `timeLimit > 200ms`, and Rhino `.asJSON`/`.asXML`.
 
 ## Step 2: Run Semantic Tier 2 Audit
 

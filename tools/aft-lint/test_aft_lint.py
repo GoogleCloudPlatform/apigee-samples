@@ -336,6 +336,157 @@ class AftLintTest(unittest.TestCase):
       rules = self._rule_ids(aft_lint.lint_aft_template(tmpl, root))
       self.assertIn("SEC-006", rules)
 
+  def test_catches_extended_aft_and_security_rules(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp)
+      tmpl = _write(
+          root,
+          "ext/template.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: ext
+          type: template
+          proxyOperationMode:
+            value: MCP
+          features:
+            - features/ext.yaml
+          endpoints:
+            - name: default
+              basePath: /v1/samples/ext
+              routes:
+                - name: default
+                  target: default
+          targets:
+            - name: default
+              url: https://example.com
+          """,
+      )
+      _write(
+          root,
+          "ext/features/ext.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: ext
+          type: feature
+          defaultEndpoint:
+            flows:
+              - name: PreFlow
+                mode: Request
+                steps:
+                  - name: VA-Key
+                  - name: PP-Parse
+                  - name: FC-Empty
+                  - name: AM-Nested
+            defaultFaultRule:
+              name: dfr
+              alwaysEnforce: true
+              steps:
+                - name: RF-InFaultRule
+          defaultTarget:
+            httpTargetConnection:
+              URL: https://example.com
+              SSLInfo:
+                Enabled: 'true'
+                IgnoreValidationErrors: 'true'
+          policies:
+            - name: VA-Key
+              type: VerifyAPIKey
+              content:
+                VerifyAPIKey:
+                  metadata:
+                    name: WrongName
+            - name: PP-Parse
+              type: ParsePayload
+              content:
+                ParsePayload:
+                  metadata:
+                    name: PP-Parse
+            - name: FC-Empty
+              type: FlowCallout
+              content:
+                FlowCallout:
+                  metadata:
+                    name: FC-Empty
+            - name: AM-Nested
+              type: AssignMessage
+              content:
+                AssignMessage:
+                  metadata:
+                    name: AM-Nested
+                  AssignVariable:
+                    Name: model
+                    Template: "{firstnonnull(jsonPath('$.model',request.content,true),'default')}"
+            - name: RF-InFaultRule
+              type: RaiseFault
+              content:
+                RaiseFault:
+                  metadata:
+                    name: RF-InFaultRule
+          """,
+      )
+      rules = self._rule_ids(aft_lint.lint_aft_template(tmpl, root))
+      for expected in ("AFT-008", "AFT-009", "AFT-010", "SEC-007", "SEC-008", "SEC-009"):
+        self.assertIn(expected, rules, f"Expected {expected} in {rules}")
+
+  def test_catches_sec010_oauth_quota_prefix_mismatch(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp)
+      tmpl = _write(
+          root,
+          "oauthq/template.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: oauthq
+          type: template
+          features:
+            - features/oauthq.yaml
+          endpoints:
+            - name: default
+              basePath: /v1/samples/oauthq
+              routes:
+                - name: NoRoute
+          """,
+      )
+      _write(
+          root,
+          "oauthq/features/oauthq.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: oauthq
+          type: feature
+          defaultEndpoint:
+            flows:
+              - name: PreFlow
+                mode: Request
+                steps:
+                  - name: OA-Verify
+                  - name: LTQ-User
+          policies:
+            - name: OA-Verify
+              type: OAuthV2
+              content:
+                OAuthV2:
+                  metadata:
+                    name: OA-Verify
+                  Operation: VerifyAccessToken
+            - name: LTQ-User
+              type: LLMTokenQuota
+              content:
+                LLMTokenQuota:
+                  metadata:
+                    name: LTQ-User
+                  Allow:
+                    metadata:
+                      countRef: verifyapikey.VA-Key.apiproduct.developer.llmQuota.limit
+          """,
+      )
+      rules = self._rule_ids(aft_lint.lint_aft_template(tmpl, root))
+      self.assertIn("SEC-010", rules)
+
   def test_xml_bundle_lint(self) -> None:
     with tempfile.TemporaryDirectory() as tmp:
       root = Path(tmp)

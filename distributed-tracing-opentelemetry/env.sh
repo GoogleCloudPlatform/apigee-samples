@@ -21,4 +21,6 @@ export APIGEE_ENV="<APIGEE_ENVIRONMENT_NAME>"
 export ENV_TRACE_SAMPLING_RATE="${ENV_TRACE_SAMPLING_RATE:-0.05}"
 export PROXY_TRACE_SAMPLING_RATE="${PROXY_TRACE_SAMPLING_RATE:-0.5}"
 
-gcloud config set project "$PROJECT"
+if [ "$PROJECT" != "<GCP_PROJECT_ID>" ]; then
+  gcloud config set project "$PROJECT"
+fi

@@ -30,7 +30,7 @@ for cmd in gcloud curl jq; do
 done
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 export PATH="$PATH:$HOME/.apigeecli/bin"

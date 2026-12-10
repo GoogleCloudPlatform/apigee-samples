@@ -15,15 +15,13 @@ set -euo pipefail
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ -z "${PROJECT:-}" ]; then
-  echo "No PROJECT variable set" >&2
-  exit 1
-fi
-
-if [ -z "${APIHUB_REGION:-}" ]; then
-  echo "No APIHUB_REGION variable set (for example, us-central1)" >&2
-  exit 1
-fi
+for var in PROJECT APIHUB_REGION; do
+  val="${!var:-}"
+  if [ -z "$val" ] || [[ "$val" == \<*\> ]]; then
+    echo "Variable $var is not set (edit env.sh and replace placeholders first)." >&2
+    exit 1
+  fi
+done
 
 for cmd in gcloud curl jq; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -33,7 +31,7 @@ for cmd in gcloud curl jq; do
 done
 
 if [ -z "${TOKEN:-}" ]; then
-  TOKEN=$(gcloud auth print-access-token 2>/dev/null || gcloud auth application-default print-access-token)
+  TOKEN=$(gcloud auth application-default print-access-token 2>/dev/null || gcloud auth print-access-token)
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -307,5 +305,5 @@ echo ""
 echo "Registration complete."
 echo "API hub Console: https://console.cloud.google.com/apigee/api-hub/apis?project=$PROJECT"
 echo ""
-echo "Running smoke tests..."
+echo "Running verification tests..."
 TOKEN="$TOKEN" "$SCRIPT_DIR/test/smoke.sh"

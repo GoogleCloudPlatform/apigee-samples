@@ -22,7 +22,7 @@
     },
     "performance-operations": {
       "title": "Performance & Operations",
-      "description": "Caching, spike arrest, gRPC, WebSockets, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring."
+      "description": "Caching, spike arrest, gRPC, WebSockets, OpenTelemetry Cloud Trace, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring."
     }
   },
   "samples": [
@@ -2030,9 +2030,9 @@
       "id": "llm-token-limits-per-user",
       "path": "llm-token-limits-per-user",
       "title": "LLM Per-User Token Limits v1 (Deprecated)",
-      "summary": "Deprecated v1 per-user LLM token quota sample; see llm-token-limits-v2 for native AFT token quotas.",
+      "summary": "Deprecated v1 per-user LLM token quota sample; see llm-proxy-mode-and-prompt-limits for native per-user LLMTokenQuota (or llm-token-limits-v2 for per-app quotas).",
       "status": "deprecated",
-      "superseded_by": "llm-token-limits-v2",
+      "superseded_by": "llm-proxy-mode-and-prompt-limits",
       "scope": "functional-reference",
       "lenses": [
         "ai-gateway"
@@ -2041,7 +2041,7 @@
         "apigee_x": true,
         "apigee_hybrid": true,
         "min_hybrid_version": null,
-        "compatibility_note": "Deprecated; use llm-token-limits-v2 with custom quota Identifier instead."
+        "compatibility_note": "Deprecated; use llm-proxy-mode-and-prompt-limits for per-user LLMTokenQuota or llm-token-limits-v2 for per-app quotas."
       },
       "format": "xml-proxy",
       "submodules": [
