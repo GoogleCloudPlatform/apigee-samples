@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "total_samples": 57,
-  "active_samples": 52,
+  "total_samples": 58,
+  "active_samples": 53,
   "deprecated_samples": 5,
   "lenses": {
     "security": {
@@ -776,6 +776,41 @@
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/deploy-apigee-sharedflow"
     },
     {
+      "id": "distributed-tracing-opentelemetry",
+      "path": "distributed-tracing-opentelemetry",
+      "title": "Distributed Tracing with OpenTelemetry and Cloud Trace",
+      "summary": "Exports OpenTelemetry (OTLP) spans from Apigee to Cloud Trace with W3C traceparent propagation, per-proxy sampling overrides, and custom TraceCapture attributes.",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "functional-reference",
+      "lenses": [
+        "performance-operations",
+        "dev-experience"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": "1.15",
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics)."
+      },
+      "format": "aft-yaml",
+      "submodules": [
+        "core"
+      ],
+      "policies": [
+        "AssignMessage",
+        "TraceCapture",
+        "VerifyAPIKey"
+      ],
+      "deploy_script": "deploy-distributed-tracing-opentelemetry.sh",
+      "cleanup_script": "clean-up-distributed-tracing-opentelemetry.sh",
+      "smoke_test": "test/smoke.sh",
+      "video_url": null,
+      "cloudshell_tutorial": "distributed-tracing-opentelemetry/docs/cloudshell-tutorial.md",
+      "portal_url": "samples/distributed-tracing-opentelemetry/",
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/distributed-tracing-opentelemetry"
+    },
+    {
       "id": "exposing-to-internet",
       "path": "exposing-to-internet",
       "title": "Expose Apigee X via External HTTPS Load Balancer",
@@ -1385,7 +1420,7 @@
       "id": "llm-sse-security",
       "path": "llm-sse-security",
       "title": "Streaming LLM SSE Model Armor Security",
-      "summary": "Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.",
+      "summary": "Screens streaming Server-Sent Events (SSE) LLM text and function calls in real time using continuous-scan Model Armor gRPC, EventFlow KeepAlive and ErrorEvent controls, and DataCapture event telemetry.",
       "status": "active",
       "superseded_by": null,
       "scope": "functional-reference",
@@ -1397,7 +1432,7 @@
         "apigee_x": true,
         "apigee_hybrid": true,
         "min_hybrid_version": "1.15",
-        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support)."
+        "compatibility_note": "Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE; ContinuousScan, KeepAlive, and ErrorEvent require Apigee X or Hybrid 1.17+)."
       },
       "format": "aft-yaml",
       "submodules": [
@@ -1406,8 +1441,8 @@
       ],
       "policies": [
         "AssignMessage",
+        "DataCapture",
         "ExtractVariables",
-        "Javascript",
         "KeyValueMapOperations",
         "RaiseFault",
         "SanitizeModelResponse",

@@ -1,4 +1,4 @@
-<!-- cspell:ignore apihub mcpTool -->
+<!-- cspell:ignore apihub ContinuousScan DataCapture ErrorEvent FunctionCallSource KeepAlive mcpTool -->
 # AI Gateway & Agents
 
 Decision guide and runtime patterns for governing LLMs and AI agents with Apigee, including native LLM proxy mode, prompt burst limits, per-user token quotas, Vertex AI semantic caching, Model Armor screening, multi-provider routing, circuit breaking, SSE streaming guardrails, and Model Context Protocol (MCP) tool governance.
@@ -20,7 +20,7 @@ Decision guide and runtime patterns for governing LLMs and AI agents with Apigee
 
 - **Use native AI Gateway policies:** Native `SanitizeUserPrompt`, `SanitizeModelResponse`, `SemanticCacheLookup`, `SemanticCachePopulate`, `PromptTokenLimit`, `LLMTokenQuota`, and `ParsePayload` simplify configuration and reduce per-request overhead compared to custom scripting.
 - **Return provider-native error envelopes:** Use `ProxyOperationMode=LLM` and `<LLMResponse>` in `FaultRules` so blocked requests return valid OpenAI Chat Completions error JSON that downstream SDKs handle cleanly.
-- **Preserve SSE streaming paths:** Use `EventFlow` policies for per-chunk Model Armor inspection and asynchronous token logging rather than buffering full streaming responses.
+- **Preserve SSE streaming paths:** Use `EventFlow` policies (`SanitizeModelResponse` with `<ContinuousScan>true</ContinuousScan>`, `FunctionCallSource`, `DataCapture`, `KeepAlive`, and `ErrorEvent`) for continuous Model Armor inspection and verified-event telemetry rather than buffering full streaming responses or writing custom JavaScript chunk parsers.
 
 <!-- BEGIN TRACK CTA: ai-gateway -->
 <div class="apigee-track-cta">

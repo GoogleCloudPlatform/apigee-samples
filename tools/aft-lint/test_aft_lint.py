@@ -286,6 +286,56 @@ class AftLintTest(unittest.TestCase):
       for expected in ("AFT-007", "SEC-001", "SEC-003", "SEC-005", "PERF-001", "JS-001"):
         self.assertIn(expected, rules, f"Expected {expected} in {rules}")
 
+  def test_catches_sec006_jsonpath_whitespace(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp)
+      tmpl = _write(
+          root,
+          "badjp/template.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: badjp
+          type: template
+          features:
+            - features/badjp.yaml
+          endpoints:
+            - name: default
+              basePath: /v1/samples/badjp
+              routes:
+                - name: NoRoute
+          """,
+      )
+      _write(
+          root,
+          "badjp/features/badjp.yaml",
+          """
+          gateway: apigee
+          schemaVersion: 1.0.0
+          name: badjp
+          type: feature
+          defaultEndpoint:
+            flows:
+              - name: PreFlow
+                mode: Request
+                steps:
+                  - name: SMR-Bad
+          policies:
+            - name: SMR-Bad
+              type: SanitizeModelResponse
+              content:
+                SanitizeModelResponse:
+                  metadata:
+                    async: 'false'
+                    continueOnError: 'false'
+                    enabled: 'true'
+                    name: SMR-Bad
+                  LLMResponseSource: "{jsonPath('$.text', response.event.current.data, true)}"
+          """,
+      )
+      rules = self._rule_ids(aft_lint.lint_aft_template(tmpl, root))
+      self.assertIn("SEC-006", rules)
+
   def test_xml_bundle_lint(self) -> None:
     with tempfile.TemporaryDirectory() as tmp:
       root = Path(tmp)

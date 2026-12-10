@@ -1,6 +1,6 @@
 # GoogleCloudPlatform/apigee-samples - Full Active Reference Index
 
-Total active samples: 52
+Total active samples: 53
 
 ## adk-auto-insurance-agent (ADK Auto Insurance Agent)
 - Path: `adk-auto-insurance-agent`
@@ -266,6 +266,18 @@ Total active samples: 52
 - Smoke test: `none`
 - Cleanup script: `clean-up-deploy-apigee-sharedflow.sh`
 
+## distributed-tracing-opentelemetry (Distributed Tracing with OpenTelemetry and Cloud Trace)
+- Path: `distributed-tracing-opentelemetry`
+- GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/distributed-tracing-opentelemetry
+- Lenses: performance-operations, dev-experience
+- Format: aft-yaml | Scope: functional-reference
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (OTLP exporter and OTEL span semantics).)
+- Summary: Exports OpenTelemetry (OTLP) spans from Apigee to Cloud Trace with W3C traceparent propagation, per-proxy sampling overrides, and custom TraceCapture attributes.
+- Policies: AssignMessage, TraceCapture, VerifyAPIKey
+- Deploy script: `deploy-distributed-tracing-opentelemetry.sh`
+- Smoke test: `test/smoke.sh`
+- Cleanup script: `clean-up-distributed-tracing-opentelemetry.sh`
+
 ## exposing-to-internet (Expose Apigee X via External HTTPS Load Balancer)
 - Path: `exposing-to-internet`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet
@@ -475,9 +487,9 @@ Total active samples: 52
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security
 - Lenses: security, ai-gateway
 - Format: aft-yaml | Scope: functional-reference
-- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).)
-- Summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.
-- Policies: AssignMessage, ExtractVariables, Javascript, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
+- Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE; ContinuousScan, KeepAlive, and ErrorEvent require Apigee X or Hybrid 1.17+).)
+- Summary: Screens streaming Server-Sent Events (SSE) LLM text and function calls in real time using continuous-scan Model Armor gRPC, EventFlow KeepAlive and ErrorEvent controls, and DataCapture event telemetry.
+- Policies: AssignMessage, DataCapture, ExtractVariables, KeyValueMapOperations, RaiseFault, SanitizeModelResponse, VerifyAPIKey
 - Deploy script: `deploy-llm-sse-security.sh`
 - Smoke test: `test/smoke.sh`
 - Cleanup script: `clean-up-llm-sse-security.sh`

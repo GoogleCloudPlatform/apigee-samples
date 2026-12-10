@@ -17,7 +17,7 @@ schemaVersion: 1.0.0
 name: llm-sse-security
 displayName: LLM SSE Security
 type: template
-description: Streams Vertex AI Server-Sent Events (SSE) through Apigee EventFlow with rolling-window Model Armor response sanitization and fail-closed redaction.
+description: Streams Vertex AI Server-Sent Events (SSE) through Apigee EventFlow with native continuous-scan Model Armor gRPC protection, function-call scanning, KeepAlive and ErrorEvent controls, and DataCapture verified-event telemetry.
 features:
   - features/llm-sse-security.yaml
 endpoints:

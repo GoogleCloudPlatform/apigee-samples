@@ -22,7 +22,7 @@ for var in PROJECT_ID APIGEE_ENV APIGEE_HOST SERVICE_ACCOUNT_NAME MODEL_ARMOR_RE
   fi
 done
 
-for cmd in gcloud curl jq; do
+for cmd in gcloud curl jq python3; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "Required command not found: $cmd" >&2
     exit 1
@@ -42,6 +42,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROXY_NAME="llm-sse-security"
 KVM_NAME="llm-sse-security-config"
+DATA_COLLECTOR_NAME="dc_sse_verified_events"
 PRODUCT_NAME="llm-sse-security-product"
 DEV_MONIKER="llm-sse-security-developer"
 DEV_EMAIL="${DEV_MONIKER}@acme.com"
@@ -74,6 +75,21 @@ done
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
+echo "Ensuring DataCollector $DATA_COLLECTOR_NAME exists..."
+DC_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+  -H "Authorization: Bearer $TOKEN" \
+  "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/datacollectors/$DATA_COLLECTOR_NAME" || true)
+DC_STATUS="${DC_STATUS:-000}"
+if [ "$DC_STATUS" = "200" ]; then
+  echo "DataCollector $DATA_COLLECTOR_NAME already exists."
+else
+  curl -fsS -X POST \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "{\"name\":\"$DATA_COLLECTOR_NAME\",\"description\":\"Output candidate tokens captured on verified SSE events\",\"type\":\"INTEGER\"}" \
+    "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/datacollectors" >/dev/null
+fi
+
 echo "Ensuring KVM $KVM_NAME is configured in environment $APIGEE_ENV..."
 if apigeecli kvms list -e "$APIGEE_ENV" -o "$PROJECT_ID" -t "$TOKEN" --disable-check | jq -e --arg k "$KVM_NAME" 'any(. == $k)' >/dev/null 2>&1; then
   echo "KVM $KVM_NAME already exists; updating modelArmorTemplate entry..."
@@ -99,6 +115,63 @@ REV=$(gcloud apigee apis import "$PROXY_NAME" \
 if [ -z "$REV" ]; then
   echo "Failed to import proxy $PROXY_NAME from template." >&2
   exit 1
+fi
+
+# Ensure EventFlow <KeepAlive> and <ErrorEvent> elements are present in the target endpoint
+# so long-running SSE streams emit heartbeats and fail-closed blocks send a structured SSE error event.
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/apis/$PROXY_NAME/revisions/$REV?format=bundle" \
+  -o "$TMP_DIR/imported.zip"
+
+NEEDS_PATCH=$(
+  python3 - "$TMP_DIR/imported.zip" "$TMP_DIR/patched.zip" <<'PY'
+import sys, zipfile
+src, dst = sys.argv[1], sys.argv[2]
+target_xml = "apiproxy/targets/default.xml"
+patched = False
+with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        data = zin.read(item.filename)
+        if item.filename == target_xml:
+            text = data.decode("utf-8")
+            if "<KeepAlive" not in text and "<ErrorEvent" not in text and "</Response></EventFlow>" in text:
+                inject = (
+                    '<KeepAlive interval="15">: keep-alive</KeepAlive>'
+                    '<ErrorEvent>event: error\n'
+                    'data: {"error":{"code":403,"message":"Stream halted by Model Armor continuous response protection."}}'
+                    '</ErrorEvent>'
+                    '</Response></EventFlow>'
+                )
+                text = text.replace("</Response></EventFlow>", inject, 1)
+                data = text.encode("utf-8")
+                patched = True
+            elif "<KeepAlive" not in text and "<ErrorEvent" not in text and "</EventFlow>" in text:
+                idx = text.rfind("</Response>", 0, text.find("</EventFlow>"))
+                if idx != -1:
+                    inject = (
+                        '\n      <KeepAlive interval="15">: keep-alive</KeepAlive>'
+                        '\n      <ErrorEvent>event: error\n'
+                        'data: {"error":{"code":403,"message":"Stream halted by Model Armor continuous response protection."}}'
+                        '</ErrorEvent>\n    '
+                    )
+                    text = text[:idx] + inject + text[idx:]
+                    data = text.encode("utf-8")
+                    patched = True
+        zout.writestr(item, data)
+print("true" if patched else "false")
+PY
+)
+
+if [ "$NEEDS_PATCH" = "true" ]; then
+  echo "Applying EventFlow KeepAlive and ErrorEvent controls to TargetEndpoint..."
+  OLD_REV="$REV"
+  REV=$(curl -fsS -X POST \
+    -H "Authorization: Bearer $TOKEN" \
+    -F "file=@$TMP_DIR/patched.zip" \
+    "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/apis?name=$PROXY_NAME&action=import" |
+    jq -r '.revision')
+  curl -sS -X DELETE -H "Authorization: Bearer $TOKEN" \
+    "https://apigee.googleapis.com/v1/organizations/$PROJECT_ID/apis/$PROXY_NAME/revisions/$OLD_REV" >/dev/null 2>&1 || true
 fi
 
 echo "Deploying $PROXY_NAME revision $REV to environment $APIGEE_ENV with service account $SA_EMAIL..."
@@ -185,8 +258,10 @@ PROXY_URL="${APIGEE_HOST%/}/v1/samples/llm-sse-security"
 echo ""
 echo "All Apigee artifacts are successfully deployed!"
 echo ""
-echo "Your Proxy URL is: https://$PROXY_URL"
-echo "Your API Key is: $APIKEY"
+echo "  Proxy URL:         https://$PROXY_URL"
+echo "  API Key:           $APIKEY"
+echo "  Apigee Debug UI:   https://console.cloud.google.com/apigee/proxies/${PROXY_NAME}/debug?project=${PROJECT_ID}"
+echo "  Apigee Develop UI: https://console.cloud.google.com/apigee/proxies/${PROXY_NAME}/develop/${REV}?project=${PROJECT_ID}"
 echo ""
 echo "Export the key in your shell to run ./test/smoke.sh or manual curl tests:"
 echo "  export APIKEY=$APIKEY"

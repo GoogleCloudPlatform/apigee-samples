@@ -1,3 +1,4 @@
+<!-- cspell:ignore bidi ContinuousScan DataCapture ErrorEvent EventFlow FunctionCallSource FunctionResponseSource jsonPath KeepAlive MessageTemplate -->
 # Native MCP and LLM Proxy Policies Reference
 
 ## 1. Native MCP Proxy Governance (`ProxyOperationMode=MCP`)
@@ -16,4 +17,7 @@
 ## 3. Model Armor & SSE Streaming
 
 - For non-streaming requests, run `SanitizeUserPrompt` on the request path and `SanitizeModelResponse` on the response path, returning a sanitized `400` or `403` when Model Armor flags a match (`sanitization.failed` / match state).
-- For SSE streaming responses, inspect chunks inside `EventFlow` (`SanitizeModelResponse` streaming mode + `DataCapture` + `ErrorEvent`) while keeping global Flow Hooks header-only so streaming is never downgraded to buffered mode.
+- For SSE streaming responses, set `<ContinuousScan>true</ContinuousScan>` and `continueOnError="false"` on `SanitizeModelResponse` inside `<EventFlow content-type="text/event-stream"><Response>` so Apigee opens one bidirectional gRPC `StreamSanitizeModelResponse` session per stream, holds frames in FIFO order until confirmed clean, and drops unsafe frames immediately with zero leakage.
+- Pair `LLMResponseSource` with `FunctionCallSource` on `response.event.current.data` to cover both text tokens and streamed tool-call arguments. **Never put spaces after commas inside `MessageTemplate` `jsonPath(...)` calls** (write `{jsonPath('$.candidates[-1].content.parts[-1].text',response.event.current.data,true)}`, not `', response.event.current.data, true'`) because leading spaces are treated as part of the variable name and silently return empty string.
+- Add `<KeepAlive interval="15">: keep-alive</KeepAlive>` and `<ErrorEvent>` inside `<EventFlow><Response>` for long-running model streams, and place `DataCapture` or `LLMTokenQuota` after `SanitizeModelResponse` so downstream steps observe only verified, released events. Keep `AssignMessage` out of `EventFlow` (Apigee allows `SanitizeModelResponse`, `DataCapture`, `LLMTokenQuota`, `MessageLogging`, `PublishMessage`, `JavaScript`, `RaiseFault`, `ServiceCallout`, `ExternalProcessor`, and cache policies in `EventFlow`).
+- Keep global Flow Hooks header-only so streaming is never downgraded to buffered mode.
