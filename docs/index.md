@@ -1,70 +1,90 @@
-<!-- cspell:ignore agy aftlint apihub guardrails llms PostClientFlow -->
+<!-- cspell:ignore aftlint apihub PostClientFlow -->
 # <img src="img/Apigee-512-color.png" alt="Apigee Logo" width="40" style="vertical-align: middle; margin-right: 10px;" /> Apigee Samples
 
-**GoogleCloudPlatform/apigee-samples** is the official collection of **5-minute, live-verified functional references** for Google Cloud Apigee X and Apigee Hybrid, engineered for both human practitioners and AI coding agents.
+**GoogleCloudPlatform/apigee-samples** is a collection of self-contained, runnable configuration samples for **Apigee X** and **Apigee Hybrid**.
 
-Each sample isolates a single API management or AI Gateway capability with declarative Apigee Feature Templates (AFT) YAML, zero-Node.js verification scripts, explicit platform compatibility notes, and one-command cleanup.
+Each sample demonstrates a focused API management or AI Gateway capability that you can deploy, trace in the Apigee Debug UI, verify with an automated smoke test, and tear down in minutes.
 
 <div class="apigee-hero-actions">
   <a class="apigee-btn-primary" href="getting-started/catalog/">Browse Sample Explorer</a>
   <a class="apigee-btn-secondary" href="getting-started/ai-quickstart/">AI-Assisted Quickstart</a>
-  <a class="apigee-btn-secondary" href="lenses/discovery-agentic/">Customer Agent Skills</a>
+  <a class="apigee-btn-secondary" href="lenses/discovery-agentic/">Apigee Agent Skills</a>
 </div>
 
 <div class="apigee-stats-grid">
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">52</div>
-    <div class="apigee-stat-label">Active functional references</div>
+    <div class="apigee-stat-label">Active runnable samples</div>
   </div>
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">33</div>
-    <div class="apigee-stat-label">AFT YAML templates linted</div>
+    <div class="apigee-stat-label">AFT YAML templates</div>
   </div>
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">7</div>
-    <div class="apigee-stat-label">Portable Apigee Agent Skills</div>
+    <div class="apigee-stat-label">Installable Apigee Agent Skills</div>
   </div>
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">5</div>
-    <div class="apigee-stat-label">Practitioner Lenses</div>
+    <div class="apigee-stat-label">Practitioner tracks</div>
   </div>
 </div>
 
 ---
 
-## Core Design Principles
+## Run Your First Sample in 3 Steps
+
+Every sample follows the same self-contained workflow using `gcloud`, `curl`, and `jq` (all pre-installed in Google Cloud Shell):
+
+```bash
+# 1. Clone the repository and open a sample
+git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
+cd apigee-samples/spike-arrest
+
+# 2. Configure your Apigee project, environment, and hostname
+source ./env.sh
+
+# 3. Deploy, run smoke tests, and inspect live traces
+./deploy-spike-arrest.sh
+```
+
+When you are finished experimenting, run `./clean-up-spike-arrest.sh` to remove every deployed resource cleanly.
+
+---
+
+## What You Can Build Here
 
 <div class="grid cards" markdown>
 
--   **1. 5-Minute Live-Verified Functional References**
+-   **1. API Security & Zero-Trust Controls**
 
     ---
 
-    Every sample proves one capability cleanly (for example, `VerifyAPIKey` + per-tool MCP quotas, `PromptTokenLimit`, or Risk Assessment v2) with automated deploy, smoke tests, Cloud Console Debug links, and idempotent cleanup.
+    Test OAuth 2.0 client credentials and scopes, external IdP JWT validation, mutual TLS, Cloud DLP redaction, threat protection, Model Armor prompt/response screening, and Advanced API Security Risk Assessment v2.
 
--   **2. Declarative AFT YAML & Zero-Node Verification**
-
-    ---
-
-    Modern API and AI proxies use Apigee Feature Templates (`template.yaml` + `features/*.yaml`) deployed natively with `gcloud apigee` and checked offline by Python `aft_lint.py` without heavy Node.js test dependencies.
-
--   **3. Dual-Audience: Humans & AI Coding Agents**
+-   **2. AI Gateway & MCP Governance**
 
     ---
 
-    Humans browse by Practitioner Lens or filter interactively in the Sample Explorer. Coding agents read `llms.txt`, `AGENTS.md`, and portable `apigee-agent-skills/` to synthesize clean, bespoke proxies from verified references.
+    Deploy native LLM proxy modes (`ProxyOperationMode=LLM`), `PromptTokenLimit`, per-user `LLMTokenQuota`, Vertex AI semantic caching, multi-provider routing, circuit breaking, SSE streaming, and per-tool MCP governance.
 
--   **4. Explicit Apigee X & Hybrid Portability**
+-   **3. Declarative AFT YAML & CI/CD**
 
     ---
 
-    Proxy samples stay lightweight and free of cluster or Helm ops. Every sample includes a 1-line compatibility note in its `README.md` and `metadata.yaml` distinguishing Apigee X vs. Apigee Hybrid support and minimum versions.
+    Author readable Apigee Feature Templates (`template.yaml` + `features/*.yaml`), deploy natively with `gcloud apigee` and Cloud Build, validate proxies offline with `aft_lint.py`, and extend Apigee with CEL or Java callouts.
+
+-   **4. API hub Discovery & Agent Skills**
+
+    ---
+
+    Catalog REST APIs, MCP tool servers, and agentic skills in Apigee API hub, connect AWS and Azure gateways with on-ramp plugins, and install portable `agentskills.io` Apigee skills into your coding assistant.
 
 </div>
 
 ---
 
-## Choose Your Practitioner Lens
+## Explore by Practitioner Track
 
 <div class="grid cards" markdown>
 
@@ -72,61 +92,54 @@ Each sample isolates a single API management or AI Gateway capability with decla
 
     ---
 
-    OAuth 2.0 client credentials and scopes, external IdP JWTs, CORS, DLP, threat protection, Model Armor, mTLS, and Advanced API Security Risk Assessment v2 & Actions.
+    Authentication, authorization, threat protection, CORS, DLP, Model Armor, mTLS, and Advanced API Security.
 
-    [Open Security Lens](lenses/security.md)
+    [Explore Security](lenses/security.md)
 
 -   **Performance & AI**
 
     ---
 
-    Native LLM `ProxyOperationMode`, `PromptTokenLimit`, per-user `LLMTokenQuota`, semantic caching, multi-provider routing, circuit breaking, SSE streaming, spike arrest, and caching.
+    LLM quotas, prompt token limits, semantic caching, routing, circuit breaking, SSE streaming, gRPC, WebSockets, and caching.
 
-    [Open Performance & AI Lens](lenses/performance-ai.md)
+    [Explore Performance & AI](lenses/performance-ai.md)
 
 -   **Developer Experience**
 
     ---
 
-    AFT YAML + `gcloud` authoring, Cloud Build CI/CD, Java and CEL callouts, Shared Flows vs. AFT enforcement boundaries, and offline zero-Node linting (`aft_lint.py`).
+    AFT YAML authoring, Cloud Build CI/CD, Shared Flows vs. AFT guidance, custom code patterns, and offline linting.
 
-    [Open Developer Experience Lens](lenses/dev-experience.md)
+    [Explore Developer Experience](lenses/dev-experience.md)
 
 -   **Discovery & Agentic**
 
     ---
 
-    MCP proxy governance, API hub MCP tool and agentic skills registry, developer portals, AWS/Azure on-ramp plugins, Vertex AI agents, and portable `apigee-agent-skills/`.
+    MCP governance, API hub cataloging, developer portals, multi-gateway plugins, Vertex AI agents, and Apigee Agent Skills.
 
-    [Open Discovery & Agentic Lens](lenses/discovery-agentic.md)
+    [Explore Discovery & Agentic](lenses/discovery-agentic.md)
 
 -   **Operations & Analytics**
 
     ---
 
-    `PostClientFlow` Cloud Logging, SSE logging, traffic mirroring Shared Flows, Advanced API Security monitoring conditions, and external load balancer exposure.
+    `PostClientFlow` Cloud Logging, SSE token logging, traffic mirroring Shared Flows, monitoring conditions, and load balancing.
 
-    [Open Operations & Analytics Lens](lenses/operations-analytics.md)
+    [Explore Operations & Analytics](lenses/operations-analytics.md)
 
--   **Ecosystem & External Solutions**
+-   **Ecosystem & Companion Repos**
 
     ---
 
-    Golden Path tooling guidance and direct links to Terraform landing zones, Apigee Hybrid Helm cluster operations, and full multi-service AI Gateway architectures.
+    Tooling recommendations and links to Terraform landing zones, Apigee Hybrid cluster guides, and full AI Gateway architectures.
 
-    [Open Ecosystem Guide](getting-started/ecosystem.md)
+    [Explore Ecosystem](getting-started/ecosystem.md)
 
 </div>
 
 ---
 
-## Machine-Readable Indexes for AI Agents
+## Apigee X and Apigee Hybrid Compatibility
 
-Every active sample is generated automatically from its verified `metadata.yaml` (deprecated v1 samples are excluded from default agent recommendations):
-
-| Artifact | Purpose | Link |
-| :--- | :--- | :--- |
-| **Summary Index** | Concise directory of all 52 active references and per-lens feeds | [`llms.txt`](llms.txt) |
-| **Complete Catalog Dump** | Full active reference catalog with policies, compatibility notes, and scripts | [`llms-full.txt`](llms-full.txt) |
-| **Structured JSON** | Machine-readable JSON schema backing the interactive Sample Explorer | [`assets/catalog.json`](assets/catalog.json) |
-| **Per-Lens Feeds** | Focused context slices for targeted agent sessions | [`llms-security.txt`](llms-security.txt), [`llms-performance-ai.txt`](llms-performance-ai.txt), [`llms-dev-experience.txt`](llms-dev-experience.txt), [`llms-discovery-agentic.txt`](llms-discovery-agentic.txt), [`llms-operations-analytics.txt`](llms-operations-analytics.txt) |
+Most proxy samples run identically on **Apigee X** and **Apigee Hybrid**. Each sample's `README.md` and the [Sample Explorer](getting-started/catalog.md) call out whenever a capability is specific to Apigee X or requires a minimum Apigee Hybrid runtime version.

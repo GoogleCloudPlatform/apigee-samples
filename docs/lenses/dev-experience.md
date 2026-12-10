@@ -1,30 +1,30 @@
-<!-- cspell:ignore aftlint apihub defaultEndpoint llms postClientFlow propertyset -->
-# Developer Experience Lens
+<!-- cspell:ignore aftlint apihub defaultEndpoint postClientFlow propertyset -->
+# Developer Experience
 
-Patterns for authoring clean Apigee Feature Templates (AFT YAML), automating deployments with `gcloud` and Cloud Build, deciding when to use Shared Flows vs. AFT, choosing the right custom-code rung, and verifying proxies without Node.js dependencies.
-
-Agent index for this lens: [`llms-dev-experience.txt`](../llms-dev-experience.txt)
+Guides and samples for authoring declarative Apigee Feature Templates (AFT YAML), automating deployments with `gcloud` and Cloud Build, structuring Shared Flows alongside AFT features, choosing the right custom-code option, and linting proxies locally.
 
 ## Shared Flows vs. AFT Features
 
-| Need | Use | Why |
-| --- | --- | --- |
-| **Guaranteed org/env enforcement** | **Shared Flows + Flow Hooks** | Non-bypassable SecOps guardrails and zero-redeploy hotfixes across hundreds of proxies. Consolidate steps aggressively to control Prometheus cardinality and preserve streaming. |
-| **Proxy-local modularization & reuse** | **AFT Templates & Features** (with `FlowCallout` for shared flows) | Atomic revisions, pinned rollbacks, zero extra deployment units, and readable YAML. Avoid deep multi-feature AFT merge trees given current `gcloud` compiler limits. |
+Use each mechanism where it fits best:
 
-## Custom Code 5-Rung Decision Ladder
+| Architectural Need | Recommended Mechanism | Key Benefits |
+| :--- | :--- | :--- |
+| **Organization-wide enforcement** | **Shared Flows + Flow Hooks** | Non-bypassable security and governance guardrails across an entire environment, updatable centrally without redeploying individual proxies. |
+| **Proxy-local authoring & reuse** | **AFT YAML Templates & Features** (invoking Shared Flows via `FlowCallout` when needed) | Concise, readable YAML with atomic proxy revisions, predictable rollbacks, and direct `gcloud apigee` deployment. |
 
-Choose the lowest rung that solves the requirement cleanly:
+## Custom Code Decision Ladder
 
-1. Out-of-the-box policies and `{propertyset.*}`.
-2. `AssignMessage` plus built-in pre-compiled `MessageTemplate` functions.
-3. Bounded or decoupled extensions (CEL Evaluator callout, `ExternalCallout` gRPC to Cloud Run, or Extension Processor).
-4. Scoped Rhino JavaScript (`'use strict'` IIFE, cached `context.getVariable`, zero `.asJSON`/`.asXML`, `timeLimit <= 200` ms).
-5. Thread-safe Java `BaseCallout` only when an external network hop violates latency SLAs.
+Start with the highest-leverage built-in capability and move down only when a requirement demands custom logic:
 
-## Zero-Node Local Validation (`aft_lint.py`)
+1. **Out-of-the-box policies and Property Sets** (`{propertyset.*}`) for auth, quotas, caching, threat protection, and routing.
+2. **`AssignMessage` with `MessageTemplate` functions** (`jsonPath`, `xpath`, `firstnonnull`, `sha256Hex`, `hmacSha256Hex`, `replaceAll`) for fast, allocation-free transformations.
+3. **Decoupled or sandboxed extensions** (CEL Evaluator callout, `ExternalCallout` gRPC to Cloud Run, or Service Extensions) for complex expression logic or external microservices.
+4. **Scoped Rhino JavaScript** (`'use strict'` IIFE, cached `context.getVariable` calls, `JSON.parse` instead of `.asJSON`, and `timeLimit <= 200` ms) for lightweight synchronous scripting.
+5. **Thread-safe Java `BaseCallout`** when custom binary or cryptographic processing must run in-process for strict latency SLAs.
 
-Run the repository's zero-Node static checker before deploying AFT YAML templates:
+## Offline Static Validation (`aft_lint.py`)
+
+Run the included Python linter before importing or deploying AFT YAML templates to catch flow, policy, security, and performance issues offline:
 
 ```bash
 python3 tools/aft-lint/aft_lint.py --strict <sample-dir>

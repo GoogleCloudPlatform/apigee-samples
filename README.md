@@ -1,29 +1,29 @@
-<!-- cspell:ignore agy aftlint apihub guardrails llms -->
+<!-- cspell:ignore agy aftlint apihub guardrails -->
 # Apigee Samples
 
-Live-verified **5-minute functional references** for [Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) and [Apigee Hybrid](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid), designed for both human practitioners and AI coding agents.
+Self-contained, runnable configuration samples for [Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) and [Apigee Hybrid](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid).
 
-Each sample focuses on one clear Apigee capability with self-contained scripts (`env.sh`, `deploy-*.sh`, `test/smoke.sh`, `clean-up-*.sh`) and zero Node.js test or lint dependencies.
+Each sample isolates a focused API management or AI Gateway capability with automated deployment (`deploy-*.sh`), verification (`test/smoke.sh`), and cleanup (`clean-up-*.sh`) scripts so you can test and trace patterns in minutes.
 
-## Browse by Practitioner Lens
+## Documentation Portal & Sample Explorer
 
-Explore the interactive filterable catalog on the **[Apigee Samples Docs Portal](https://googlecloudplatform.github.io/apigee-samples/)** or jump straight into a practitioner view:
+Browse the filterable catalog, quickstarts, and practitioner guides on the **[Apigee Samples Docs Portal](https://googlecloudplatform.github.io/apigee-samples/)**, or jump directly into a track:
 
-| Practitioner Lens | Focus Areas | Guide | Agent Index |
-| --- | --- | --- | --- |
-| **Getting Started** | Interactive Sample Explorer, AI-Assisted Quickstart, ecosystem map | [Overview](docs/index.md) | [`docs/llms.txt`](docs/llms.txt) |
-| **Security** | OAuth 2.0, JWT, external IdP, CORS, DLP, threat protection, Model Armor | [Security Lens](docs/lenses/security.md) | [`docs/llms-security.txt`](docs/llms-security.txt) |
-| **Performance & AI** | LLM token quotas, semantic cache, circuit breaking, SSE, spike arrest, caching | [Performance & AI Lens](docs/lenses/performance-ai.md) | [`docs/llms-performance-ai.txt`](docs/llms-performance-ai.txt) |
-| **Developer Experience** | AFT YAML + `gcloud`, CI/CD, Java/CEL callouts, Shared Flows vs. AFT | [DX Lens](docs/lenses/dev-experience.md) | [`docs/llms-dev-experience.txt`](docs/llms-dev-experience.txt) |
-| **Discovery & Agentic** | API hub onboarding, developer portals, on-ramp plugins, AI agents, Skills | [Discovery Lens](docs/lenses/discovery-agentic.md) | [`docs/llms-discovery-agentic.txt`](docs/llms-discovery-agentic.txt) |
-| **Operations & Analytics** | Cloud Logging, SSE logging, traffic mirroring, load balancing | [Operations Lens](docs/lenses/operations-analytics.md) | [`docs/llms-operations-analytics.txt`](docs/llms-operations-analytics.txt) |
+| Practitioner Track | Focus Areas | Guide |
+| :--- | :--- | :--- |
+| **Getting Started** | Interactive Sample Explorer, AI-Assisted Quickstart, companion repos | [Overview](docs/index.md) |
+| **Security** | OAuth 2.0, JWT, external IdP, CORS, DLP, threat protection, Model Armor, mTLS, Advanced API Security | [Security](docs/lenses/security.md) |
+| **Performance & AI** | LLM proxy mode, prompt token limits, token quotas, semantic cache, routing, circuit breaking, SSE, caching | [Performance & AI](docs/lenses/performance-ai.md) |
+| **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT, offline linting | [Developer Experience](docs/lenses/dev-experience.md) |
+| **Discovery & Agentic** | MCP governance, API hub registry, developer portals, AWS/Azure plugins, Apigee Agent Skills | [Discovery & Agentic](docs/lenses/discovery-agentic.md) |
+| **Operations & Analytics** | Cloud Logging, SSE logging, traffic mirroring, monitoring conditions, load balancing | [Operations & Analytics](docs/lenses/operations-analytics.md) |
 
 ## Quickstart
 
 ### Prerequisites
 
-1. A Google Cloud project with [Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) (or [Apigee Hybrid](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid)) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
-2. `gcloud`, `curl`, and `jq` on your `$PATH` (pre-installed in Cloud Shell).
+1. A Google Cloud project with [Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) or [Apigee Hybrid](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
+2. `gcloud`, `curl`, and `jq` installed (all pre-installed in Google Cloud Shell).
 
 ### Run any sample in 3 commands
 
@@ -34,23 +34,21 @@ cd apigee-samples/spike-arrest
 source ./env.sh && ./deploy-spike-arrest.sh
 ```
 
-Every modern sample runs its own zero-dependency `./test/smoke.sh` suite and prints clickable Cloud Console links for Apigee Debug and Develop. Clean up when finished with `./clean-up-*.sh`.
+Each deployment script runs automated smoke tests and prints direct Google Cloud Console links to the Apigee Debug and Develop pages. Clean up when finished with `./clean-up-*.sh`.
 
-### AI-Assisted Quickstart (Cloud Shell or Local IDE)
-
-Open the repo in Cloud Shell and use **Antigravity CLI (`agy`)**, **Gemini CLI (`gemini`)**, Claude Code, Cursor, or Codex with the built-in [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md):
+### Open in Cloud Shell
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://shell.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_open_in_editor=README.md&cloudshell_print=.agents/cloudshell-quickstart.txt)
 
-## For AI Coding Agents
+## Using with AI Coding Assistants
 
-- **Discovery indexes:** Read [`docs/llms.txt`](docs/llms.txt) (or [`docs/llms-full.txt`](docs/llms-full.txt)) to find verified active functional references (deprecated v1 samples are excluded from default recommendations).
-- **Zero-Node static linter:** Validate Apigee Feature Templates (`template.yaml` + `features/*.yaml`) and XML bundles locally with `python3 tools/aft-lint/aft_lint.py --strict <sample-dir>`.
-- **Maintainer rules:** Contributors and agents modifying this repository must follow [AGENTS.md](AGENTS.md) and `.agents/rules/`.
+- **Interactive quickstart:** Follow the [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md) to run or customize samples with Antigravity CLI (`agy`), Gemini CLI (`gemini`), Claude Code, Cursor, or Codex.
+- **Portable Apigee Skills:** Install [`apigee-agent-skills/`](apigee-agent-skills/README.md) to bring 7 Apigee proxy engineering and review skills into your own repositories.
+- **Contributors:** See [CONTRIBUTING.md](./CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and `python3 tools/aft-lint/aft_lint.py --strict .` for repository validation workflows.
 
-## Scope and External Solutions
+## Companion Repositories
 
-`apigee-samples` focuses on lightweight 5-minute proxy and API functional references. Heavy multi-component solutions (Apigee Hybrid cluster/Helm operations, multi-VPC Terraform landing zones, and full end-to-end AI gateway topologies) live in external repositories linked from the [Ecosystem & External Solutions](docs/getting-started/ecosystem.md) guide.
+For Terraform landing zones, Apigee Hybrid cluster/Helm operations, and full multi-service architectures, see the [Ecosystem & Companion Repositories](docs/getting-started/ecosystem.md) guide.
 
 ## Resources
 

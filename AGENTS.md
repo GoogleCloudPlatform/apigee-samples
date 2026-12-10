@@ -26,15 +26,21 @@ Load the relevant skill from `.agents/skills/` when performing these workflows:
 - `.agents/skills/validate-apigee-sample/SKILL.md`: Run `tools/aft-lint/aft_lint.py`, repo static checks, and semantic security/performance review.
 - `.agents/skills/apigee-sample-runner/SKILL.md`: Guide a user interactively through configuring `env.sh`, deploying, inspecting Apigee Debug traces, testing, and cleaning up a sample in Cloud Shell.
 
-## Quick verification commands
+## Catalog and quick verification commands
+
+Active sample metadata is indexed in `docs/assets/catalog.json` and `docs/llms.txt` (generated from each sample's `metadata.yaml` via `python3 tools/catalog/build_catalog.py`).
 
 ```bash
-# 1. Lint AFT YAML templates and features (zero Node.js)
+# 1. Lint AFT YAML templates and features
 python3 tools/aft-lint/aft_lint.py --strict .
 
-# 2. Run aft_lint unit tests
-python3 -m unittest discover -s tools/aft-lint -p 'test_*.py'
+# 2. Verify metadata catalog and generated indexes are up to date
+python3 tools/catalog/build_catalog.py --check
 
-# 3. Verify root README structure
+# 3. Run unit tests
+python3 -m unittest discover -s tools/aft-lint -p 'test_*.py'
+python3 -m unittest discover -s tools/catalog -p 'test_*.py'
+
+# 4. Verify root README and sample structure
 ./tools/pipeline-linter/check-readme.sh
 ```

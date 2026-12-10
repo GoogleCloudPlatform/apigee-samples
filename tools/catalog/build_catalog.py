@@ -216,23 +216,20 @@ def render_llms_txt(items: list[dict[str, Any]]) -> str:
   lines = [
       "# GoogleCloudPlatform/apigee-samples",
       "",
-      "> Live-verified 5-minute functional references for Apigee X and Apigee Hybrid.",
-      "> Deprecated v1 samples are excluded from default recommendations below.",
+      "> Self-contained, live-verified Apigee X and Apigee Hybrid configuration samples and portable Apigee Agent Skills.",
       "",
-      "## How AI Agents Should Use This Repository",
+      "## Guidance",
       "",
-      "- Treat each active sample as a minimal, verified functional reference rather than a rigid composable module.",
-      "- Read 2 to 3 relevant functional references plus Apigee engineering Skills to synthesize cohesive bespoke proxies cleanly.",
-      "- Always check each sample's compatibility_note for Apigee X vs. Apigee Hybrid parity.",
-      "- Separate guaranteed org/env enforcement (Shared Flows + Flow Hooks) from proxy-local modularization and reuse (AFT templates/features via FlowCallout).",
+      "- Start from active samples below and check each sample's compatibility note for Apigee X vs. Apigee Hybrid support.",
+      "- Use Shared Flows + Flow Hooks for organization-wide enforcement and AFT YAML templates/features (with FlowCallout where needed) for proxy-local modularity.",
+      "- Full catalog details: [llms-full.txt](llms-full.txt) and [catalog.json](assets/catalog.json).",
       "",
-      "## Per-Lens Indexes",
+      "## Practitioner Guides",
       "",
   ]
   for lens_id, (lens_title, lens_desc) in LENS_META.items():
-    lines.append(f"- [{lens_title}](llms-{lens_id}.txt): {lens_desc}")
+    lines.append(f"- [{lens_title}](lenses/{lens_id}.md): {lens_desc}")
   lines.extend([
-      "- [Complete active reference dump](llms-full.txt): Detailed metadata, policies, scripts, and compatibility notes for all active samples.",
       "",
       f"## Active Samples ({len(active)})",
       "",
@@ -245,39 +242,13 @@ def render_llms_txt(items: list[dict[str, Any]]) -> str:
   if deprecated:
     lines.extend([
         "",
-        f"## Deprecated Samples ({len(deprecated)}, do not recommend for new builds)",
+        f"## Superseded Samples ({len(deprecated)})",
         "",
     ])
     for i in deprecated:
       rep = f" -> use {i['superseded_by']}" if i.get("superseded_by") else ""
       lines.append(f"- {i['id']}{rep}: {i['summary']}")
   lines.append("")
-  return "\n".join(lines)
-
-
-def render_lens_llms_txt(lens_id: str, items: list[dict[str, Any]]) -> str:
-  title, desc = LENS_META[lens_id]
-  active = [i for i in items if i["status"] == "active" and lens_id in i["lenses"]]
-  lines = [
-      f"# Apigee Samples - {title} Lens",
-      "",
-      f"> {desc}",
-      "",
-      f"## Active Functional References ({len(active)})",
-      "",
-  ]
-  for i in active:
-    pols = ", ".join(i["policies"]) if i["policies"] else "n/a"
-    lines.extend([
-        f"### {i['id']} - {i['title']}",
-        f"- Path: `{i['path']}` ({i['github_url']})",
-        f"- Format: `{i['format']}` | Scope: `{i['scope']}` | Platform: {_format_platform_badge(i)}",
-        f"- Compatibility: {i['platforms']['compatibility_note']}",
-        f"- Summary: {i['summary']}",
-        f"- Policies: {pols}",
-        f"- Deploy: `{i['deploy_script'] or 'See README.md'}` | Smoke test: `{i['smoke_test'] or 'none'}` | Cleanup: `{i['cleanup_script'] or 'See README.md'}`",
-        "",
-    ])
   return "\n".join(lines)
 
 
@@ -392,14 +363,6 @@ def build(repo_root: Path, check_only: bool = False) -> int:
   )
   _write_or_check(docs_dir / "llms.txt", render_llms_txt(items), check_only, stale, repo_root)
   _write_or_check(docs_dir / "llms-full.txt", render_llms_full_txt(items), check_only, stale, repo_root)
-  for lens_id in LENS_META:
-    _write_or_check(
-        docs_dir / f"llms-{lens_id}.txt",
-        render_lens_llms_txt(lens_id, items),
-        check_only,
-        stale,
-        repo_root,
-    )
   sync_lens_markdown_pages(repo_root, items, check_only, stale)
 
   if check_only and stale:

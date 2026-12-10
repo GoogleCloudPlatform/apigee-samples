@@ -1,16 +1,25 @@
-<!-- cspell:ignore apihub llms nosniff -->
-# Security Lens
+<!-- cspell:ignore apihub nosniff -->
+# Security
 
-Reference implementations covering authentication, authorization, payload sanitization, threat protection, CORS, DLP de-identification, Model Armor prompt/response screening, and mutual TLS.
+Runnable Apigee X and Apigee Hybrid examples covering authentication, authorization, threat protection, CORS, Cloud DLP redaction, Model Armor prompt and response screening, mutual TLS, and Advanced API Security.
 
-Agent index for this lens: [`llms-security.txt`](../llms-security.txt)
+## Choosing the Right Security Pattern
 
-## Security Invariants Enforced Across Active References
+| Requirement | Recommended Policy / Capability | Starting Sample |
+| :--- | :--- | :--- |
+| **App identification & quotas** | `VerifyAPIKey` + API Products | [`basic-quota`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota), [`apiproduct-operations`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apiproduct-operations) |
+| **OAuth 2.0 tokens & scopes** | `OAuthV2` (`GenerateAccessToken`, `VerifyAccessToken`) | [`oauth-client-credentials`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/oauth-client-credentials) |
+| **External IdP / OIDC JWTs** | `VerifyJWT` with JWKS endpoint + API Product claim mapping | [`authorize-idp-access-tokens`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/authorize-idp-access-tokens), [`json-web-tokens`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/json-web-tokens) |
+| **Private Google Cloud backends** | Outbound `GoogleIDToken` authentication | [`cloud-run`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-run), [`cloud-functions`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-functions) |
+| **LLM & MCP protection** | `SanitizeUserPrompt`, `SanitizeModelResponse`, `ParsePayload` | [`llm-security-v2`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2), [`mcp-proxy-governance`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance) |
+| **Posture scoring & blocking** | Advanced API Security Risk Assessment v2 & Security Actions | [`advanced-api-security-actions-and-risk`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk) |
 
-- **Fail-closed auth:** `VerifyAPIKey`, `OAuthV2`, and `VerifyJWT` policies never run with `continueOnError="true"` unless immediately followed by an explicit `RaiseFault` guard.
-- **No loopback header reflection:** `NoRoute` proxies build responses using `AssignMessage` with `AssignTo createNew="true"` so inbound request headers are never reflected back.
-- **Sanitized fault handling:** `DefaultFaultRule` (`alwaysEnforce="true"`) strips `Server` and `X-Powered-By`, sets `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`, and prevents backend stack trace leakage.
-- **Guaranteed enforcement boundary:** Organization-wide SecOps guardrails belong in **Shared Flows + Flow Hooks** (non-bypassable and hot-fixable without redeploying proxies); proxy-local auth and mediation belong in individual proxy templates.
+## Security Practices Applied Across Samples
+
+- **Fail-closed authentication:** `VerifyAPIKey`, `OAuthV2`, and `VerifyJWT` run with `continueOnError="false"` (or pair explicit fault guards immediately after).
+- **Clean loopback responses:** Loopback (`NoRoute`) proxies create fresh response messages (`AssignTo createNew="true"`) so inbound request headers are never echoed back.
+- **Sanitized fault handling:** `DefaultFaultRule` (`alwaysEnforce="true"`) strips server fingerprint headers, sets `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and returns structured error envelopes without leaking stack traces.
+- **Organization-wide enforcement:** Apply mandatory cross-proxy security guardrails through **Shared Flows attached to Flow Hooks** so they remain non-bypassable and centrally updatable.
 
 ## Active Samples
 

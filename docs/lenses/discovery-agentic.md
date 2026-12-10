@@ -1,15 +1,45 @@
-<!-- cspell:ignore apihub llms -->
-# Discovery & Agentic Lens
+<!-- cspell:ignore apihub -->
+# Discovery & Agentic
 
-Functional references for onboarding APIs into Apigee API hub, publishing developer portals, ingesting AWS and Azure API gateways via on-ramp plugins, connecting Vertex AI agents, and enabling AI coding assistants with Apigee Skills.
+Examples for cataloging APIs, MCP tool servers, and agentic skills in Apigee API hub, governing MCP tool access behind Apigee proxies, publishing developer portals, ingesting AWS and Azure API gateways, and equipping coding assistants with portable Apigee Agent Skills.
 
-Agent index for this lens: [`llms-discovery-agentic.txt`](../llms-discovery-agentic.txt)
+## Key Capabilities Covered
 
-## Agent Discovery Assets
+<div class="grid cards" markdown>
 
-- [`llms.txt`](../llms.txt): Concise index of all active functional references (deprecated samples excluded).
-- [`llms-full.txt`](../llms-full.txt): Full active reference dump with policy lists, scripts, and platform notes.
-- [AI-Assisted Quickstart](../getting-started/ai-quickstart.md): Setup guide for Antigravity CLI (`agy`), Gemini CLI, Claude Code, Cursor, and Codex.
+-   **MCP Proxy Governance**
+
+    ---
+
+    Extract MCP JSON-RPC 2.0 tool operations with `ParsePayload`, filter `tools/list` responses per API Product automatically, and enforce independent per-tool quotas.
+
+    [View `mcp-proxy-governance`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance)
+
+-   **API hub MCP & Skills Registry**
+
+    ---
+
+    Register `mcp-api` servers with native `mcpTool` schemas and safety annotations, classify agentic assets with custom attributes, and discover tools and skills via API hub search.
+
+    [View `apihub-mcp-and-skills-registry`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry)
+
+-   **Portable Apigee Agent Skills**
+
+    ---
+
+    Install 7 standalone `agentskills.io` skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and automated proxy review) into your coding assistant.
+
+    [View `apigee-agent-skills`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills)
+
+-   **Multi-Gateway API hub Plugins**
+
+    ---
+
+    Ingest API metadata from AWS API Gateway and Azure API Management into Apigee API hub for unified governance and discovery across clouds.
+
+    [Browse API hub plugins](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins)
+
+</div>
 
 ## Active Samples
 

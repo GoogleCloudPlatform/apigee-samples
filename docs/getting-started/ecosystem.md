@@ -1,16 +1,16 @@
 <!-- cspell:ignore apihub -->
-# Ecosystem & External Solutions
+# Ecosystem & Companion Repositories
 
-To keep **GoogleCloudPlatform/apigee-samples** fast, self-contained, and approachable, this repository focuses on **5-minute single-concept functional references**. Heavy multi-component infrastructure, Apigee Hybrid cluster operations, and full end-to-end solution blueprints live in dedicated companion repositories.
+**GoogleCloudPlatform/apigee-samples** focuses on self-contained, runnable examples you can deploy and verify in minutes. For full infrastructure landing zones, Apigee Hybrid cluster operations, and multi-service enterprise architectures, use the official tooling and companion repositories below.
 
-## Tooling Golden Path
+## Choosing the Right Tool for Each Layer
 
-| Layer | Endorsed Golden Path | Scoped Niche Path | Legacy / Discourage |
-| :--- | :--- | :--- | :--- |
-| **Landing zone & runtime infra** | Terraform (`cloud-foundation-fabric`) for GCP infra + Helm / Apigee Operator for Hybrid | `apigeecli` for ephemeral dev sandboxes | `apigeectl` (retired), ClickOps prod setup, Maven config plugin for networking |
-| **API & AI proxy authoring** | AFT YAML + `gcloud apigee apis import --from-template` + `deploy` | `apigee-go-gen` for OAS-first fleets; XML + Maven strictly for JavaCallout JARs and Shared Flows | Unsupported Node.js `aft` CLI; hand-copied 15-file XML bundles |
-| **Control-plane config** | `apigeecli` in CI/CD (until `gcloud apigee` adds full CRUD parity) | Terraform for slow-changing TargetServers, EnvGroups, Keystores | `apigee-config-maven-plugin` for greenfield teams |
-| **API & agent catalog** | `gcloud apihub` (CI/CD) + API hub Remote MCP Server (agents/IDEs) | `apigeecli apihub` | Manual portal uploads detached from API hub |
+| Layer | Recommended Default | Specialized & Multi-Gateway Options |
+| :--- | :--- | :--- |
+| **Landing zone & runtime infra** | Terraform (`cloud-foundation-fabric`) for GCP networking and Apigee X; Helm and the Apigee Operator for Apigee Hybrid clusters | `apigeecli` for quick sandbox and developer environments |
+| **API & AI proxy authoring** | Apigee Feature Templates (AFT YAML) with `gcloud apigee apis import --from-template` and `deploy` | `apigee-go-gen` for OpenAPI-driven proxy generation; XML bundles with Maven for Java callouts and Shared Flows |
+| **Control-plane configuration** | `apigeecli` for automated CI/CD of API Products, Developers, Apps, KVMs, TargetServers, and Shared Flows | Terraform for long-lived infrastructure resources (TargetServers, EnvGroups, Keystores) |
+| **API & agent catalog** | `gcloud apihub` in CI/CD pipelines and the API hub Remote MCP Server for AI clients and IDEs | `apigeecli apihub` and built-in AWS/Azure on-ramp plugins for multi-gateway discovery |
 
 ---
 
@@ -22,7 +22,7 @@ To keep **GoogleCloudPlatform/apigee-samples** fast, self-contained, and approac
 
     ---
 
-    Production Apigee X VPC peering, Private Service Connect, Cloud Armor, External ALB, and Private CA mTLS blueprints.
+    Production Apigee X VPC peering, Private Service Connect, Cloud Armor, External Application Load Balancers, and Private CA mTLS modules.
 
     [GoogleCloudPlatform/cloud-foundation-fabric](https://github.com/GoogleCloudPlatform/cloud-foundation-fabric)
 
@@ -30,15 +30,15 @@ To keep **GoogleCloudPlatform/apigee-samples** fast, self-contained, and approac
 
     ---
 
-    Full multi-layer AI Gateway reference covering persona-based AI Products, protocol transcoding, budgets, Model Armor, and Looker Studio telemetry.
+    Comprehensive multi-layer AI Gateway reference covering persona-based AI Products, protocol transcoding, token budgets, Model Armor, and Looker Studio telemetry.
 
     [ra2085/ai-gw-sample](https://github.com/ra2085/ai-gw-sample)
 
--   **Apigee Hybrid Cluster & Helm Ops**
+-   **Apigee Hybrid Cluster & Helm Operations**
 
     ---
 
-    Official Apigee Hybrid installation, `overrides.yaml`, Helm diff, and cluster upgrade workflows (kept separate from proxy samples).
+    Official guides for Apigee Hybrid installation, `overrides.yaml` configuration, Helm upgrades, and Kubernetes runtime management.
 
     [Apigee Hybrid Documentation](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid)
 
@@ -46,7 +46,7 @@ To keep **GoogleCloudPlatform/apigee-samples** fast, self-contained, and approac
 
     ---
 
-    Multi-service end-to-end reference architectures and enterprise solution patterns across Google Cloud.
+    Multi-service reference architectures, developer tutorials, and enterprise integration patterns across Google Cloud.
 
     [Apigee DevRel on GitHub](https://github.com/apigee) · [Cloud Architecture Center](https://cloud.google.com/architecture)
 

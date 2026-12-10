@@ -1,15 +1,14 @@
-<!-- cspell:ignore apihub llms postClientFlow -->
-# Operations & Analytics Lens
+<!-- cspell:ignore apihub postClientFlow -->
+# Operations & Analytics
 
-Functional references for structured Google Cloud Logging in `PostClientFlow`, streaming SSE logging, shadow traffic mirroring, load balancer exposure, and operational verification.
+Examples for asynchronous Google Cloud Logging in `PostClientFlow`, streaming SSE token logging, shadow traffic mirroring, external load balancer exposure, and Advanced API Security continuous monitoring conditions.
 
-Agent index for this lens: [`llms-operations-analytics.txt`](../llms-operations-analytics.txt)
+## Operational Patterns
 
-## Operational Best Practices
-
-- **Asynchronous logging:** Place `MessageLogging` policies in `PostClientFlow` so logging does not add latency to the client response path. When using AFT YAML, define an explicit `endpoints:` list rather than `defaultEndpoint` so `postClientFlow` is preserved by `gcloud`.
-- **Direct Console Trace links:** Modern sample deploy scripts print direct Cloud Console URLs for Apigee Debug (`/debug?project=<PROJECT>`) and Develop (`/develop/<REV>`) so operators can inspect live policy execution immediately.
-- **Zero-impact canary testing:** Use the `traffic-mirroring-sharedflow` pattern to shadow production traffic to candidate backends asynchronously without delaying primary responses.
+- **Asynchronous telemetry (`PostClientFlow`):** Attach `MessageLogging` policies in `PostClientFlow` so logging executes after the response returns to the client without adding request latency. In AFT YAML, define an explicit `endpoints:` list when configuring `postClientFlow`.
+- **Live trace verification:** Sample deployment scripts print direct links to the Apigee Debug and Develop views in Google Cloud Console so you can inspect policy execution and flow variables immediately.
+- **Low-risk canary validation:** Use the [`traffic-mirroring-sharedflow`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow) Shared Flow to asynchronously mirror live requests to a shadow backend without impacting primary response times.
+- **Continuous security posture monitoring:** Pair Risk Assessment v2 profiles with `securityMonitoringConditions` in [`advanced-api-security-actions-and-risk`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk) to stream proxy posture scores into Cloud Monitoring.
 
 ## Active Samples
 

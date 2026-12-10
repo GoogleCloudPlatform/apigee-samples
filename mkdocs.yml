@@ -97,7 +97,7 @@ nav:
       - Overview: index.md
       - Sample Explorer: getting-started/catalog.md
       - AI-Assisted Quickstart: getting-started/ai-quickstart.md
-      - Ecosystem & External Solutions: getting-started/ecosystem.md
+      - Ecosystem & Companion Repos: getting-started/ecosystem.md
   - Security: lenses/security.md
   - Performance & AI: lenses/performance-ai.md
   - Developer Experience: lenses/dev-experience.md

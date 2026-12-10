@@ -1,23 +1,20 @@
 # GoogleCloudPlatform/apigee-samples
 
-> Live-verified 5-minute functional references for Apigee X and Apigee Hybrid.
-> Deprecated v1 samples are excluded from default recommendations below.
+> Self-contained, live-verified Apigee X and Apigee Hybrid configuration samples and portable Apigee Agent Skills.
 
-## How AI Agents Should Use This Repository
+## Guidance
 
-- Treat each active sample as a minimal, verified functional reference rather than a rigid composable module.
-- Read 2 to 3 relevant functional references plus Apigee engineering Skills to synthesize cohesive bespoke proxies cleanly.
-- Always check each sample's compatibility_note for Apigee X vs. Apigee Hybrid parity.
-- Separate guaranteed org/env enforcement (Shared Flows + Flow Hooks) from proxy-local modularization and reuse (AFT templates/features via FlowCallout).
+- Start from active samples below and check each sample's compatibility note for Apigee X vs. Apigee Hybrid support.
+- Use Shared Flows + Flow Hooks for organization-wide enforcement and AFT YAML templates/features (with FlowCallout where needed) for proxy-local modularity.
+- Full catalog details: [llms-full.txt](llms-full.txt) and [catalog.json](assets/catalog.json).
 
-## Per-Lens Indexes
+## Practitioner Guides
 
-- [Security](llms-security.txt): Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
-- [Performance and AI](llms-performance-ai.txt): LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing.
-- [Developer Experience](llms-dev-experience.txt): AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification.
-- [Discovery and Agentic](llms-discovery-agentic.txt): API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
-- [Operations and Analytics](llms-operations-analytics.txt): Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
-- [Complete active reference dump](llms-full.txt): Detailed metadata, policies, scripts, and compatibility notes for all active samples.
+- [Security](lenses/security.md): Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
+- [Performance and AI](lenses/performance-ai.md): LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing.
+- [Developer Experience](lenses/dev-experience.md): AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification.
+- [Discovery and Agentic](lenses/discovery-agentic.md): API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
+- [Operations and Analytics](lenses/operations-analytics.md): Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
 
 ## Active Samples (52)
 
@@ -74,7 +71,7 @@
 - [traffic-mirroring-sharedflow](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow) (xml-sharedflow, Apigee X & Hybrid, functional-reference): Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.
 - [websockets](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets) (xml-proxy, Apigee X & Hybrid, functional-reference): Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.
 
-## Deprecated Samples (5, do not recommend for new builds)
+## Superseded Samples (5)
 
 - deploy-apigee-proxy -> use deploy-apigee-proxy-yaml: Deprecated legacy Maven proxy deployment sample superseded by deploy-apigee-proxy-yaml.
 - llm-security -> use llm-security-v2: Deprecated v1 Model Armor ServiceCallout sample superseded by llm-security-v2.

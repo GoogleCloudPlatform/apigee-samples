@@ -1,15 +1,24 @@
-<!-- cspell:ignore apihub llms -->
-# Performance & AI Lens
+<!-- cspell:ignore apihub -->
+# Performance & AI
 
-Functional references for low-latency caching, traffic smoothing, streaming protocols (SSE, gRPC, WebSockets), and AI Gateway controls (Model Armor, semantic caching, LLM token quotas, circuit breaking, and multi-provider routing).
+Runnable examples for low-latency caching, traffic smoothing, streaming protocols (SSE, gRPC, WebSockets), and Apigee AI Gateway capabilities including native LLM proxy mode, prompt token limits, per-user token quotas, semantic caching, circuit breaking, and multi-provider routing.
 
-Agent index for this lens: [`llms-performance-ai.txt`](../llms-performance-ai.txt)
+## Choosing the Right AI & Traffic Control Policy
 
-## Performance Practices Highlighted Here
+| Goal | Recommended Policy / Pattern | Starting Sample |
+| :--- | :--- | :--- |
+| **Prompt burst protection** | `PromptTokenLimit` (`UseEffectiveCount: true`) | [`llm-proxy-mode-and-prompt-limits`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits) |
+| **Per-app or per-user token budgets** | `LLMTokenQuota` + API Product LLM quotas | [`llm-token-limits-v2`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2), [`llm-proxy-mode-and-prompt-limits`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits) |
+| **Reduce repeated LLM latency & cost** | `SemanticCacheLookup` + `SemanticCachePopulate` | [`llm-semantic-cache-v2`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2) |
+| **Multi-region resilience & failover** | Rolling-window circuit breaker + multi-provider routing | [`llm-circuit-breaking`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking), [`llm-routing`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing) |
+| **Real-time streaming guardrails** | `EventFlow` + Model Armor SSE inspection | [`llm-sse-security`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security), [`llm-sse-logging`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging) |
+| **Standard REST caching & bursts** | `ResponseCache` and `SpikeArrest` | [`basic-caching`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-caching), [`spike-arrest`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest) |
 
-- **Avoid blocking NIO threads:** Prefer native policies and `AssignMessage` `MessageTemplate` functions over Rhino JavaScript whenever possible.
-- **Streaming preservation:** Avoid body-reading policies in global Flow Hooks when serving Server-Sent Events (SSE) or large streaming payloads; inspect SSE streams with native `EventFlow` policies.
-- **v2 native AI policies:** Use native `SanitizeUserPrompt`, `SanitizeModelResponse`, `SemanticCacheLookup`, `SemanticCachePopulate`, and API Product LLM token quotas (deprecated v1 `ServiceCallout` samples are excluded from this table).
+## Performance Guidelines
+
+- **Favor native policies and MessageTemplates:** Built-in policies and `AssignMessage` `MessageTemplate` functions execute without allocating a Rhino JavaScript context on message processor threads.
+- **Preserve streaming paths:** When serving Server-Sent Events (SSE) or large payloads, avoid buffering the full response body in global Flow Hooks and use native `EventFlow` policies for per-chunk inspection.
+- **Use native AI Gateway policies:** Native `SanitizeUserPrompt`, `SanitizeModelResponse`, `SemanticCacheLookup`, `SemanticCachePopulate`, `PromptTokenLimit`, and `LLMTokenQuota` policies simplify configuration and lower per-request overhead.
 
 ## Active Samples
 
