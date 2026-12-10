@@ -2,9 +2,6 @@
 
 ---
 This sample configures an Apigee API proxy that writes structured JSON entries asynchronously to Google Cloud Logging in `PostClientFlow`, deployed from an Apigee Feature Template using `gcloud`.
-
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -81,7 +78,7 @@ Feel free to explore the entries in the GCP Console under Logging -> Logs Explor
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have configured an Apigee proxy to write structured log entries asynchronously to Google Cloud Logging.
+You have configured an Apigee proxy to write structured log entries asynchronously to Google Cloud Logging.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

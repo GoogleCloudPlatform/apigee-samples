@@ -23,8 +23,12 @@ bash -n <sample-dir>/*.sh <sample-dir>/test/*.sh
 # 3. Verify executable bit in git index (must be 100755)
 git ls-files -s <sample-dir>/*.sh <sample-dir>/test/*.sh
 
-# 4. Verify root README registration
+# 4. Verify root README and sample structure
 ./tools/pipeline-linter/check-readme.sh
+
+# 5. Verify metadata catalog sync and documentation quality guardrails
+python3 tools/catalog/build_catalog.py --check
+python3 tools/catalog/check_docs_quality.py
 ```
 
 Check every file in `<sample-dir>` for:
@@ -43,6 +47,7 @@ Inspect the sample's `template.yaml`, `features/*.yaml` (or `apiproxy/`), and sc
 3. **Fault handling:** Verify `DefaultFaultRule` (`alwaysEnforce: true`) sanitizes errors without masking intentional `RaiseFault` responses (guard with `fault.name != "RaiseFault"` or policy-specific failed flags where needed).
 4. **Performance and NIO safety:** Verify MessageTemplate functions are preferred over Rhino JS, Rhino JS avoids blocking I/O and `.asJSON`/`.asXML`, and FlowHook/SharedFlow advice respects cardinality and streaming limits.
 5. **Smoke test realism:** Confirm `test/smoke.sh` verifies both positive functionality and fail-closed negative cases, and `clean-up-*.sh` removes every provisioned resource idempotently.
+6. **Documentation and UX consistency:** Confirm `README.md`, `metadata.yaml`, and `docs/cloudshell-tutorial.md` satisfy `.agents/rules/docs-guardrails.md` (single-source README, preserved YouTube links, constructive tone, factual compatibility note without complexity badges, valid tutorial paths).
 
 ## Reporting
 

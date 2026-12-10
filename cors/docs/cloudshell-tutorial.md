@@ -3,9 +3,6 @@
 ---
 
 This sample deploys `sample-cors` from Apigee Feature Templates (`template.yaml` and `features/cors.yaml`) using `gcloud`, exposing `/v1/samples/cors/enabled` (with Apigee's CORS policy) and `/v1/samples/cors/nocors` (without CORS).
-
-Let's get started!
-
 ---
 
 ## Setup instructions

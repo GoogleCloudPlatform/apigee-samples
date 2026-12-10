@@ -35,9 +35,11 @@ Keep standard XML bundles (while still removing npm test/lint dependencies and a
 4. **Replace Node.js tests with `test/smoke.sh`:**
    - Port every behavioral assertion from legacy Cucumber/apickli `.feature` files into pure `bash` + `curl` + `jq`.
    - Delete `package.json`, `package-lock.json`, and `test/integration/` Node scaffolding (keep `package.json` only for actual backend demo apps such as Cloud Run/Functions services).
-5. **Update docs and permissions:**
-   - Update `README.md` with accurate prerequisites (no `npm` if removed), a 1-line X vs. Hybrid compatibility note, and clean deploy/smoke/cleanup commands.
-   - Run `chmod +x` and `git update-index --chmod=+x` on all `.sh` scripts.
+5. **Update docs, tutorials, metadata, and permissions:**
+   - Follow `.agents/rules/docs-guardrails.md` (constructive tone, consistent `Cloud Shell` spelling, `## Quickstart with Cloud Shell` heading, no emojis/em-dashes/filler).
+   - Update `README.md` and `docs/cloudshell-tutorial.md` with accurate prerequisites (no retired `npm`/`apickli`/`shlib` references), a 1-line X vs. Hybrid compatibility note, valid `<walkthrough-editor-open-file>` paths, and clean deploy/smoke/cleanup commands.
+   - Preserve any existing YouTube walkthrough links in `README.md` (with descriptive alt text, never `Alt text`) and keep `video_url` synced in `metadata.yaml`.
+   - Regenerate catalog artifacts (`python3 tools/catalog/build_catalog.py`) and run `chmod +x` + `git update-index --chmod=+x` on all `.sh` scripts.
 6. **Verify end-to-end:**
-   - Run `python3 tools/aft-lint/aft_lint.py --strict <sample-dir>`.
+   - Run `python3 tools/aft-lint/aft_lint.py --strict <sample-dir>`, `python3 tools/catalog/build_catalog.py --check`, and `python3 tools/catalog/check_docs_quality.py`.
    - Run clean deploy, `test/smoke.sh`, idempotent redeploy, and double cleanup on a live Apigee org.

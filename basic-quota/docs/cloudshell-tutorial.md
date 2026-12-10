@@ -2,9 +2,6 @@
 
 ---
 This sample shows how to implement dynamic per-app API consumption limits using Apigee's [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy) policy, deployed from an Apigee Feature Template using `gcloud`.
-
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -72,7 +69,7 @@ Observe that `allowed` is `1000` (driven dynamically by the `basic-quota-premium
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have implemented a dynamic per-app API quota limit in Apigee.
+You have implemented a dynamic per-app API quota limit in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

@@ -22,8 +22,7 @@ Instead of deploying a separate Shared Flow and `FlowCallout`, the reusable auth
    * `openssl`
    * `python3`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=authorize-idp-access-tokens/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions

@@ -2,20 +2,17 @@
 
 ---
 This sample demonstrates how to use the [Apigee Maven deploy plugin](https://github.com/apigee/apigee-deploy-maven-plugin) to deploy a sharedflow to Apigee using Cloud Build
-
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'deploy-apigee-sharedflow' directory in the Cloud shell.
+Navigate to the 'deploy-apigee-sharedflow' directory in the Cloud Shell.
 
 ```sh
 cd deploy-apigee-sharedflow
@@ -25,7 +22,7 @@ Edit the provided sample `env.sh` file, and set the environment variables there.
 
 Click <walkthrough-editor-open-file filePath="deploy-apigee-sharedflow/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
 
-Then, source the `env.sh` file in the Cloud shell.
+Then, source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh
@@ -70,7 +67,7 @@ Login to the [Apigee console](https://apigee.google.com), click "Develop" and th
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully deployed an Apigee sharedflow using the Maven plugin and Cloud Build
+You have deployed an Apigee sharedflow using the Maven plugin and Cloud Build
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

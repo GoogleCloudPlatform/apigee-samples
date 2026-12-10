@@ -17,7 +17,7 @@ title: ADK Auto Insurance Agent
 summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API
   hub.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - discovery-agentic
 platforms:

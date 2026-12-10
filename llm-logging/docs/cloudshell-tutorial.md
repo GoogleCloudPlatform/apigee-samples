@@ -1,9 +1,6 @@
 # Logging
 
 This sample creates and deploys an LLM proxy that asynchronously logs prompts and candidate responses to Google Cloud Logging in `PostClientFlow`. The proxy is defined with modular Apigee Feature Templates (`template.yaml` and `features/*.yaml`) and deployed directly with `gcloud`.
-
-Let's get started!
-
 ---
 
 ## Prepare project dependencies
@@ -66,8 +63,7 @@ Run the automated smoke test (which invokes Vertex AI and verifies both prompt a
 ./test/smoke.sh
 ```
 
-## Congratulations
-
+## Summary
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
 You're all set!

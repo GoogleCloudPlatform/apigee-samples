@@ -14,7 +14,7 @@ This sample shows how to implement dynamic per-app API consumption limits using 
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/ep7h_tGHtiw/0.jpg)](https://www.youtube.com/watch?v=ep7h_tGHtiw)
+[![Basic API Quota video walkthrough](https://img.youtube.com/vi/ep7h_tGHtiw/0.jpg)](https://www.youtube.com/watch?v=ep7h_tGHtiw)
 
 ## Prerequisites
 
@@ -26,8 +26,7 @@ This sample shows how to implement dynamic per-app API consumption limits using 
    * `curl`
    * `jq`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=basic-quota/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions

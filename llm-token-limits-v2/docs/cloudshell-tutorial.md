@@ -1,9 +1,6 @@
 # Token Limits v2
 
 This sample deploys an Apigee proxy from Apigee Feature Templates (`template.yaml` and `features/llm-token-limits.yaml`) using `gcloud`, creates tiered AI Products to limit token consumption, and captures token metrics for an Analytics report.
-
-Let's get started!
-
 ---
 
 ## Prepare project dependencies
@@ -53,8 +50,7 @@ cd llm-token-limits-v2 && source ./env.sh
 ./deploy-llm-token-limits-v2.sh
 ```
 
-## Congratulations
-
+## Summary
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
 You're all set!

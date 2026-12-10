@@ -4,7 +4,7 @@ This sample demonstrates how to use the [Apigee Maven config plugin](https://git
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/RBn-8cG_i9s/0.jpg)](https://www.youtube.com/watch?v=RBn-8cG_i9s)
+[![Deploy Apigee Config via Maven and Cloud Build video walkthrough](https://img.youtube.com/vi/RBn-8cG_i9s/0.jpg)](https://www.youtube.com/watch?v=RBn-8cG_i9s)
 
 ## Prerequisites
 
@@ -17,10 +17,8 @@ This sample demonstrates how to use the [Apigee Maven config plugin](https://git
     * jq
     * Maven 3.x
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=deploy-apigee-config/docs/cloudshell-tutorial-maven.md)
 
 ## Setup instructions

@@ -39,11 +39,13 @@ template in this directory. It authenticates to Google Cloud with
 [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation),
 so no long-lived Google credentials are stored in Azure.
 
+**Compatibility:** Works with Apigee API hub (Google Cloud managed service) and Azure API Management.
+
 ## How it works
 
 Both paths write the same API hub resources. The push path exists only to
-shorten the delay between a change in APIM and its appearance in the catalog —
-it is not required for correctness, and Steps 1-3 are useful on their own.
+shorten the delay between a change in APIM and its appearance in the catalog;
+it is not required for correctness, and Steps 1 to 3 are useful on their own.
 
 ```mermaid
 flowchart LR
@@ -91,7 +93,7 @@ APIM API type | API hub API style | Specification fetched
 `grpc`        | `grpc`            | Protobuf, from the inline schema
 `graphql`     | `graphql`         | GraphQL SDL, from the inline schema
 `odata`       | `odata`           | OData EDMX, from the inline schema
-`websocket`   | `websocket`       | None — cataloged as metadata only
+`websocket`   | `websocket`       | None (cataloged as metadata only)
 `a2a`         | `a2a`             | Agent Card, fetched from the gateway
 
 ## Avoiding duplicate APIs
@@ -169,8 +171,8 @@ Placeholder                 | Where to find it
 
 ## Setup Instructions
 
-Follow these steps in order to configure the API hub plugin instance (Steps 1–3)
-and then, optionally, layer real-time push on top (Steps 4–9).
+Follow these steps in order to configure the API hub plugin instance (Steps 1 to 3)
+and then, optionally, layer real-time push on top (Steps 4 to 9).
 
 ### Step 1: Create an Entra App Registration for API hub
 
@@ -189,7 +191,7 @@ Redirect URI            | Leave blank
 
 Click **Register**.
 
-**1.2** On the app's **Overview** page, copy the **Application (client) ID** —
+**1.2** On the app's **Overview** page, copy the **Application (client) ID**;
 this is `<AZURE_APP_CLIENT_ID>`. Then set an **Application ID URI**: on the same
 Overview page, click **Add an Application ID URI → Set**, keep the default value
 `api://<AZURE_APP_CLIENT_ID>`, and **Save**. Without this URI Microsoft Entra
@@ -203,7 +205,7 @@ Field       | Value
 Description | `apihub-plugin-instance`
 Expires     | Pick per your rotation policy (e.g., 12 months)
 
-Click **Add**, then copy the **Value** column immediately — this is
+Click **Add**, then copy the **Value** column immediately; this is
 `<AZURE_APP_CLIENT_SECRET>` and it will not be shown again.
 
 **1.4** Grant the App Registration's service principal the built-in **API
@@ -219,9 +221,9 @@ Members          | Search for `apihub-azure-apim` and select the app
 
 Click **Review + assign**.
 
-> ⚠️ Use **API Management Service Reader Role**, not the built-in **Reader**
+> **Warning:** Use **API Management Service Reader Role**, not the built-in **Reader**
 > role. Plain Reader grants ARM-level metadata visibility but not the APIM
-> data-plane reads (`service/apis/read`, `service/apis/schemas/read`, …) the
+> data-plane reads (`service/apis/read`, `service/apis/schemas/read`, ...) the
 > plugin needs; picking the wrong role produces a runtime `403
 > AuthorizationFailed` from the plugin's `sync-metadata` action.
 
@@ -232,7 +234,7 @@ Manager secret. The application id is not sensitive and goes directly on the
 plugin instance form.
 
 **2.1** Enable the Secret Manager, IAM Credentials, and Security Token Service
-APIs (skip whichever are already enabled). All three are required — Secret
+APIs (skip whichever are already enabled). All three are required: Secret
 Manager holds the Azure client secret, and IAM Credentials + STS are used by the
 real-time push in Steps 4-9 for the Workload Identity Federation token exchange.
 Missing IAM Credentials or STS surfaces later as an `impersonation HTTP 403`
@@ -261,7 +263,7 @@ printf '%s' '<AZURE_APP_CLIENT_SECRET>' | \
 
 Use a descriptive `<SECRET_NAME>` such as `apihub-azure-client-secret`.
 
-> ⚠️ `printf '%s'` (no trailing newline) is important. `echo` appends `\n` and
+> **Warning:** `printf '%s'` (no trailing newline) is important. `echo` appends `\n` and
 > produces an invalid client_secret at request time.
 
 **2.3** Grant the API hub P4SA (per-product service account) read access to the
@@ -281,10 +283,10 @@ gcloud secrets add-iam-policy-binding <SECRET_NAME> \
 ```
 
 > If the secret lives in a **different** GCP project than the API hub instance,
-> run the binding in the project where the secret was created — the P4SA email
+> run the binding in the project where the secret was created. The P4SA email
 > always references the **API hub project's** number.
 
-**2.4** Capture the full secret resource name — you will paste it into the
+**2.4** Capture the full secret resource name so you can paste it into the
 plugin instance form in Step 3:
 
 ```
@@ -333,14 +335,13 @@ Field                                        | Value
 
 **Sync frequency:**
 
-| Field        | Value                                                       |
-| ------------ | ----------------------------------------------------------- |
-| **Schedule** | Runs automatically every **6 hours** by default. Adjust the |
-:              : frequency if you want more or less frequent syncs.          :
+| Field | Value |
+| :--- | :--- |
+| **Schedule** | Runs automatically every **6 hours** by default. Adjust the frequency if you want more or less frequent syncs. |
 
 **3.4** Click **Create instance** and wait for the status to become **Active**
-(~30 seconds). Note the auto-generated **instance ID** shown on the details page
-— this is `<PLUGIN_INSTANCE_ID>` for Step 6.
+(~30 seconds). Note the auto-generated **instance ID** shown on the details page;
+this is `<PLUGIN_INSTANCE_ID>` for Step 6.
 
 > **Initial sync happens automatically.** Once the plugin instance is Active,
 > API hub kicks off a one-time backfill that discovers every existing APIM API
@@ -352,17 +353,17 @@ Field                                        | Value
 three ways to pick up APIs that are created or updated later:
 
 1.  **Scheduled auto-sync (enabled by default).** The `sync-metadata` action
-    runs every **6 hours** on its own — no action required. Adjust the frequency
+    runs every **6 hours** on its own with no action required. Adjust the frequency
     in the plugin instance's Actions section if you want more or less frequent
     syncs.
 2.  **On-demand pull from API hub.** In the API hub Console, open the plugin
     instance and click **Run** to trigger a sync immediately. Useful right after
     a bulk deployment when you don't want to wait for the next scheduled run.
 3.  **Real-time push from Azure (this sample).** Deploy the Function + Event
-    Grid subscription described in Steps 4–8 below. Azure then pushes individual
-    APIM control-plane events to API hub within ~30–60 seconds of each change.
+    Grid subscription described in Steps 4 to 8 below. Azure then pushes individual
+    APIM control-plane events to API hub within ~30 to 60 seconds of each change.
 
-The three options are complementary — you can enable real-time push later
+The three options are complementary; you can enable real-time push later
 without redoing the plugin instance setup.
 
 ### Step 4: Create a GCP service account for the Function
@@ -371,11 +372,10 @@ At
 `https://console.cloud.google.com/iam-admin/serviceaccounts?project=<GCP_PROJECT_ID>`
 click **+ Create Service Account**.
 
-| Field                | Value                           |
-| -------------------- | ------------------------------- |
-| Service account name | `apihub-azure-onramp-sa`        |
-| Role                 | **Cloud API hub Plugins Admin** |
-:                      : (`roles/apihub.pluginAdmin`)    :
+| Field | Value |
+| :--- | :--- |
+| Service account name | `apihub-azure-onramp-sa` |
+| Role | **Cloud API hub Plugins Admin** (`roles/apihub.pluginAdmin`) |
 
 The full SA email will be
 `apihub-azure-onramp-sa@<GCP_PROJECT_ID>.iam.gserviceaccount.com`.
@@ -407,14 +407,13 @@ to `assertion.sub`. The default should already show this, but the Console
 occasionally clears the field and rejects the pool at Save with `attribute
 mapping is required`; if the input is empty, type `assertion.sub` manually.
 
-**5.3 Grant access** — pick **"Grant access using service account
+**5.3 Grant access:** Pick **"Grant access using service account
 impersonation"** (not federated identities), select the `apihub-azure-onramp-sa`
 SA created in Step 4, and add a principal with:
 
-| Attribute name | Attribute value                                           |
-| -------------- | --------------------------------------------------------- |
-| `subject`      | `<AZURE_MI_OBJECT_ID>` (from Step 6 — leave blank for now |
-:                : and add after Bicep deploy)                               :
+| Attribute name | Attribute value |
+| :--- | :--- |
+| `subject` | `<AZURE_MI_OBJECT_ID>` (from Step 6; leave blank for now and add after Bicep deploy) |
 
 The grant can be added later without deleting the pool.
 
@@ -453,11 +452,11 @@ with **Ctrl+S**, then close with **Ctrl+Q**.
 
 **6.3** Deploy.
 
-> ⚠️ Cloud Shell defaults to **PowerShell** on returning sessions, and the
-> multi-line ``\` continuations below are Bash syntax — pasting them into
-> a``PS>`prompt fails with`ParserError: Missing expression after unary operator
-> '-'`. If your prompt is `PS>`, type `bash`and press Enter to switch; the
-> prompt should become`$`(or`user@Azure:~$`).
+> **Warning:** Cloud Shell defaults to **PowerShell** on returning sessions, and the
+> multi-line `\` continuations below are Bash syntax. Pasting them into
+> a `PS>` prompt fails with `ParserError: Missing expression after unary operator
+> '-'`. If your prompt is `PS>`, type `bash` and press Enter to switch; the
+> prompt should become `$` (or `user@Azure:~$`).
 
 ```bash
 az deployment group create \
@@ -490,7 +489,7 @@ deployment is also visible in the Portal under the resource group's
 > parameters listed above via the Portal form.
 
 **6.4** After deployment, note the output values on the deployment's **Outputs**
-tab. Copy `uamiPrincipalId` — this is `<AZURE_MI_OBJECT_ID>`.
+tab. Copy `uamiPrincipalId`; this is `<AZURE_MI_OBJECT_ID>`.
 
 **6.5** Complete the WIF principal binding you deferred in Step 5.3: go back to
 the Workload Identity Pool, click into the `apihub-azure-onramp-sa` grant, and
@@ -502,13 +501,12 @@ so the Azure Function's managed identity can obtain a token for
 apihub-azure-apim → Certificates & secrets → Federated credentials → + Add
 credential**.
 
-| Field            | Value                                              |
-| ---------------- | -------------------------------------------------- |
-| Scenario         | **Managed identity as federated identity**         |
-| Managed identity | Pick the `id-apihub-onramp` user-assigned identity |
-:                  : created by Bicep in Step 6                         :
-| Name             | `apihub-onramp-mi`                                 |
-| Audience         | `api://AzureADTokenExchange` (default)             |
+| Field | Value |
+| :--- | :--- |
+| Scenario | **Managed identity as federated identity** |
+| Managed identity | Pick the `id-apihub-onramp` user-assigned identity created by Bicep in Step 6 |
+| Name | `apihub-onramp-mi` |
+| Audience | `api://AzureADTokenExchange` (default) |
 
 Click **Add**.
 
@@ -521,9 +519,9 @@ Prerequisites: [Azure Functions Core Tools][func-tools] and the
 [Azure CLI][az-cli] installed. Both are pre-installed in Azure Cloud Shell.
 
 The Function App name is `func-apihub-onramp-<hash>`, where `<hash>` is a
-6-character suffix derived from the resource group ID (so the name is globally
-unique — Function Apps become `*.azurewebsites.net` DNS entries). Grab the exact
-name from the Bicep output — read it directly from Step 6.4's outputs tab
+6-character suffix derived from the resource group ID so the name is globally
+unique (Function Apps become `*.azurewebsites.net` DNS entries). Grab the exact
+name from the Bicep output: read it directly from Step 6.4's outputs tab
 (`functionAppName`), or from Cloud Shell:
 
 ```bash
@@ -536,13 +534,13 @@ echo "$FUNC"
 Clone this sample (if you haven't already), install the Node dependencies from
 `package.json`, and publish.
 
-> ⚠️ **Do not skip `npm install`.** `func … publish` uploads the local project
+> **Warning:** **Do not skip `npm install`.** `func ... publish` uploads the local project
 > directory as-is and does not install dependencies on the server. Publishing
-> without `node_modules/` leaves `onrampApimSync` failing at import — and
-> because Event Grid probes the endpoint during subscription creation with a
-> handshake POST, **Step 8 fails with a `webhookNotification` / webhook
-> validation error** rather than at first invocation. Always run `npm install`
-> in the same directory as `package.json` before `func … publish`.
+> without `node_modules/` leaves `onrampApimSync` failing at import. Because
+> Event Grid probes the endpoint during subscription creation with a handshake
+> POST, **Step 8 fails with a `webhookNotification` / webhook validation error**
+> rather than at first invocation. Always run `npm install` in the same
+> directory as `package.json` before `func ... publish`.
 
 ```bash
 git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
@@ -553,7 +551,7 @@ npm install    # installs dependencies declared in package.json into node_module
 func azure functionapp publish "$FUNC" --javascript
 ```
 
-Wait for **"Deployment successful"** (~1–2 minutes). The function
+Wait for **"Deployment successful"** (~1 to 2 minutes). The function
 `onrampApimSync` is now live.
 
 [func-tools]: https://learn.microsoft.com/azure/azure-functions/functions-run-local
@@ -561,14 +559,14 @@ Wait for **"Deployment successful"** (~1–2 minutes). The function
 
 ### Step 8: Create the Event Grid subscription
 
-**8.1** Enable the APIM instance's **system-assigned managed identity** — API
+**8.1** Enable the APIM instance's **system-assigned managed identity**. API
 Management uses this identity to authenticate to Event Grid when publishing
 control-plane events, and Event Subscription creation fails without it. This is
 a Microsoft-documented prerequisite ([reference][apim-eg]).
 
-Either from the Portal — open the APIM service `<AZURE_APIM_SERVICE>` → left nav
+Either from the Portal (open the APIM service `<AZURE_APIM_SERVICE>` → left nav
 **Security → Managed identities** → **System assigned** tab → toggle **Status =
-On** → **Save** — or from Cloud Shell:
+On** → **Save**) or from Cloud Shell:
 
 ```bash
 az apim update \
@@ -582,20 +580,13 @@ Wait ~30 seconds for the identity to provision.
 **8.2** Create the Event Grid subscription. Azure Portal → APIM service
 `<AZURE_APIM_SERVICE>` → left nav → **Events → + Event Subscription**.
 
-| Field                 | Value                                 |
-| --------------------- | ------------------------------------- |
-| Name                  | `apihub-onramp-sync`                  |
-| Event Schema          | **Event Grid Schema**                 |
-| Filter to Event Types | Uncheck all except                    |
-:                       : `Microsoft.ApiManagement.APICreated`, :
-:                       : `Microsoft.ApiManagement.APIUpdated`, :
-:                       : `Microsoft.ApiManagement.APIDeleted`  :
-| Endpoint Type         | **Azure Function**                    |
-| Endpoint              | Click **Select an endpoint** → pick   |
-:                       : the `func-apihub-onramp-<hash>`       :
-:                       : Function App (from Step 6.4 output    :
-:                       : `functionAppName`) → function         :
-:                       : `onrampApimSync`                      :
+| Field | Value |
+| :--- | :--- |
+| Name | `apihub-onramp-sync` |
+| Event Schema | **Event Grid Schema** |
+| Filter to Event Types | Uncheck all except `Microsoft.ApiManagement.APICreated`, `Microsoft.ApiManagement.APIUpdated`, and `Microsoft.ApiManagement.APIDeleted` |
+| Endpoint Type | **Azure Function** |
+| Endpoint | Click **Select an endpoint** → pick the `func-apihub-onramp-<hash>` Function App (from Step 6.4 output `functionAppName`) → function `onrampApimSync` |
 
 Click **Create**. Wait ~30 seconds for provisioning.
 
@@ -604,7 +595,7 @@ Click **Create**. Wait ~30 seconds for provisioning.
 ### Step 9: Verify
 
 Create or edit any API in your APIM instance (APIM Portal → **APIs → + Add API →
-HTTP** or **OpenAPI**). Within 30–60 seconds:
+HTTP** or **OpenAPI**). Within 30 to 60 seconds:
 
 -   The Function invocation appears in **Function App → Functions →
     onrampApimSync → Monitor** with `Success` status.
@@ -632,8 +623,8 @@ exception message. Common causes:
 
 If the API hub project is inside a VPC Service Controls perimeter, the
 pull-based sync (Step 3) works without changes, but the real-time push path
-(Steps 4–9) is blocked. The Function makes three sequential Google API calls,
-each with a different caller — the perimeter must permit all three:
+(Steps 4 to 9) is blocked. The Function makes three sequential Google API calls,
+each with a different caller, so the perimeter must permit all three:
 
 Service                         | Caller identity
 ------------------------------- | ----------------------------------------
@@ -670,7 +661,7 @@ from the Bicep output in Step 6.4. Note the prefix is `principal://` (a single
 workload identity), not `principalSet://`.
 
 If the console rejects the Rule 2 identity string, apply all three rules with
-gcloud instead — save the following under `status.ingressPolicies` in the
+gcloud instead. Save the following under `status.ingressPolicies` in the
 perimeter YAML and run `gcloud access-context-manager perimeters replace-all`:
 
 ```yaml
@@ -703,11 +694,11 @@ perimeter YAML and run `gcloud access-context-manager perimeters replace-all`:
 ```
 
 Rule 1 uses **Any identity** because the STS token exchange has no GCP identity
-to match against yet. IAM still enforces the real access control — only tokens
+to match against yet. IAM still enforces the real access control: only tokens
 whose issuer and audience match the provider configured in Step 5.2 are
 exchanged, and the result can only impersonate the SA bound in Step 5.3.
 
-Perimeter changes take 1–5 minutes to propagate.
+Perimeter changes take 1 to 5 minutes to propagate.
 
 ### Step V2: If your organization disallows `ANY_IDENTITY`
 

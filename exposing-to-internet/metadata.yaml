@@ -17,7 +17,7 @@ title: Expose Apigee X via External HTTPS Load Balancer
 summary: Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front
   of Apigee X.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - operations-analytics
 platforms:

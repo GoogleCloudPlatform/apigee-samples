@@ -3,7 +3,7 @@ name: scaffold-apigee-sample
 description: Scaffolds a new 5-minute single-concept Apigee functional-reference sample using AFT YAML, gcloud, zero-dependency bash smoke tests, and repo conventions.
 ---
 
-<!-- cspell:ignore aftlint apihub defaultEndpoint guardrails mktemp nosniff postClientFlow shfmt shellcheck -->
+<!-- cspell:ignore aftlint apihub defaultEndpoint guardrails infra mkdocs mktemp nosniff postClientFlow shfmt shellcheck -->
 
 # Scaffold an Apigee Sample
 
@@ -22,6 +22,8 @@ Confirm the proposed sample fits the **5-minute functional-reference** rule:
 ```text
 <sample-slug>/
   README.md
+  metadata.yaml
+  docs/cloudshell-tutorial.md
   env.sh
   template.yaml
   features/<sample-slug>.yaml
@@ -29,8 +31,6 @@ Confirm the proposed sample fits the **5-minute functional-reference** rule:
   clean-up-<sample-slug>.sh
   test/smoke.sh
 ```
-
-(Once `metadata.yaml` catalog support is active, also include `<sample-slug>/metadata.yaml`.)
 
 ## Authoring checklist
 
@@ -55,12 +55,14 @@ Confirm the proposed sample fits the **5-minute functional-reference** rule:
 6. **Smoke tests (`test/smoke.sh`):**
    - Pure `bash`, `curl`, and `jq` (zero Node.js).
    - Verify both happy paths and negative/security cases (`401`/`403`/`404`, no header reflection on loopback, expected headers).
-7. **README (`README.md`):**
-   - Keep it concise and AI-CLI agnostic (plain 1-command deploy, smoke test, and cleanup).
-   - Add a 1-line **Compatibility:** note near the top (`Works on Apigee X and Apigee Hybrid.` or explicit Apigee X only caveats).
-8. **Permissions and registration:**
+7. **README, Cloud Shell tutorial, and metadata (`README.md`, `docs/cloudshell-tutorial.md`, `metadata.yaml`):**
+   - Follow `.agents/rules/docs-guardrails.md` (constructive Google Cloud tone, no emojis or em/en dashes, no internal maintainer jargon, no complexity badges).
+   - Keep `README.md` concise and AI-CLI agnostic (plain 1-command deploy, smoke test, and cleanup), with a 1-line **Compatibility:** note near the top and `## Quickstart with Cloud Shell` pointing to `<sample-slug>/docs/cloudshell-tutorial.md`.
+   - Use `scope: functional-reference` (or `multi-service` if external GCP infra is provisioned) and list factual prerequisites in `platforms.compatibility_note`.
+   - Never create a duplicate markdown page under `docs/samples/`; `tools/catalog/mkdocs_samples_hook.py` renders `<sample-slug>/README.md` into `/samples/<id>/` automatically.
+8. **Permissions and catalog sync:**
    - Run `chmod +x` and `git update-index --chmod=+x` on every `.sh` file.
-   - Register the sample in root `README.md` (or `metadata.yaml` once the catalog generator manages the index).
+   - Regenerate catalog artifacts with `python3 tools/catalog/build_catalog.py` and verify with `python3 tools/catalog/check_docs_quality.py`.
 
 ## Verification
 

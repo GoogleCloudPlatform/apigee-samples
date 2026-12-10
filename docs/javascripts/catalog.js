@@ -17,6 +17,18 @@
 (function () {
   "use strict";
 
+  var FORMAT_LABELS = {
+    "aft-yaml": "AFT YAML",
+    "xml-proxy": "XML Proxy",
+    "xml-sharedflow": "XML Shared Flow",
+    "java-callout": "Java Callout",
+    "apihub-plugin": "API hub Plugin",
+    "agent-skills": "Agent Skills",
+    "cicd-config": "CI/CD Config",
+    "cli-script": "CLI / API Script",
+    networking: "Networking",
+  };
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) {
@@ -28,13 +40,25 @@
     return node;
   }
 
-  function link(href, text) {
+  function internalLink(href, text, className) {
     var a = document.createElement("a");
     a.href = href;
     a.textContent = text;
+    if (className) {
+      a.className = className;
+    }
+    return a;
+  }
+
+  function externalLink(href, text, className) {
+    var a = internalLink(href, text, className);
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     return a;
+  }
+
+  function formatLabel(fmt) {
+    return FORMAT_LABELS[fmt] || fmt;
   }
 
   function platformLabel(platforms) {
@@ -60,16 +84,8 @@
     return "apigee-badge";
   }
 
-  function cloudShellUrl(sample) {
-    var repo = "https://github.com/GoogleCloudPlatform/apigee-samples";
-    var params = new URLSearchParams({
-      cloudshell_git_repo: repo,
-      cloudshell_git_branch: "main",
-      cloudshell_workspace: sample.path,
-      cloudshell_open_in_editor: "README.md,env.sh",
-      cloudshell_print: ".agents/cloudshell-quickstart.txt",
-    });
-    return "https://shell.cloud.google.com/cloudshell/open?" + params.toString();
+  function samplePageHref(sample) {
+    return "./" + encodeURIComponent(sample.id) + "/";
   }
 
   function initExplorer() {
@@ -79,7 +95,7 @@
     }
     mount.dataset.initialized = "true";
 
-    var catalogUrl = mount.dataset.catalogUrl || "../../assets/catalog.json";
+    var catalogUrl = mount.dataset.catalogUrl || "../assets/catalog.json";
     fetch(catalogUrl)
       .then(function (resp) {
         if (!resp.ok) {
@@ -106,9 +122,9 @@
     searchLabel.appendChild(searchInput);
     controls.appendChild(searchLabel);
 
-    var lensLabel = el("label", "", "Practitioner Lens");
+    var lensLabel = el("label", "", "Practitioner Track");
     var lensSelect = document.createElement("select");
-    lensSelect.appendChild(el("option", "", "All lenses")).value = "";
+    lensSelect.appendChild(el("option", "", "All tracks")).value = "";
     Object.keys(catalog.lenses || {}).forEach(function (key) {
       var opt = el("option", "", catalog.lenses[key].title);
       opt.value = key;
@@ -117,26 +133,16 @@
     lensLabel.appendChild(lensSelect);
     controls.appendChild(lensLabel);
 
-    var formatLabel = el("label", "", "Format");
+    var formatLabelEl = el("label", "", "Format");
     var formatSelect = document.createElement("select");
     formatSelect.appendChild(el("option", "", "All formats")).value = "";
-    [
-      ["aft-yaml", "AFT YAML (gcloud)"],
-      ["xml-proxy", "XML Proxy"],
-      ["xml-sharedflow", "XML Shared Flow"],
-      ["java-callout", "Java Callout"],
-      ["apihub-plugin", "API hub Plugin"],
-      ["agent-skills", "Agent Skills"],
-      ["cicd-config", "CI/CD Config"],
-      ["cli-script", "CLI / API Script"],
-      ["networking", "Networking"],
-    ].forEach(function (pair) {
-      var opt = el("option", "", pair[1]);
-      opt.value = pair[0];
+    Object.keys(FORMAT_LABELS).forEach(function (key) {
+      var opt = el("option", "", FORMAT_LABELS[key]);
+      opt.value = key;
       formatSelect.appendChild(opt);
     });
-    formatLabel.appendChild(formatSelect);
-    controls.appendChild(formatLabel);
+    formatLabelEl.appendChild(formatSelect);
+    controls.appendChild(formatLabelEl);
 
     var platformLabelEl = el("label", "", "Platform");
     var platformSelect = document.createElement("select");
@@ -158,7 +164,7 @@
     depCheck.type = "checkbox";
     depCheck.checked = false;
     depLabel.appendChild(depCheck);
-    depLabel.appendChild(document.createTextNode("Show deprecated v1 samples"));
+    depLabel.appendChild(document.createTextNode("Show superseded samples"));
     footer.appendChild(depLabel);
 
     var resetBtn = el("button", "apigee-reset-btn", "Reset filters");
@@ -173,12 +179,59 @@
     mount.appendChild(summaryEl);
     mount.appendChild(grid);
 
+    // Hydrate initial filters from URL query parameters (?track=security&format=aft-yaml&q=jwt)
+    var initialParams = new URLSearchParams(window.location.search);
+    var initialTrack = initialParams.get("track") || initialParams.get("lens") || "";
+    if (initialTrack && catalog.lenses && catalog.lenses[initialTrack]) {
+      lensSelect.value = initialTrack;
+    }
+    var initialFormat = initialParams.get("format") || "";
+    if (initialFormat && FORMAT_LABELS[initialFormat]) {
+      formatSelect.value = initialFormat;
+    }
+    var initialPlatform = initialParams.get("platform") || "";
+    if (initialPlatform === "both" || initialPlatform === "x-only") {
+      platformSelect.value = initialPlatform;
+    }
+    if (initialParams.get("q")) {
+      searchInput.value = initialParams.get("q");
+    }
+    if (initialParams.get("deprecated") === "1" || initialParams.get("deprecated") === "true") {
+      depCheck.checked = true;
+    }
+
+    function syncUrl() {
+      var params = new URLSearchParams();
+      if (lensSelect.value) {
+        params.set("track", lensSelect.value);
+      }
+      if (formatSelect.value) {
+        params.set("format", formatSelect.value);
+      }
+      if (platformSelect.value) {
+        params.set("platform", platformSelect.value);
+      }
+      if (searchInput.value.trim()) {
+        params.set("q", searchInput.value.trim());
+      }
+      if (depCheck.checked) {
+        params.set("deprecated", "1");
+      }
+      var qs = params.toString();
+      var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }
+
     function update() {
       var query = searchInput.value.trim().toLowerCase();
       var lens = lensSelect.value;
       var fmt = formatSelect.value;
       var plat = platformSelect.value;
       var showDep = depCheck.checked;
+
+      syncUrl();
 
       var matches = (catalog.samples || []).filter(function (s) {
         if (!showDep && s.status === "deprecated") {
@@ -202,6 +255,7 @@
             s.title,
             s.summary,
             s.format,
+            formatLabel(s.format),
             (s.policies || []).join(" "),
             (s.submodules || []).join(" "),
             s.platforms.compatibility_note || "",
@@ -215,35 +269,38 @@
         return true;
       });
 
+      var totalVisiblePool = showDep ? catalog.total_samples : catalog.active_samples;
       summaryEl.textContent =
-        "Showing " + matches.length + " of " + catalog.samples.length + " samples.";
+        "Showing " + matches.length + " of " + totalVisiblePool + " samples.";
       grid.textContent = "";
 
       matches.forEach(function (s) {
+        var pageHref = samplePageHref(s);
         var card = el(
           "article",
           "apigee-sample-card" + (s.status === "deprecated" ? " is-deprecated" : "")
         );
         var h3 = el("h3");
-        h3.appendChild(link(s.github_url, s.title));
+        h3.appendChild(internalLink(pageHref, s.title));
         card.appendChild(h3);
 
         var badges = el("div", "apigee-badge-row");
         badges.appendChild(
-          el("span", s.format === "aft-yaml" ? "apigee-badge is-primary" : "apigee-badge", s.format)
+          el(
+            "span",
+            s.format === "aft-yaml" ? "apigee-badge is-primary" : "apigee-badge",
+            formatLabel(s.format)
+          )
         );
         badges.appendChild(
           el("span", platformBadgeClass(s.platforms), platformLabel(s.platforms))
         );
-        if (s.scope === "advanced-solution") {
-          badges.appendChild(el("span", "apigee-badge is-warn", "Advanced solution"));
-        }
         if (s.status === "deprecated") {
           badges.appendChild(
             el(
               "span",
               "apigee-badge is-warn",
-              s.superseded_by ? "Deprecated -> " + s.superseded_by : "Deprecated"
+              s.superseded_by ? "Superseded by " + s.superseded_by : "Superseded"
             )
           );
         }
@@ -267,10 +324,10 @@
         card.appendChild(el("div", "apigee-card-note", s.platforms.compatibility_note));
 
         var links = el("div", "apigee-card-links");
-        links.appendChild(link(s.github_url, "View on GitHub"));
-        links.appendChild(link(cloudShellUrl(s), "Open in Cloud Shell"));
+        links.appendChild(internalLink(pageHref, "Read guide", "apigee-card-primary-link"));
+        links.appendChild(externalLink(s.github_url, "GitHub source", "apigee-card-muted-link"));
         if (s.video_url) {
-          links.appendChild(link(s.video_url, "Video walkthrough"));
+          links.appendChild(externalLink(s.video_url, "Video walkthrough", "apigee-card-muted-link"));
         }
         card.appendChild(links);
 

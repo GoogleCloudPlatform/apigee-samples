@@ -17,9 +17,7 @@
 
 ## Introduction
 
-This sample guides you through the setup process for using the [Apigee Extension Processor](https://cloud.google.com/apigee/docs/api-platform/service-extensions/extension-processor-overview).
-
-Let's get started!
+This sample guides you through the setup process for using the [Apigee Extension Processor](https://cloud.google.com/apigee/docs/api-platform/service-extensions/extension-processor-overview) with an HTTP backend.
 
 ---
 
@@ -59,17 +57,15 @@ In this step, let's create a new **GCP External Global Load Balancer** that uses
     ```bash
     ./1-create-load-balancer.sh
     ```
-    This script outputs the load balancer's hostname (`$LB_HOSTNAME`).<br />
-    ⏳ **Deployment takes about 15 minutes** due to google managed certificate provisioning. <br />
-    The certificate hostname uses the nip.io DNS service. (i.e. `{IP}.nip.io`, where `{IP}`is the Load Balancer IP address.)<br />
-2.  **Test the load balancer:**  
-    Execute the following cURL command:
+    This script outputs the load balancer's hostname (`$LB_HOSTNAME`) using `nip.io` DNS (`{IP}.nip.io`).
+
+    > **Note:** Provisioning the Google-managed TLS certificate takes approximately 15 minutes.
+2.  **Test the load balancer:**
+    Execute the following `curl` command:
     ```bash
     curl -v -X GET https://$LB_HOSTNAME/json
     ```
-    ✅ You should see an HTTP `200` response with a JSON body.
-
-    ⚠️ If you get an **SSL Error**, wait 15 minutes and retry.
+    Expect an HTTP `200` response with a JSON body. If you receive an **SSL error**, wait until certificate provisioning completes (about 15 minutes) and retry.
 
 ---
 
@@ -117,9 +113,7 @@ Next, let's modify the External Global Load Balancer by adding a Service Extensi
     ```bash
     curl -v -X GET https://$LB_HOSTNAME/json
     ```
-    You should see the request **denied** with an API Key validation fault.<br />
-
-    ✅ This confirms traffic is now routed through the Apigee runtime, and the `VA-VerifyAPIKey` policy in the `extproc-proxy` API Proxy is triggering the fault.
+    The request is denied with an API key validation fault, confirming that traffic routes through the Apigee runtime and executes `VA-VerifyAPIKey` in `extproc-proxy`.
 
 In the next step, you will obtain an API Key and retry this request.
 
@@ -149,23 +143,17 @@ For this tutorial, instead, you'll create the app directly using the [Apigee CLI
     curl -v -X GET "https://${LB_HOSTNAME}/json?apikey=${DEVELOPER_APP_API_KEY}"
     ```
 
-🎉 If you see an HTTP 200 response, congrats, you've completed this tutorial!
-
 ---
 
-## Conclusion & Cleanup
+## Summary and Cleanup
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully created a Google Cloud External Load Balancer and configured it to use 
-the Apigee Extension Processor.
+You have configured a Google Cloud External Load Balancer to route and authenticate HTTP traffic through the Apigee Extension Processor.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 
-To clean up the artifacts created:
-
-
-To clean up the artifacts created, source your `env.sh` script
+To clean up the created resources, source `env.sh`:
 
 ```bash
 source ./env.sh

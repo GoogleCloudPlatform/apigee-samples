@@ -44,9 +44,9 @@ These are the high level tasks to configure mTLS on an existing GLB configuratio
     * [gcloud SDK](https://cloud.google.com/sdk/docs/install)
     * curl
 
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions in Cloud Shell. Alternatively, follow the instructions below.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=mtls-northbound/docs/cloudshell-tutorial.md)
 
@@ -59,7 +59,7 @@ Use the following GCP CloudShell tutorial, and follow the instructions in Cloud 
     cd apigee-samples/mtls-northbound
     ```
 
-2. Ensure you have an active GCP account selected in the Cloud shell
+2. Ensure you have an active GCP account selected in the Cloud Shell
 
     ```bash
     gcloud auth login
@@ -723,9 +723,9 @@ This one is from the invalid certificate request, without "-extended-key-usages=
 }
 ```
 
-## Conclusion & Cleanup
+## Summary and Cleanup
 
-Congratulations! You've successfully configured mTLS on your GLB and tested API requests in "lenient" and "strict" mode. You've also used Cloud Logging to observe errors when using "strict" mode.
+You have configured mTLS on your Global Load Balancer, verified API requests in both lenient and strict modes, and inspected Cloud Logging for strict-mode errors.
 
 The clean up script performs these actions:
 

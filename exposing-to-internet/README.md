@@ -20,7 +20,7 @@ Customers can connect an external load balancer to this attachment using a [PSC 
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/LlE05zlfnlA/0.jpg)](https://www.youtube.com/watch?v=LlE05zlfnlA)
+[![Expose Apigee X via External HTTPS Load Balancer video walkthrough](https://img.youtube.com/vi/LlE05zlfnlA/0.jpg)](https://www.youtube.com/watch?v=LlE05zlfnlA)
 
 ## Prerequisites
 
@@ -31,10 +31,8 @@ Customers can connect an external load balancer to this attachment using a [PSC 
     * curl
     * jq
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=exposing-to-internet/docs/cloudshell-tutorial.md)
 
 ## Setup instructions

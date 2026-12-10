@@ -1,9 +1,6 @@
 # Apigee mTLS Southbound Tutorial
 
 This sample creates a small VM with a southbound mTLS service, as well as an Apigee proxy with a truststore and certificate to connect to the VM as a target service.
-
-Let's get started!
-
 ---
 
 ## Prepare project dependencies
@@ -60,8 +57,7 @@ Now start a debug session for the proxy `mtls-southbound-v1` and do a test call 
 curl https://$APIGEE_HOST/v1/samples/mtls-southbound
 ```
 
-## Congratulations
-
+## Summary
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
 You're all set!

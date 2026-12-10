@@ -9,9 +9,6 @@ This sample deploys an Apigee proxy defined with Apigee Feature Templates (`temp
 1. [Provision Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro)
 2. Configure [external access](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) for API traffic to your Apigee X instance
 3. Enable Vertex AI and Dialogflow in your project
-
-Let's get started!
-
 ---
 
 ## Setup environment

@@ -16,7 +16,7 @@ id: extension-processor-grpc
 title: Service Extensions Callout Processor (gRPC)
 summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - operations-analytics
   - performance-ai

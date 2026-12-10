@@ -35,7 +35,7 @@ This sample demonstrates how to:
    - `java` (11 or later)
    - `mvn` (3.9.0 or later)
 
-## QuickStart (CloudShell)
+## QuickStart (Cloud Shell)
 
 Use the Cloud Shell tutorial to deploy and test this sample:
 

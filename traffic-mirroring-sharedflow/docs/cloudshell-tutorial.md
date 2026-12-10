@@ -162,7 +162,7 @@ This will undeploy and delete both the shared flow and example proxy.
 
 ## Conclusion
 
-Congratulations! You've successfully deployed and tested the Traffic Mirroring Shared Flow.
+You have deployed and tested the Traffic Mirroring Shared Flow.
 
 **What you learned:**
 

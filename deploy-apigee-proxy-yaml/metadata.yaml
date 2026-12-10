@@ -14,8 +14,8 @@
 
 id: deploy-apigee-proxy-yaml
 title: Deploy AFT YAML Proxy via gcloud and Cloud Build
-summary: Zero-Node CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with
-  gcloud and Cloud Build.
+summary: Cloud Build CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with
+  gcloud apigee.
 status: active
 scope: functional-reference
 lenses:

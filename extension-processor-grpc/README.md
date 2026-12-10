@@ -16,12 +16,13 @@
 
 # Apigee Extension Processor - gRPC
 
-This sample demonstrates how to bring [Apigee API Management](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) capabilities to your services that currently use [Google Cloud Load Balancing](https://cloud.google.com/load-balancing/docs/load-balancing-overview). We'll illustrate this integration using a gRPC backend deployed in Cloud Run. The core idea is that you can enhance your existing GCP Load Balancer services by adding a [Service Extension](https://cloud.google.com/service-extensions/docs/overview), which enables the routing of gRPC (HTTP2) requests and responses through the Apigee Gateway runtime.
+This sample demonstrates how to apply [Apigee API Management](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) policies to services behind [Google Cloud Load Balancing](https://cloud.google.com/load-balancing/docs/load-balancing-overview) using a gRPC backend deployed on Cloud Run. By attaching a [Service Extension](https://cloud.google.com/service-extensions/docs/overview) to an External Global Load Balancer, gRPC (HTTP/2) requests and responses are routed through the Apigee runtime for policy enforcement.
 
-With this mechanism, you gain powerful control over your gRPC traffic. This works for both unary, and streaming gRPC services. You can easily add, remove, or modify headers the fly. More importantly, you can apply robust security and governance policies directly to your load-balanced gRPC services. This includes essential features like API Key validation for authentication and authorization, as well as quota enforcement to manage API consumption.
+With the Extension Processor, you can inspect and modify headers, validate API keys, and enforce quotas across unary and streaming gRPC services without re-architecting the backend.
 
-In essence, the Apigee Extension Processor lets you treat your gRPC services as fully managed APIs, leveraging Apigee's comprehensive suite of API management tools without requiring a complete re-architecture. 
-For more information please read the docs on the  [Apigee Extension Processor](https://cloud.google.com/apigee/docs/api-platform/service-extensions/extension-processor-overview) and [Cloud Load Balancing Service Extensions](https://cloud.google.com/service-extensions/docs/lb-extensions-overview).
+**Compatibility:** Apigee X only (uses Google Cloud Load Balancing Service Extensions).
+
+For background, see [Apigee Extension Processor](https://cloud.google.com/apigee/docs/api-platform/service-extensions/extension-processor-overview) and [Cloud Load Balancing Service Extensions](https://cloud.google.com/service-extensions/docs/lb-extensions-overview).
 
 ## Prerequisites
 
@@ -37,9 +38,9 @@ For more information please read the docs on the  [Apigee Extension Processor](h
     * jq
 
    
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions in Cloud Shell. Alternatively, follow the instructions below.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=extension-processor-grpc/docs/cloudshell-tutorial.md)
 
@@ -128,20 +129,19 @@ So, let's create a new **GCP External Global Load Balancer** that uses a **Serve
     ```bash
     ./2-create-load-balancer.sh
     ```
-    This script outputs the load balancer's hostname.<br />
+    This script outputs the load balancer's hostname.
 
-    Export `$LB_HOSTNAME` variable that was output by the script.
+    Export the `$LB_HOSTNAME` variable printed by the script:
 
     ```shell
     export LB_HOSTNAME="..."
     ```
-    <br />
-    ⏳ **Deployment takes about 15 minutes** (due to external certificate provisioning).<br />
-2.  **Test the gRPC service through the balancer:**
 
-    Now, we are going to test the gRPC service again, but through the Load Balancer URL.<br />
+    > **Note:** Provisioning the Google-managed TLS certificate takes approximately 15 minutes.
+2.  **Test the gRPC service through the load balancer:**
 
-    Execute the following grpcurl commands:
+    Send a test request through the Load Balancer URL:
+
     ```bash
     export ID_TOKEN=$(gcloud auth print-identity-token)
     ```
@@ -150,13 +150,9 @@ So, let's create a new **GCP External Global Load Balancer** that uses a **Serve
         ${LB_HOSTNAME}:443 \
         helloworld.Greeter.SayHello
     ```
-    ✅ You should see a success response.
+    Expect a successful gRPC response. If you receive a **TLS error**, wait until certificate provisioning completes (about 15 minutes) and retry.
 
-    ⚠️ If you get a **TLS error**,  wait 15 minutes and retry.
-
-    ℹ️ Notice that you still needed to pass an `Authorization` header with an ID token.
-    This is because Global Load Balancer is simply passing through the calls to Cloud Run.
-    That's fine for now. Later, once we add Apigee into the mix, the API Proxy itself will inject the `Authorization` header.
+    > **Note:** An `Authorization` header with an ID token is still required here because the load balancer passes traffic directly to Cloud Run. Once the Service Extension is attached, the Apigee proxy mints and injects this token automatically.
 
 
 ## Create Apigee Resources
@@ -213,9 +209,7 @@ The new architecture will look like this:
     ```bash
     grpcurl ${LB_HOSTNAME}:443 helloworld.Greeter.SayHello
     ```
-    You should see the request **denied** due to API Key validation fault.<br />
-
-    ✅ This confirms traffic is now routed through the Apigee runtime, and the `VA-VerifyAPIKey` policy in the `extproc-proxy` API Proxy is triggering the fault.
+    The request is denied with an API key validation fault, confirming that traffic routes through the Apigee runtime and executes `VA-VerifyAPIKey` in `extproc-proxy`.
 
 In the next step, you will obtain an API Key and retry this request.
 
@@ -231,11 +225,11 @@ For this tutorial, instead, you'll create the app directly using the [Apigee CLI
     ```bash
     ./7-create-developer-app.sh
     ```
-    The script will output the API Key for the new app. <br />
+    The script outputs the API key for the new app.
 
-    Export the `$DEVELOPER_APP_KEY` variable that was output by the script:
+    Export the `$DEVELOPER_APP_API_KEY` variable printed by the script:
     ```shell
-    export DEVELOPER_APP_KEY="..."
+    export DEVELOPER_APP_API_KEY="..."
     ```
 
 2.  **Test the Service with the API Key:**
@@ -245,8 +239,8 @@ For this tutorial, instead, you'll create the app directly using the [Apigee CLI
     grpcurl -H "apikey: ${DEVELOPER_APP_API_KEY}" \
         ${LB_HOSTNAME}:443 helloworld.Greeter.SayHello
     ```
-    
-    You can also try sending a request the `CountTo` RPC to test response streaming: 
+
+    Send a request to the `CountTo` RPC to test response streaming:
 
     ```bash
     grpcurl -H "apikey: ${DEVELOPER_APP_API_KEY}" \
@@ -254,16 +248,11 @@ For this tutorial, instead, you'll create the app directly using the [Apigee CLI
             ${LB_HOSTNAME}:443 helloworld.Greeter.CountTo
     ```
 
-🎉 If you see a success response, congrats, you've completed this tutorial!
+Both unary and streaming RPC calls now authenticate through Apigee and receive responses from Cloud Run.
 
+## Cleanup
 
-## Conclusion & Cleanup
-
-Congratulations! You've successfully created a Google Cloud External Load Balancer and configured it to use
-the Apigee Extension Processor.
-
-
-To clean up the artifacts created, source your `env.sh` script
+To clean up all resources created by this sample, source `env.sh` and run the cleanup scripts:
 
 ```bash
 source ./env.sh

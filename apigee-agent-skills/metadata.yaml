@@ -13,9 +13,9 @@
 # limitations under the License.
 
 id: apigee-agent-skills
-title: Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
+title: Apigee Agent Skills Pack (7 Portable Skills + Python Linter)
 summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops,
-  security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
+  security, performance, AI Gateway, API hub, and automated proxy review with aft_lint.py).
 status: active
 scope: skills
 lenses:

@@ -10,7 +10,7 @@ This sample shows how to write structured JSON log messages asynchronously from 
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/p-ZbUExQgzw/0.jpg)](https://www.youtube.com/watch?v=p-ZbUExQgzw)
+[![Cloud Logging via PostClientFlow video walkthrough](https://img.youtube.com/vi/p-ZbUExQgzw/0.jpg)](https://www.youtube.com/watch?v=p-ZbUExQgzw)
 
 ## Prerequisites
 
@@ -23,8 +23,7 @@ This sample shows how to write structured JSON log messages asynchronously from 
    * `awk`
 4. Ensure your Google Cloud account has permissions to create service accounts, manage project IAM bindings, enable/check `logging.googleapis.com`, and deploy Apigee proxies (`roles/iam.serviceAccountCreator`, `roles/resourcemanager.projectIamAdmin`, `roles/apigee.apiAdminV2`, or Editor/Owner).
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=cloud-logging/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions

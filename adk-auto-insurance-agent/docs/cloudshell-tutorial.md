@@ -29,20 +29,17 @@ To try the sample, first follow the instructions below to deploy the API specs a
     - unzip
     - curl
     - jq
-
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'adk-auto-insurance-agent' directory in the Cloud shell.
+Navigate to the 'adk-auto-insurance-agent' directory in the Cloud Shell.
 
 ```sh
 cd adk-auto-insurance-agent
@@ -52,7 +49,7 @@ Edit the provided sample `env.sh` file, and set the environment variables there.
 
 Click <walkthrough-editor-open-file filePath="adk-auto-insurance-agent/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
 
-Then, source the `env.sh` file in the Cloud shell.
+Then, source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh

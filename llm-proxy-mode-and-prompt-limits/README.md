@@ -18,6 +18,12 @@ This sample demonstrates Apigee's native LLM proxy operation mode (`proxyOperati
 2. `gcloud` CLI (with Apigee Feature Templates support), `curl`, and `jq`. (`apigeecli` is installed automatically if not present.)
 3. IAM roles allowing proxy deployment, API product management, and developer app creation (`roles/apigee.admin` or equivalent).
 
+## Quickstart with Cloud Shell
+
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
+
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=llm-proxy-mode-and-prompt-limits/docs/cloudshell-tutorial.md)
+
 ## Quickstart
 
 1. Edit `env.sh` with your Google Cloud project ID, Apigee environment group hostname, and Apigee environment name, then load it:

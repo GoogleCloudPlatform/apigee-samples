@@ -16,12 +16,13 @@
 
 # Apigee Extension Processor - HTTP
 
-This sample demonstrates how to bring [Apigee API Management](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) capabilities to your services that currently use [Google Cloud Load Balancing](https://cloud.google.com/load-balancing/docs/load-balancing-overview). We'll illustrate this integration using a simple HTTP backend like httpbin.org. The core idea is that you can enhance your existing GCP Load Balancer services by adding a [Service Extension](https://cloud.google.com/service-extensions/docs/overview), which enables the routing of HTTP requests and responses through the Apigee Gateway runtime.
+This sample demonstrates how to apply [Apigee API Management](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) policies to HTTP services behind [Google Cloud Load Balancing](https://cloud.google.com/load-balancing/docs/load-balancing-overview) using an `httpbin.org` backend. By attaching a [Service Extension](https://cloud.google.com/service-extensions/docs/overview) to an External Global Load Balancer, HTTP requests and responses are routed through the Apigee runtime for policy enforcement.
 
-With this mechanism, you gain powerful control over your API traffic. You can easily add, remove, or modify headers and payload content on the fly. More importantly, you can apply robust security and governance policies directly to your load-balanced services. This includes essential features like API Key validation for authentication and authorization, as well as quota enforcement to manage API consumption.
+With the Extension Processor, you can inspect and modify headers or payloads, validate API keys, and enforce quotas on existing load-balanced services without re-architecting the backend.
 
-In essence, the Apigee Extension Processor transforms your standard load-balanced services into fully managed APIs, leveraging Apigee's comprehensive suite of API management tools without requiring a complete re-architecture. 
-For more information please read the docs on the  [Apigee Extension Processor](https://cloud.google.com/apigee/docs/api-platform/service-extensions/extension-processor-overview) and [Cloud Load Balancing Service Extensions](https://cloud.google.com/service-extensions/docs/lb-extensions-overview).
+**Compatibility:** Apigee X only (uses Google Cloud Load Balancing Service Extensions).
+
+For background, see [Apigee Extension Processor](https://cloud.google.com/apigee/docs/api-platform/service-extensions/extension-processor-overview) and [Cloud Load Balancing Service Extensions](https://cloud.google.com/service-extensions/docs/lb-extensions-overview).
 
 ## Prerequisites
 
@@ -38,9 +39,9 @@ For more information please read the docs on the  [Apigee Extension Processor](h
 
 
    
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions in Cloud Shell. Alternatively, follow the instructions below.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=extension-processor-http/docs/cloudshell-tutorial.md)
 
@@ -78,17 +79,15 @@ The initial architecture will look like this:
     ```bash
     ./1-create-load-balancer.sh
     ```
-    This script outputs the load balancer's hostname (`$LB_HOSTNAME`).<br />
-    ⏳ **Deployment takes about 15 minutes** due to google managed certificate provisioning. <br />
-    The certificate hostname uses the nip.io DNS service. (i.e. `{IP}.nip.io`, where `{IP}`is the Load Balancer IP address.)<br />
-2.  **Test the load balancer:**  
-    Execute the following cURL command:
+    This script outputs the load balancer's hostname (`$LB_HOSTNAME`) using `nip.io` DNS (`{IP}.nip.io`).
+
+    > **Note:** Provisioning the Google-managed TLS certificate takes approximately 15 minutes.
+2.  **Test the load balancer:**
+    Execute the following `curl` command:
     ```bash
     curl -v -X GET https://$LB_HOSTNAME/json
     ```
-    ✅ You should see an HTTP `200` response with a JSON body.
-
-    ⚠️ If you get an **SSL Error**, wait 15 minutes and retry.
+    Expect an HTTP `200` response with a JSON body. If you receive an **SSL error**, wait until certificate provisioning completes (about 15 minutes) and retry.
 
 ## Create Apigee Resources
 
@@ -136,9 +135,7 @@ The new architecture will look like this:
     ```bash
     curl -v -X GET https://$LB_HOSTNAME/json
     ```
-    You should see the request **denied** with an API Key validation fault.<br />
-
-    ✅ This confirms traffic is now routed through the Apigee runtime, and the `VA-VerifyAPIKey` policy in the `extproc-proxy` API Proxy is triggering the fault.
+    The request is denied with an API key validation fault, confirming that traffic routes through the Apigee runtime and executes `VA-VerifyAPIKey` in `extproc-proxy`.
 
 In the next step, you will obtain an API Key and retry this request.
 
@@ -165,14 +162,11 @@ For this tutorial, instead, you'll create the app directly using the [Apigee CLI
     curl -v -X GET "https://${LB_HOSTNAME}/json?apikey=${DEVELOPER_APP_API_KEY}"
     ```
 
-🎉 If you see an HTTP 200 response, congrats, you've completed this tutorial!
+An HTTP `200` response confirms that the External Global Load Balancer is authenticating requests through the Apigee Extension Processor.
 
-## Conclusion & Cleanup
+## Cleanup
 
-Congratulations! You've successfully created a Google Cloud External Load Balancer and configured it to use
-the Apigee Extension Processor.
-
-To clean up the artifacts created, source your `env.sh` script
+To clean up all resources created by this sample, source `env.sh` and run the cleanup scripts:
 
 ```bash
 source ./env.sh

@@ -2,20 +2,17 @@
 
 ---
 This sample helps you configure an Apigee Proxy with a Java Callout Policy
-
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the 'java-callout' directory in the Cloud shell.
+Navigate to the 'java-callout' directory in the Cloud Shell.
 
 ```sh
 cd java-callout
@@ -29,7 +26,7 @@ Edit the provided sample `env.sh` file, and set the environment variables there.
 
 Click <walkthrough-editor-open-file filePath="java-callout/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
 
-Then source the `env.sh` file in the Cloud shell.
+Then source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh
@@ -59,7 +56,7 @@ curl  https://$APIGEE_HOST/v1/samples/java-callout
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully made an Apigee Proxy that implements custom Java code using a Java Callout!
+You have made an Apigee Proxy that implements custom Java code using a Java Callout!
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

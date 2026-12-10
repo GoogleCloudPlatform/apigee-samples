@@ -18,6 +18,12 @@ This sample demonstrates how to use Apigee API hub as a centralized discovery an
 2. `gcloud` CLI (with `gcloud apihub` commands), `curl`, and `jq`.
 3. IAM role **API Hub Admin** (`roles/apihub.admin`) or equivalent permissions to create attributes, APIs, versions, and specs.
 
+## Quickstart with Cloud Shell
+
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
+
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=apihub-mcp-and-skills-registry/docs/cloudshell-tutorial.md)
+
 ## Quickstart
 
 1. Edit `env.sh` with your Google Cloud project ID and API hub region (for example, `us-central1`), then load it:

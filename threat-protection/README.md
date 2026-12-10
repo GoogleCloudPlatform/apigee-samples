@@ -19,10 +19,8 @@ This sample shows how to implement threat protection using Apigee's [RegularExpr
    * `curl`
    * `jq`
 
-## (QuickStart) Setup using Cloud Shell
-
-Use the following GCP Cloud Shell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=threat-protection/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions

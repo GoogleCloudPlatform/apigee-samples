@@ -17,7 +17,7 @@ title: Northbound mTLS with Private CA and Global LB
 summary: Configures client certificate mutual TLS (mTLS) at the Global Load Balancer using Google Cloud
   Private CA.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - security
 platforms:

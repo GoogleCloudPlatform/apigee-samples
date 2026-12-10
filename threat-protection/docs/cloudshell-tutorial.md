@@ -2,9 +2,6 @@
 
 ---
 This sample shows how to implement threat protection using Apigee's [RegularExpressionProtection](https://cloud.google.com/apigee/docs/api-platform/reference/policies/regular-expression-protection) and [JSONThreatProtection](https://cloud.google.com/apigee/docs/api-platform/reference/policies/json-threat-protection-policy) policies, deployed from an Apigee Feature Template using `gcloud`.
-
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -95,7 +92,7 @@ Observe how the API proxy returns `200 OK` along with the echoed request payload
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have implemented threat protection in Apigee.
+You have implemented threat protection in Apigee.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

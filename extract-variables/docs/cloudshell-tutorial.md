@@ -2,9 +2,6 @@
 
 ---
 This sample shows how to extract fields from XML and JSON responses using `ExtractVariables`, `XMLToJSON`, and `AssignMessage`, deployed from an Apigee Feature Template using `gcloud`.
-
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -62,7 +59,7 @@ Use the Apigee Debug tool to trace how the proxy:
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have implemented a proxy that extracts variables from XML and JSON and assigns custom response headers.
+You have implemented a proxy that extracts variables from XML and JSON and assigns custom response headers.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

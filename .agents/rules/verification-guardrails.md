@@ -9,6 +9,8 @@ Run these commands from the repository root:
 
 ```bash
 python3 tools/aft-lint/aft_lint.py --strict <sample-dir>
+python3 tools/catalog/build_catalog.py --check
+python3 tools/catalog/check_docs_quality.py
 ./tools/pipeline-linter/check-readme.sh
 bash -n <sample-dir>/*.sh <sample-dir>/test/*.sh
 ```

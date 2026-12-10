@@ -2,9 +2,6 @@
 
 ---
 This sample demonstrates how to connect to a private Cloud Function (2nd gen) from an Apigee proxy using `GoogleIDToken` authentication, deployed from an Apigee Feature Template with `gcloud`.
-
-Let's get started!
-
 ---
 
 ## Verify that you are logged in
@@ -66,7 +63,7 @@ You should see `200 OK` with `Hello, World!` and an `apiproxy` response header. 
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed an Apigee proxy that authenticates to a private Cloud Function (2nd gen) using distinct service accounts and `GoogleIDToken`.
+You have deployed an Apigee proxy that authenticates to a private Cloud Function (2nd gen) using distinct service accounts and `GoogleIDToken`.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

@@ -160,7 +160,7 @@ curl -X POST \
 EOF_JSON
 ```
 
-Congratulations! You have successfully deployed an open source model to GKE and exposed it using the GKE Inference Gateway!
+The response confirms that the open model is serving requests through GKE Inference Gateway.
 
 ## Apigee as an AI Gateway
 

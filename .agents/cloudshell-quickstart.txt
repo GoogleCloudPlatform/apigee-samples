@@ -2,7 +2,7 @@
 Apigee Samples - Cloud Shell Quickstart
 ================================================================================
 
-Option 1: Run any sample directly (1-command bash, zero Node.js required)
+Option 1: Run any sample directly (1-command bash with gcloud, curl, and jq)
   cd <sample-dir>
   # Edit env.sh with your PROJECT, APIGEE_ENV, and APIGEE_HOST
   source ./env.sh

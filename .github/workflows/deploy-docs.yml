@@ -46,13 +46,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install zero-Node docs dependencies
+      - name: Install Python docs dependencies
         run: pip install --no-cache-dir mkdocs-material pyyaml
 
-      - name: Validate metadata catalog and generated llms.txt indexes
+      - name: Validate metadata catalog and generated indexes
         run: python3 tools/catalog/build_catalog.py --check
 
-      - name: Run zero-Node AFT YAML linter
+      - name: Validate documentation quality and single-source rendering
+        run: python3 tools/catalog/check_docs_quality.py
+
+      - name: Run catalog and linter unit tests
+        run: |
+          python3 -m unittest discover -s tools/catalog -p 'test_*.py'
+          python3 -m unittest discover -s tools/aft-lint -p 'test_*.py'
+
+      - name: Run AFT YAML linter
         run: python3 tools/aft-lint/aft_lint.py --strict .
 
       - name: Build static site with strict link validation

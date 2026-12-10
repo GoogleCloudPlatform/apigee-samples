@@ -2,14 +2,11 @@
 
 ---
 This sample shows how to use Apigee in front of your gRPC backends:
-
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell and that you are in the right GCP project to deploy the gRPC service in Cloud Run.
+Ensure you have an active GCP account selected in the Cloud Shell and that you are in the right GCP project to deploy the gRPC service in Cloud Run.
 
 ```sh
 gcloud auth login
@@ -67,7 +64,7 @@ grpcurl -H \"x-apikey:$CLIENT_ID\" -import-path $PWD/grpc-backend/examples/proto
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully implemented a proxy that supports gRPC with a target gRPC server running in Cloud Run!
+You have implemented a proxy that supports gRPC with a target gRPC server running in Cloud Run!
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

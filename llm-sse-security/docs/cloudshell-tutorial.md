@@ -29,9 +29,6 @@ gcloud model-armor templates create -q --location "$MODEL_ARMOR_REGION" "$TEMPLA
    - [gcloud SDK](https://cloud.google.com/sdk/docs/install)
    - [apigeecli](https://github.com/apigee/apigeecli) (installed automatically if missing; used for KVM, product, developer, and app setup)
    - `curl` and `jq`
-
-Let's get started!
-
 ---
 
 ## Setup environment
@@ -107,7 +104,7 @@ curl --no-buffer --location "https://$APIGEE_HOST/v1/samples/llm-sse-security/v1
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You have deployed an Apigee SSE streaming proxy with Model Armor response screening using Apigee Feature Templates.
+You have deployed an Apigee SSE streaming proxy with Model Armor response screening using Apigee Feature Templates.
 
 You can now go back to the [notebook](../llm_sse_security_v1.ipynb) to test the sample.
 

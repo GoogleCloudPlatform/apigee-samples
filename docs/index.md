@@ -1,3 +1,9 @@
+---
+title: Overview
+hide:
+  - navigation
+---
+
 <!-- cspell:ignore aftlint apihub PostClientFlow -->
 # <img src="img/Apigee-512-color.png" alt="Apigee Logo" width="40" style="vertical-align: middle; margin-right: 10px;" /> Apigee Samples
 
@@ -6,9 +12,9 @@
 Each sample demonstrates a focused API management or AI Gateway capability that you can deploy, trace in the Apigee Debug UI, verify with an automated smoke test, and tear down in minutes.
 
 <div class="apigee-hero-actions">
-  <a class="apigee-btn-primary" href="getting-started/catalog/">Browse Sample Explorer</a>
+  <a class="apigee-btn-primary" href="samples/">Browse Sample Explorer</a>
   <a class="apigee-btn-secondary" href="getting-started/ai-quickstart/">AI-Assisted Quickstart</a>
-  <a class="apigee-btn-secondary" href="lenses/discovery-agentic/">Apigee Agent Skills</a>
+  <a class="apigee-btn-secondary" href="samples/apigee-agent-skills/">Apigee Agent Skills</a>
 </div>
 
 <div class="apigee-stats-grid">
@@ -142,4 +148,4 @@ When you are finished experimenting, run `./clean-up-spike-arrest.sh` to remove 
 
 ## Apigee X and Apigee Hybrid Compatibility
 
-Most proxy samples run identically on **Apigee X** and **Apigee Hybrid**. Each sample's `README.md` and the [Sample Explorer](getting-started/catalog.md) call out whenever a capability is specific to Apigee X or requires a minimum Apigee Hybrid runtime version.
+Most proxy samples run identically on **Apigee X** and **Apigee Hybrid**. Each sample page and the [Sample Explorer](samples/index.md) call out whenever a capability is specific to Apigee X or requires a minimum Apigee Hybrid runtime version.

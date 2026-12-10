@@ -13,12 +13,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Zero-Node catalog builder for GoogleCloudPlatform/apigee-samples.
+"""Catalog builder for GoogleCloudPlatform/apigee-samples.
 
 Validates every sample metadata.yaml and generates:
-  - docs/assets/catalog.json (drives the vanilla-JS Sample Explorer)
-  - docs/llms.txt, docs/llms-full.txt, and per-lens docs/llms-<lens>.txt
-  - Generated sample tables inside docs/lenses/*.md markers
+  - docs/assets/catalog.json (drives the Sample Explorer and MkDocs sample hook)
+  - docs/llms.txt and docs/llms-full.txt (silent site-root agent indexes)
+  - Track sample-count CTA blocks inside docs/lenses/*.md markers
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ except ImportError:
 
 
 VALID_STATUS = frozenset({"active", "deprecated"})
-VALID_SCOPE = frozenset({"functional-reference", "advanced-solution", "plugin", "skills"})
+VALID_SCOPE = frozenset({"functional-reference", "multi-service", "plugin", "skills"})
 VALID_FORMATS = frozenset({
     "aft-yaml",
     "xml-proxy",
@@ -163,6 +163,15 @@ def load_and_validate_catalog(repo_root: Path) -> tuple[list[dict[str, Any]], li
         if not script_path.is_file():
           errors.append(f"{rel_dir}/metadata.yaml: {script_field} '{val}' does not exist")
 
+    tutorial_path = None
+    default_tut = sample_dir / "docs" / "cloudshell-tutorial.md"
+    if default_tut.is_file():
+      tutorial_path = default_tut.relative_to(repo_root).as_posix()
+    else:
+      alt_tuts = sorted((sample_dir / "docs").glob("cloudshell-tutorial*.md")) if (sample_dir / "docs").is_dir() else []
+      if alt_tuts:
+        tutorial_path = alt_tuts[0].relative_to(repo_root).as_posix()
+
     item = {
         "id": sample_id,
         "path": rel_dir,
@@ -185,6 +194,8 @@ def load_and_validate_catalog(repo_root: Path) -> tuple[list[dict[str, Any]], li
         "cleanup_script": data.get("cleanup_script") or None,
         "smoke_test": data.get("smoke_test") or None,
         "video_url": data.get("video_url") or None,
+        "cloudshell_tutorial": tutorial_path,
+        "portal_url": f"samples/{sample_id}/",
         "github_url": f"{GITHUB_BLOB_BASE}/{rel_dir}",
     }
     items.append(item)
@@ -292,11 +303,26 @@ def render_lens_markdown_table(lens_id: str, items: list[dict[str, Any]]) -> str
   for i in active:
     plat = _format_platform_badge(i)
     summary = i["summary"].replace("|", "\\|")
-    scope_tag = " *(Advanced solution)*" if i["scope"] == "advanced-solution" else ""
     lines.append(
-        f"| [`{i['id']}`]({i['github_url']}) | `{i['format']}` | {plat} | {summary}{scope_tag} |"
+        f"| [`{i['id']}`](../samples/{i['id']}.md) | `{i['format']}` | {plat} | {summary} |"
     )
   return "\n".join(lines)
+
+
+def render_lens_cta(lens_id: str, items: list[dict[str, Any]]) -> str:
+  active = [i for i in items if i["status"] == "active" and lens_id in i["lenses"]]
+  title = LENS_META.get(lens_id, (lens_id, ""))[0]
+  count = len(active)
+  label = "sample" if count == 1 else "samples"
+  return (
+      '<div class="apigee-track-cta">\n'
+      f"  <div>\n"
+      f"    <strong>Explore all {count} {title} {label}</strong>\n"
+      f"    <p>Filter by policy name, authoring format, or Apigee X and Apigee Hybrid support in the Sample Explorer.</p>\n"
+      f"  </div>\n"
+      f'  <a class="apigee-btn-primary" href="../../samples/?track={lens_id}">Open {title} in Sample Explorer</a>\n'
+      "</div>"
+  )
 
 
 def _write_or_check(path: Path, content: str, check_only: bool, stale: list[str], repo_root: Path) -> None:
@@ -316,17 +342,29 @@ def sync_lens_markdown_pages(
   lenses_dir = repo_root / "docs" / "lenses"
   if not lenses_dir.is_dir():
     return
-  pattern = re.compile(
+  table_pattern = re.compile(
       r"(<!-- BEGIN GENERATED CATALOG: ([a-z0-9-]+) -->\n).*?(<!-- END GENERATED CATALOG: \2 -->)",
+      re.DOTALL,
+  )
+  cta_pattern = re.compile(
+      r"(<!-- BEGIN TRACK CTA: ([a-z0-9-]+) -->\n).*?(<!-- END TRACK CTA: \2 -->)",
       re.DOTALL,
   )
   for md_file in sorted(lenses_dir.glob("*.md")):
     orig = md_file.read_text(encoding="utf-8")
-    def _repl(match: re.Match[str]) -> str:
+
+    def _repl_table(match: re.Match[str]) -> str:
       lens_id = match.group(2)
       table = render_lens_markdown_table(lens_id, items)
       return f"{match.group(1)}{table}\n{match.group(3)}"
-    updated = pattern.sub(_repl, orig)
+
+    def _repl_cta(match: re.Match[str]) -> str:
+      lens_id = match.group(2)
+      cta = render_lens_cta(lens_id, items)
+      return f"{match.group(1)}{cta}\n{match.group(3)}"
+
+    updated = table_pattern.sub(_repl_table, orig)
+    updated = cta_pattern.sub(_repl_cta, updated)
     if updated != orig:
       rel = md_file.relative_to(repo_root).as_posix()
       if check_only:

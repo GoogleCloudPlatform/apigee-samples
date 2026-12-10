@@ -6,7 +6,7 @@ Total active samples: 52
 - Path: `adk-auto-insurance-agent`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent
 - Lenses: discovery-agentic
-- Format: xml-proxy | Scope: advanced-solution
+- Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI.)
 - Summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
 - Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
@@ -26,13 +26,13 @@ Total active samples: 52
 - Smoke test: `test/smoke.sh`
 - Cleanup script: `clean-up-advanced-api-security.sh`
 
-## apigee-agent-skills (Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter))
+## apigee-agent-skills (Apigee Agent Skills Pack (7 Portable Skills + Python Linter))
 - Path: `apigee-agent-skills`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills
 - Lenses: discovery-agentic, dev-experience, security, performance-ai
 - Format: agent-skills | Scope: skills
 - Platform: Apigee X & Hybrid (Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories).)
-- Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
+- Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and automated proxy review with aft_lint.py).
 - Policies: n/a
 - Deploy script: `See README.md`
 - Smoke test: `validate-skills.sh`
@@ -248,7 +248,7 @@ Total active samples: 52
 - Lenses: dev-experience, getting-started
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
-- Summary: Zero-Node CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with gcloud and Cloud Build.
+- Summary: Cloud Build CI/CD pipeline importing and deploying an Apigee Feature Template (YAML) proxy with gcloud apigee.
 - Policies: AssignMessage
 - Deploy script: `deploy-apigee-proxy-yaml.sh`
 - Smoke test: `test/smoke.sh`
@@ -270,7 +270,7 @@ Total active samples: 52
 - Path: `exposing-to-internet`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet
 - Lenses: operations-analytics
-- Format: networking | Scope: advanced-solution
+- Format: networking | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (provisions GCP PSC NEG and External HTTPS Load Balancer).)
 - Summary: Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X.
 - Policies: n/a
@@ -282,7 +282,7 @@ Total active samples: 52
 - Path: `extension-processor-grpc`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc
 - Lenses: operations-analytics, performance-ai
-- Format: xml-proxy | Scope: advanced-solution
+- Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (uses Cloud Load Balancing Service Extensions).)
 - Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
 - Policies: AssignMessage, VerifyAPIKey
@@ -294,7 +294,7 @@ Total active samples: 52
 - Path: `extension-processor-http`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http
 - Lenses: operations-analytics, performance-ai
-- Format: xml-proxy | Scope: advanced-solution
+- Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (uses Cloud Load Balancing Service Extensions).)
 - Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
 - Policies: VerifyAPIKey
@@ -344,7 +344,7 @@ Total active samples: 52
 - Lenses: dev-experience
 - Format: java-callout | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
-- Summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and zero-Node smoke tests.
+- Summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and bash smoke tests.
 - Policies: JavaCallout
 - Deploy script: `deploy-java-callout.sh`
 - Smoke test: `test/smoke.sh`
@@ -390,7 +390,7 @@ Total active samples: 52
 - Path: `llm-inference-gateway`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway
 - Lenses: performance-ai, security
-- Format: xml-proxy | Scope: advanced-solution
+- Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster).)
 - Summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
 - Policies: ExtractVariables, Quota, VerifyAPIKey
@@ -534,7 +534,7 @@ Total active samples: 52
 - Path: `mtls-northbound`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-northbound
 - Lenses: security
-- Format: xml-proxy | Scope: advanced-solution
+- Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (configures GCP Global Load Balancer and Private CA TrustConfig).)
 - Summary: Configures client certificate mutual TLS (mTLS) at the Global Load Balancer using Google Cloud Private CA.
 - Policies: AssignMessage, RaiseFault
@@ -546,7 +546,7 @@ Total active samples: 52
 - Path: `mtls-southbound`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mtls-southbound
 - Lenses: security
-- Format: xml-proxy | Scope: advanced-solution
+- Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Secures Apigee-to-backend connections with mutual TLS using Apigee Keystores, Truststores, and references.
 - Policies: n/a

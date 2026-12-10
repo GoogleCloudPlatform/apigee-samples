@@ -16,7 +16,7 @@ id: llm-inference-gateway
 title: Apigee with GKE Inference Gateway
 summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - performance-ai
   - security

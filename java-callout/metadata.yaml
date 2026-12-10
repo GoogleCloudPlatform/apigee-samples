@@ -14,8 +14,8 @@
 
 id: java-callout
 title: Java Callout Policy
-summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and zero-Node
-  smoke tests.
+summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and
+  bash smoke tests.
 status: active
 scope: functional-reference
 lenses:

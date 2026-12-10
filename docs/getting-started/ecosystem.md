@@ -5,7 +5,7 @@
 
 ## Choosing the Right Tool for Each Layer
 
-| Layer | Recommended Default | Specialized & Multi-Gateway Options |
+| Layer | Recommended Default | Alternatives & Specialized Tooling |
 | :--- | :--- | :--- |
 | **Landing zone & runtime infra** | Terraform (`cloud-foundation-fabric`) for GCP networking and Apigee X; Helm and the Apigee Operator for Apigee Hybrid clusters | `apigeecli` for quick sandbox and developer environments |
 | **API & AI proxy authoring** | Apigee Feature Templates (AFT YAML) with `gcloud apigee apis import --from-template` and `deploy` | `apigee-go-gen` for OpenAPI-driven proxy generation; XML bundles with Maven for Java callouts and Shared Flows |

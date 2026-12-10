@@ -16,9 +16,9 @@ This sample shows how **[Apigee API hub](https://cloud.google.com/apigee/docs/ap
   - roles/apihub.editor - needed to manage Apigee API hub data
 - An [Apigee Integrated Developer Portal](https://cloud.google.com/apigee/docs/api-platform/publish/portal/build-integrated-portal) provisioned and visible in the [Apigee Portals Console](https://console.cloud.google.com/apigee/portals) (create one via **Publish > Portals > +Portal** if you do not have one yet).
 
-## (QuickStart) Setup using CloudShell
+## Quickstart with Cloud Shell
 
-Use the following GCP CloudShell tutorial, and follow the instructions in Cloud Shell. Alternatively, follow the instructions below.
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=apihub-portal-publish/docs/cloudshell-tutorial.md)
 
@@ -68,4 +68,4 @@ Clean up all of the resources.
 ./cleanup-solution.sh
 ```
 
-Congrats, you registered an unmanaged API to Apigee API hub, created a managed proxy and developer portal documentation for the API thereby making it managed, and then updated Apigee API hub with the new deployment and documentation information.
+This completes the lifecycle of onboarding an unmanaged API into Apigee API hub, deploying a managed Apigee proxy with integrated developer portal documentation, and updating the API hub catalog with the managed deployment.

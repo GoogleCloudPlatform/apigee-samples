@@ -520,7 +520,100 @@ html {
   border-top: 1px solid var(--apigee-border-subtle);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.85rem;
   font-size: 0.78rem;
   font-weight: 500;
+}
+
+.apigee-card-primary-link {
+  font-weight: 600;
+}
+
+.apigee-card-muted-link {
+  color: var(--apigee-fg-muted) !important;
+  font-size: 0.74rem;
+}
+
+.apigee-card-muted-link:hover {
+  color: var(--apigee-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   TRACK GUIDE CTA & RENDERED IN-PORTAL SAMPLE HEADER
+   -------------------------------------------------------------------------- */
+.apigee-track-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.5rem 0 0.5rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--apigee-border);
+  background: linear-gradient(180deg, var(--apigee-surface) 0%, var(--apigee-surface-subtle) 100%);
+}
+
+.apigee-track-cta strong {
+  display: block;
+  font-family: "Google Sans", var(--md-text-font);
+  font-size: 0.96rem;
+  font-weight: 500;
+}
+
+.apigee-track-cta p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-sample-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0.85rem 0 1.4rem;
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--apigee-border);
+  background: linear-gradient(180deg, var(--apigee-surface) 0%, var(--apigee-surface-subtle) 100%);
+}
+
+.apigee-sample-header-note {
+  margin: 0 !important;
+  font-size: 0.8rem;
+  color: var(--apigee-fg-muted);
+}
+
+.apigee-sample-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--apigee-border-subtle);
+}
+
+.apigee-sample-header .apigee-btn-primary,
+.apigee-sample-header .apigee-btn-secondary {
+  padding: 0.42rem 0.88rem;
+  font-size: 0.76rem;
+}
+
+.apigee-track-pill {
+  display: inline-block;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 500;
+  border: 1px solid var(--apigee-border);
+  background: var(--apigee-surface);
+  color: var(--apigee-fg-muted) !important;
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.apigee-track-pill:hover {
+  border-color: var(--apigee-accent);
+  color: var(--apigee-accent) !important;
 }

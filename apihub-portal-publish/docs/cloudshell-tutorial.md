@@ -1,9 +1,6 @@
 # Apigee API hub Portal Publishing Sample
 
 This sample shows how unmanaged APIs can be registered to Apigee API hub, turned into managed APIs in Apigee, and then published to an Apigee portal.
-
-Let's get started!
-
 ---
 
 ## Prepare project dependencies
@@ -62,8 +59,7 @@ This step will deploy an Apigee proxy to make the API managed, and add it as an 
 
 <walkthrough-web-preview-icon></walkthrough-web-preview-icon> Open the [Apigee API hub Console](https://console.cloud.google.com/apigee/api-hub/apis) to see the updated API, version, and the new managed deployment and spec, this time in **Apigee**. Notice how the new Apigee deployment links to the Apigee portal with testable documentation and user registration, and connected to an [Apigee product](https://cloud.google.com/apigee/docs/api-platform/publish/what-api-product) for access & user management.
 
-## Congratulations
-
+## Summary
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
 You're all set!

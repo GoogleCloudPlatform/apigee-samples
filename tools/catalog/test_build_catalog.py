@@ -24,6 +24,7 @@ import unittest
 from pathlib import Path
 
 import build_catalog
+import mkdocs_samples_hook
 
 
 def _write(base: Path, rel: str, content: str) -> Path:
@@ -38,7 +39,18 @@ class BuildCatalogTest(unittest.TestCase):
   def test_build_and_check_roundtrip(self) -> None:
     with tempfile.TemporaryDirectory() as tmp:
       root = Path(tmp)
-      _write(root, "demo-a/README.md", "# Demo A\n")
+      _write(root, "demo-a/docs/cloudshell-tutorial.md", "# Demo A Tutorial\n")
+      _write(root, "demo-a/images/arch.png", "PNGDATA")
+      _write(
+          root,
+          "demo-a/README.md",
+          """
+          # Demo A
+
+          ![Arch](./images/arch.png)
+          See [deploy.sh](./deploy.sh) and [Demo Old](../demo-old/README.md).
+          """,
+      )
       _write(root, "demo-a/deploy.sh", "#!/bin/bash\n")
       _write(root, "demo-a/clean-up.sh", "#!/bin/bash\n")
       _write(root, "demo-a/test/smoke.sh", "#!/bin/bash\n")
@@ -91,8 +103,8 @@ class BuildCatalogTest(unittest.TestCase):
           """
           # Security
 
-          <!-- BEGIN GENERATED CATALOG: security -->
-          <!-- END GENERATED CATALOG: security -->
+          <!-- BEGIN TRACK CTA: security -->
+          <!-- END TRACK CTA: security -->
           """,
       )
 
@@ -102,14 +114,26 @@ class BuildCatalogTest(unittest.TestCase):
       cat = json.loads((root / "docs/assets/catalog.json").read_text(encoding="utf-8"))
       self.assertEqual(cat["active_samples"], 1)
       self.assertEqual(cat["deprecated_samples"], 1)
+      self.assertEqual(cat["samples"][0]["cloudshell_tutorial"], "demo-a/docs/cloudshell-tutorial.md")
 
       llms = (root / "docs/llms.txt").read_text(encoding="utf-8")
       self.assertIn("demo-a", llms)
       self.assertIn("demo-old -> use demo-a", llms)
 
       sec_md = (root / "docs/lenses/security.md").read_text(encoding="utf-8")
-      self.assertIn("demo-a", sec_md)
-      self.assertNotIn("demo-old", sec_md)
+      self.assertIn("Explore all 1 Security sample", sec_md)
+      self.assertIn("../../samples/?track=security", sec_md)
+
+      # Verify mkdocs_samples_hook renders relative images, source files, and sibling links cleanly.
+      path_to_id = {(root / s["path"]).resolve(): s["id"] for s in cat["samples"]}
+      assets: dict[str, Path] = {}
+      rendered = mkdocs_samples_hook.render_sample_page(
+          cat["samples"][0], cat["lenses"], root, path_to_id, assets
+      )
+      self.assertIn("_assets/demo-a/demo-a/images/arch.png", rendered)
+      self.assertIn("https://github.com/GoogleCloudPlatform/apigee-samples/blob/main/demo-a/deploy.sh", rendered)
+      self.assertIn("demo-old.md", rendered)
+      self.assertIn("samples/_assets/demo-a/demo-a/images/arch.png", assets)
 
   def test_catches_missing_script_and_bad_superseded_by(self) -> None:
     with tempfile.TemporaryDirectory() as tmp:

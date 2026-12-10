@@ -4,7 +4,7 @@ This sample demonstrates how to use the [Apigee Maven deploy plugin](https://git
 
 ## Screencast
 
-[![Alt text](https://img.youtube.com/vi/vRo8v79yGJU/0.jpg)](https://www.youtube.com/watch?v=vRo8v79yGJU)
+[![Deploy Shared Flow via Maven and Cloud Build video walkthrough](https://img.youtube.com/vi/vRo8v79yGJU/0.jpg)](https://www.youtube.com/watch?v=vRo8v79yGJU)
 
 ## Prerequisites
 
@@ -18,10 +18,8 @@ This sample demonstrates how to use the [Apigee Maven deploy plugin](https://git
     * jq
     * npm
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=deploy-apigee-sharedflow/docs/cloudshell-tutorial-maven.md)
 
 ## Setup instructions

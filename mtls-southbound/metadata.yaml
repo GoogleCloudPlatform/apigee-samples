@@ -17,7 +17,7 @@ title: Southbound mTLS to Backend Services
 summary: Secures Apigee-to-backend connections with mutual TLS using Apigee Keystores, Truststores, and
   references.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - security
 platforms:

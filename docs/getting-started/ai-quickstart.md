@@ -68,13 +68,13 @@ The repository includes `AGENTS.md`, `GEMINI.md`, and `.agents/` workflows so su
 
 ## 3. Install Portable Apigee Agent Skills in Your Own Projects
 
-If you want your coding assistant to apply Apigee best practices inside **your own application repositories** (outside `apigee-samples`), install the standalone [`apigee-agent-skills`](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills) pack. It bundles 7 portable `agentskills.io` skills covering AFT YAML authoring, deployment, security hardening, performance tuning, AI Gateway and MCP policies, API hub integration, and automated proxy review.
+If you want your coding assistant to apply Apigee best practices inside **your own application repositories** (outside `apigee-samples`), install the standalone [`apigee-agent-skills`](../samples/apigee-agent-skills.md) pack. It bundles 7 portable `agentskills.io` skills covering AFT YAML authoring, deployment, security hardening, performance tuning, AI Gateway and MCP policies, API hub integration, and automated proxy review.
 
 ## 4. Recommended Workflow for Custom Proxies
 
 When using an AI assistant to build a bespoke proxy from samples in this repository:
 
-1. **Pick reference samples:** Use the [Sample Explorer](catalog.md) to identify 2 to 3 samples matching the capabilities you need (for example, `oauth-client-credentials` + `llm-proxy-mode-and-prompt-limits` + `cloud-logging`).
+1. **Pick reference samples:** Use the [Sample Explorer](../samples/index.md) to identify 2 to 3 samples matching the capabilities you need (for example, [`oauth-client-credentials`](../samples/oauth-client-credentials.md), [`llm-proxy-mode-and-prompt-limits`](../samples/llm-proxy-mode-and-prompt-limits.md), and [`cloud-logging`](../samples/cloud-logging.md)).
 2. **Place policies at the right boundary:** Put organization-wide guardrails in **Shared Flows + Flow Hooks**, and proxy-specific flows in **AFT YAML templates** (invoking Shared Flows via `FlowCallout` where needed).
 3. **Validate locally before deploying:** Run `python3 tools/aft-lint/aft_lint.py --strict <proxy-dir>` (add `--skip-ex001` in repositories with custom basePath conventions).
 4. **Verify live and trace:** Deploy to a development environment, test both positive and negative paths with `curl` and `jq`, inspect the Apigee Debug session, and clean up temporary test resources.

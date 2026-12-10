@@ -11,7 +11,7 @@ Browse the filterable catalog, quickstarts, and practitioner guides on the **[Ap
 
 | Practitioner Track | Focus Areas | Guide |
 | :--- | :--- | :--- |
-| **Getting Started** | Interactive Sample Explorer, AI-Assisted Quickstart, companion repos | [Overview](docs/index.md) |
+| **Getting Started** | Interactive Sample Explorer, AI-Assisted Quickstart, companion repos | [Overview](docs/index.md) · [Sample Explorer](docs/samples/index.md) |
 | **Security** | OAuth 2.0, JWT, external IdP, CORS, DLP, threat protection, Model Armor, mTLS, Advanced API Security | [Security](docs/lenses/security.md) |
 | **Performance & AI** | LLM proxy mode, prompt token limits, token quotas, semantic cache, routing, circuit breaking, SSE, caching | [Performance & AI](docs/lenses/performance-ai.md) |
 | **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT, offline linting | [Developer Experience](docs/lenses/dev-experience.md) |

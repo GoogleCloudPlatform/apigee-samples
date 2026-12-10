@@ -11,11 +11,12 @@ This repository provides clean, live-verified **5-minute functional references**
 
 ## Always-on rules
 
-Read and enforce all three rule files before modifying any sample:
+Read and enforce all four rule files before modifying any sample or documentation:
 
 1. [Repository Guardrails](.agents/rules/repo-guardrails.md) (zero Node.js test dependencies, self-contained samples, Apache 2.0 headers, executable script modes, approval gates)
 2. [Apigee Proxy Guardrails](.agents/rules/apigee-proxy-guardrails.md) (AFT YAML + `gcloud` defaults, Shared Flows vs. AFT boundary, 5-rung custom code ladder, runtime security and performance baselines)
 3. [Verification Guardrails](.agents/rules/verification-guardrails.md) (`aft_lint.py`, zero-dependency `test/smoke.sh`, clean-slate live verification, sanitization checks)
+4. [Documentation Guardrails](.agents/rules/docs-guardrails.md) (customer-first Google Cloud tone, single-source sample rendering, 4-tab portal architecture, preserved YouTube links, Cloud Shell tutorial hygiene)
 
 ## Available maintainer skills
 
@@ -34,8 +35,9 @@ Active sample metadata is indexed in `docs/assets/catalog.json` and `docs/llms.t
 # 1. Lint AFT YAML templates and features
 python3 tools/aft-lint/aft_lint.py --strict .
 
-# 2. Verify metadata catalog and generated indexes are up to date
+# 2. Verify metadata catalog, generated indexes, and documentation quality rules
 python3 tools/catalog/build_catalog.py --check
+python3 tools/catalog/check_docs_quality.py
 
 # 3. Run unit tests
 python3 -m unittest discover -s tools/aft-lint -p 'test_*.py'

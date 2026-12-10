@@ -2,20 +2,17 @@
 
 ---
 This sample shows how to expose an Apigee instance to the internet using an [external HTTP(S) load balancer](https://cloud.google.com/load-balancing/docs/https) and [Private Service Connect](https://cloud.google.com/apigee/docs/api-platform/system-administration/northbound-networking-psc).
-
-Let's get started!
-
 ---
 
 ## Setup environment
 
-Ensure you have an active GCP account selected in the Cloud shell
+Ensure you have an active GCP account selected in the Cloud Shell
 
 ```sh
 gcloud auth login
 ```
 
-Navigate to the `exposing-to-internet` directory in the Cloud shell.
+Navigate to the `exposing-to-internet` directory in the Cloud Shell.
 
 ```sh
 cd exposing-to-internet
@@ -25,7 +22,7 @@ Edit the provided sample `env.sh` file, and set the environment variables there.
 
 Click <walkthrough-editor-open-file filePath="exposing-to-internet/env.sh">here</walkthrough-editor-open-file> to open the file in the editor
 
-Then, source the `env.sh` file in the Cloud shell.
+Then, source the `env.sh` file in the Cloud Shell.
 
 ```sh
 source ./env.sh
@@ -59,7 +56,7 @@ You should see an HTTP 200 status returned along with the response body "`Apigee
 
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
-Congratulations! You've successfully made your Apigee instance available from the internet.
+You have made your Apigee instance available from the internet.
 
 <walkthrough-inline-feedback></walkthrough-inline-feedback>
 

@@ -57,10 +57,8 @@ Client Request → Apigee Proxy → Primary Backend → Response to Client
    - jq
    - [apigeecli](https://github.com/apigee/apigeecli)
 
-## (QuickStart) Setup using CloudShell
-
-Use the following GCP CloudShell tutorial, and follow the instructions.
-
+## Quickstart with Cloud Shell
+Launch the interactive Cloud Shell tutorial to walk through this sample step by step:
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=traffic-mirroring-sharedflow/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions

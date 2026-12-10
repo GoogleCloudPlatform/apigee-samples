@@ -16,7 +16,7 @@ id: extension-processor-http
 title: Service Extensions Callout Processor (HTTP)
 summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
 status: active
-scope: advanced-solution
+scope: multi-service
 lenses:
   - operations-analytics
   - performance-ai

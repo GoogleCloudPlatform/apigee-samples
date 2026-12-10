@@ -48,7 +48,7 @@ theme:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
-    - navigation.expand
+    - navigation.indexes
     - navigation.path
     - navigation.top
     - navigation.tracking
@@ -58,6 +58,9 @@ theme:
     - content.code.copy
     - content.code.annotate
     - content.tabs.link
+
+hooks:
+  - tools/catalog/mkdocs_samples_hook.py
 
 extra_css:
   - stylesheets/extra.css
@@ -93,13 +96,15 @@ markdown_extensions:
       custom_checkbox: true
 
 nav:
-  - Getting Started:
-      - Overview: index.md
-      - Sample Explorer: getting-started/catalog.md
+  - Overview: index.md
+  - Samples:
+      - samples/index.md
+  - Guides:
+      - Security: lenses/security.md
+      - Performance & AI: lenses/performance-ai.md
+      - Developer Experience: lenses/dev-experience.md
+      - Discovery & Agentic: lenses/discovery-agentic.md
+      - Operations & Analytics: lenses/operations-analytics.md
+  - Quickstart & Tooling:
       - AI-Assisted Quickstart: getting-started/ai-quickstart.md
       - Ecosystem & Companion Repos: getting-started/ecosystem.md
-  - Security: lenses/security.md
-  - Performance & AI: lenses/performance-ai.md
-  - Developer Experience: lenses/dev-experience.md
-  - Discovery & Agentic: lenses/discovery-agentic.md
-  - Operations & Analytics: lenses/operations-analytics.md

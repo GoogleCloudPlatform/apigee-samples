@@ -22,8 +22,7 @@ For the legacy Maven-based pipeline, see [deploy-apigee-proxy](../deploy-apigee-
    * [Google Cloud CLI (`gcloud`)](https://cloud.google.com/sdk/docs/install)
    * `curl`
 
-## (QuickStart) Setup using Cloud Shell
-
+## Quickstart with Cloud Shell
 [![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://ssh.cloud.google.com/cloudshell/open?cloudshell_git_repo=https://github.com/GoogleCloudPlatform/apigee-samples&cloudshell_git_branch=main&cloudshell_workspace=.&cloudshell_tutorial=deploy-apigee-proxy-yaml/docs/cloudshell-tutorial.md)
 
 ## Setup Instructions
