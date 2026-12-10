@@ -15,25 +15,6 @@ Whether you are hardening enterprise APIs, managing LLM token budgets and safety
   <a class="apigee-btn-secondary" href="getting-started/ai-quickstart/">AI-Assisted Quickstart</a>
 </div>
 
-<div class="apigee-stats-grid">
-  <div class="apigee-stat-card">
-    <div class="apigee-stat-value">53</div>
-    <div class="apigee-stat-label">Ready-to-run samples</div>
-  </div>
-  <div class="apigee-stat-card">
-    <div class="apigee-stat-value">34</div>
-    <div class="apigee-stat-label">AFT YAML templates</div>
-  </div>
-  <div class="apigee-stat-card">
-    <div class="apigee-stat-value">7</div>
-    <div class="apigee-stat-label">Portable Agent Skills</div>
-  </div>
-  <div class="apigee-stat-card">
-    <div class="apigee-stat-value">5</div>
-    <div class="apigee-stat-label">Practitioner guides</div>
-  </div>
-</div>
-
 ---
 
 ## Explore by Focus Area

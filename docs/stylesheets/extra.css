@@ -287,35 +287,6 @@ html {
   transform: translateY(-1px);
 }
 
-/* KPI Ribbon */
-.apigee-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  margin: 1rem 0 1.5rem;
-}
-
-.apigee-stat-card {
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  border: 1px solid var(--apigee-border);
-  background: linear-gradient(180deg, var(--apigee-surface) 0%, var(--apigee-surface-subtle) 100%);
-}
-
-.apigee-stat-value {
-  font-family: "Google Sans", var(--md-text-font);
-  font-size: 1.45rem;
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--apigee-accent);
-}
-
-.apigee-stat-label {
-  margin-top: 0.2rem;
-  font-size: 0.74rem;
-  color: var(--apigee-fg-muted);
-}
-
 /* --------------------------------------------------------------------------
    INTERACTIVE SAMPLE EXPLORER
    -------------------------------------------------------------------------- */
