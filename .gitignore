@@ -16,3 +16,7 @@
 *.jar
 **/env1.sh
 **/.env
+**/__pycache__/
+*.pyc
+.venv/
+site/
