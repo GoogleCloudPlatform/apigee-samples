@@ -26,13 +26,13 @@
 
     [GoogleCloudPlatform/cloud-foundation-fabric](https://github.com/GoogleCloudPlatform/cloud-foundation-fabric)
 
--   **End-to-End AI Gateway Reference**
+-   **AI Gateway Docs & Feature Templates**
 
     ---
 
-    Comprehensive multi-layer AI Gateway reference covering persona-based AI Products, protocol transcoding, token budgets, Model Armor, and Looker Studio telemetry.
+    Official Apigee AI Gateway documentation for LLM and MCP policies, plus the official Apigee Feature Templates starter repository.
 
-    [ra2085/ai-gw-sample](https://github.com/ra2085/ai-gw-sample)
+    [Apigee AI Capabilities Docs](https://cloud.google.com/apigee/docs/api-platform/get-started/ai-capabilities) · [gcp-samples/apigee-template-repository](https://github.com/gcp-samples/apigee-template-repository)
 
 -   **Apigee Hybrid Cluster & Helm Operations**
 
