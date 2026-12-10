@@ -72,7 +72,7 @@ Source `env.sh`:
 source ./env.sh
 ```
 
-3. Deploy the Apigee API proxy and run the smoke tests:
+3. Deploy the Apigee API proxy and run the tests:
 
 ```bash
 ./deploy.sh
@@ -80,7 +80,7 @@ source ./env.sh
 
 ## Example Requests
 
-You can re-run the automated smoke tests at any time:
+You can re-run the tests at any time:
 
 ```bash
 ./test/smoke.sh

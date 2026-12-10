@@ -58,7 +58,7 @@ Export the `APIKEY` printed by the script.
 
 ## Verification
 
-Run the CLI smoke tests:
+Run the CLI tests:
 
 ```bash
 ./test/smoke.sh

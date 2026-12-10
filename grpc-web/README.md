@@ -81,7 +81,7 @@ Now that the Cloud Run service is deployed, let's build the Apigee proxy
 
 This will compile and build the Java [callout](../grpc-web/callout) to create a jar file which gets copied over to the proxy resources. The proxy will then be deployed to Apigee.
 
-Execute the smoke test or the cURL commands prompted by the script:
+Execute the test or the cURL commands prompted by the script:
 
 ```bash
 ./test/smoke.sh

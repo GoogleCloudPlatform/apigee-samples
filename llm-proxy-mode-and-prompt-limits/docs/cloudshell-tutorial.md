@@ -49,7 +49,7 @@ source ./env.sh
 
 ## Deploy and verify
 
-Import and deploy `llm-proxy-mode-and-prompt-limits`, create the LLM API Product, developer, and app, and execute the smoke tests:
+Import and deploy `llm-proxy-mode-and-prompt-limits`, create the LLM API Product, developer, and app, and execute the tests:
 
 ```sh
 ./deploy-llm-proxy-mode.sh
@@ -60,7 +60,7 @@ Inspect the proxy template and feature configuration directly:
 - <walkthrough-editor-open-file filePath="llm-proxy-mode-and-prompt-limits/template.yaml">template.yaml</walkthrough-editor-open-file>
 - <walkthrough-editor-open-file filePath="llm-proxy-mode-and-prompt-limits/features/llm-proxy-mode.yaml">features/llm-proxy-mode.yaml</walkthrough-editor-open-file>
 
-The smoke test suite confirms OpenAI-formatted `401` and `429` error envelopes, prompt burst rejection via `PromptTokenLimit`, and per-user counter isolation via `LLMTokenQuota`.
+The test suite confirms OpenAI-formatted `401` and `429` error envelopes, prompt burst rejection via `PromptTokenLimit`, and per-user counter isolation via `LLMTokenQuota`.
 
 ---
 

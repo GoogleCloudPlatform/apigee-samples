@@ -29,7 +29,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Run `./deploy-authorize-idp-access-tokens.sh` to import and deploy the Apigee Feature Template proxies via `gcloud`, provision the API Product, Developer, Developer App, environment property sets, and encrypted mock signing KVM, and run the end-to-end OIDC smoke test:
+Run `./deploy-authorize-idp-access-tokens.sh` to import and deploy the Apigee Feature Template proxies via `gcloud`, provision the API Product, Developer, Developer App, environment property sets, and encrypted mock signing KVM, and run the end-to-end OIDC test:
 
 ```sh
 ./deploy-authorize-idp-access-tokens.sh

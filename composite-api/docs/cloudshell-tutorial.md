@@ -33,7 +33,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, import and deploy the `composite-api` proxy and run the automated smoke tests:
+Next, import and deploy the `composite-api` proxy and run the tests:
 
 ```sh
 ./deploy-composite-api.sh

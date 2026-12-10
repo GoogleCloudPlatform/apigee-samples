@@ -65,7 +65,7 @@ Launch the interactive Cloud Shell tutorial to walk through this sample step by 
 
 ## Test the API
 
-Run the automated smoke test:
+Run the test:
 
 ```bash
 ./test/smoke.sh

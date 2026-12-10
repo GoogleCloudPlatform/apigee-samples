@@ -35,7 +35,7 @@ source ./env.sh
 
 ## Deploy the Cloud Function and Apigee Proxy
 
-You can deploy both service accounts, the private `nodejs22` Cloud Function, the IAM invoker binding, and the `cloud-function-http-trigger` Apigee proxy (plus smoke tests) with a single command:
+You can deploy both service accounts, the private `nodejs22` Cloud Function, the IAM invoker binding, and the `cloud-function-http-trigger` Apigee proxy (plus tests) with a single command:
 
 ```sh
 ./deploy-cloud-functions.sh

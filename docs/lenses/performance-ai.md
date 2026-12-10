@@ -25,7 +25,7 @@ Decision guide and runtime guidelines for low-latency caching, traffic smoothing
 <div class="apigee-track-cta">
   <div>
     <strong>Explore all 21 Performance and AI samples</strong>
-    <p>Filter by policy name, authoring format, or Apigee X and Apigee Hybrid support in the Sample Explorer.</p>
+    <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=performance-ai">Open Performance and AI in Sample Explorer</a>
 </div>

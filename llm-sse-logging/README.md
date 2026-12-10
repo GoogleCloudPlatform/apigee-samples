@@ -11,7 +11,7 @@ SSE streaming reduces latency so clients receive response data as it is generate
 - `template.yaml`: Proxy template defining base path `/v1/samples/llm-sse-logging` and Vertex AI target authentication using `GoogleAccessToken`
 - `features/llm-sse-logging.yaml`: Feature definition containing region validation (`RF-InvalidRegion`), prompt extraction (`AM-ExtractRequestPrompt`), `EventFlow` SSE chunk parsing (`JS-Parse-Events` and `parse-events.js`), structured Cloud Logging (`ML-Request-Logging`, `ML-Response-Logging`), and `DefaultFaultRule` sanitization (`AM-HandleFault`)
 - `deploy-llm-sse-logging.sh`: Enables APIs, provisions the service account and IAM roles, and deploys the proxy from `template.yaml` using `gcloud`
-- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` smoke tests verifying region validation, SSE streaming, and Cloud Logging entries
+- `test/smoke.sh`: Zero-dependency `curl`, `jq`, and `gcloud logging read` tests verifying region validation, SSE streaming, and Cloud Logging entries
 - `clean-up-llm-sse-logging.sh`: Idempotent cleanup script removing the proxy, IAM bindings, and service account
 
 ## Prerequisites

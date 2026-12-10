@@ -34,7 +34,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Run the setup script to import and deploy both Apigee Feature Template proxies via `gcloud`, create the developer, three API Products (`viewer`, `creator`, `admin`), and three Developer Apps, and execute the smoke test suite:
+Run the setup script to import and deploy both Apigee Feature Template proxies via `gcloud`, create the developer, three API Products (`viewer`, `creator`, `admin`), and three Developer Apps, and execute the test suite:
 
 ```sh
 ./setup-apiproduct-operations.sh

@@ -6,9 +6,9 @@ hide:
 <!-- cspell:ignore aftlint apihub PostClientFlow -->
 # <img src="img/Apigee-512-color.png" alt="Apigee Logo" width="40" style="vertical-align: middle; margin-right: 10px;" /> Apigee Samples
 
-**GoogleCloudPlatform/apigee-samples** is a collection of self-contained, runnable configuration samples for **Apigee X** and **Apigee Hybrid**.
+**Build, secure, and govern APIs and AI agents with Google Cloud Apigee.**
 
-Each sample demonstrates a focused API management or AI Gateway capability that you can deploy, trace in the Apigee Debug UI, verify with an automated smoke test, and tear down in minutes.
+Explore ready-to-run configuration examples covering API security, AI Gateway and LLM governance, Model Context Protocol (MCP) tool controls, API hub discovery, and CI/CD automation. Deploy any pattern to your environment in minutes, or pair these verified baselines with **Apigee Agent Skills** to build custom proxies with your AI coding assistant.
 
 <div class="apigee-hero-actions">
   <a class="apigee-btn-primary" href="samples/">Browse Sample Explorer</a>
@@ -19,7 +19,7 @@ Each sample demonstrates a focused API management or AI Gateway capability that 
 <div class="apigee-stats-grid">
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">52</div>
-    <div class="apigee-stat-label">Active runnable samples</div>
+    <div class="apigee-stat-label">Ready-to-run samples</div>
   </div>
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">33</div>
@@ -27,33 +27,13 @@ Each sample demonstrates a focused API management or AI Gateway capability that 
   </div>
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">7</div>
-    <div class="apigee-stat-label">Installable Apigee Agent Skills</div>
+    <div class="apigee-stat-label">Portable Agent Skills</div>
   </div>
   <div class="apigee-stat-card">
     <div class="apigee-stat-value">5</div>
-    <div class="apigee-stat-label">Practitioner tracks</div>
+    <div class="apigee-stat-label">Practitioner guides</div>
   </div>
 </div>
-
----
-
-## Run Your First Sample in 3 Steps
-
-Every sample follows the same self-contained workflow using `gcloud`, `curl`, and `jq` (all pre-installed in Google Cloud Shell):
-
-```bash
-# 1. Clone the repository and open a sample
-git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
-cd apigee-samples/spike-arrest
-
-# 2. Configure your Apigee project, environment, and hostname
-source ./env.sh
-
-# 3. Deploy, run smoke tests, and inspect live traces
-./deploy-spike-arrest.sh
-```
-
-When you are finished experimenting, run `./clean-up-spike-arrest.sh` to remove every deployed resource cleanly.
 
 ---
 
@@ -65,31 +45,51 @@ When you are finished experimenting, run `./clean-up-spike-arrest.sh` to remove 
 
     ---
 
-    Test OAuth 2.0 client credentials and scopes, external IdP JWT validation, mutual TLS, Cloud DLP redaction, threat protection, Model Armor prompt/response screening, and Advanced API Security Risk Assessment v2.
+    Protect APIs and private backends with OAuth 2.0 scopes, external IdP JWT validation, mutual TLS, Cloud DLP redaction, threat protection, Model Armor screening, and Advanced API Security posture scoring.
 
 -   **2. AI Gateway & MCP Governance**
 
     ---
 
-    Deploy native LLM proxy modes (`ProxyOperationMode=LLM`), `PromptTokenLimit`, per-user `LLMTokenQuota`, Vertex AI semantic caching, multi-provider routing, circuit breaking, SSE streaming, and per-tool MCP governance.
+    Manage LLM and agent traffic with native token quotas, prompt token limits, Vertex AI semantic caching, multi-provider routing, circuit breaking, SSE streaming guardrails, and per-tool MCP access controls.
 
--   **3. Declarative AFT YAML & CI/CD**
-
-    ---
-
-    Author readable Apigee Feature Templates (`template.yaml` + `features/*.yaml`), deploy natively with `gcloud apigee` and Cloud Build, validate proxies offline with `aft_lint.py`, and extend Apigee with CEL or Java callouts.
-
--   **4. API hub Discovery & Agent Skills**
+-   **3. Declarative Proxies & CI/CD**
 
     ---
 
-    Catalog REST APIs, MCP tool servers, and agentic skills in Apigee API hub, connect AWS and Azure gateways with on-ramp plugins, and install portable `agentskills.io` Apigee skills into your coding assistant.
+    Author readable Apigee Feature Templates (`template.yaml` + `features/*.yaml`), deploy natively with `gcloud apigee` and Cloud Build, validate proxies offline, and extend Apigee with CEL or Java callouts.
+
+-   **4. API hub Discovery & AI-Assisted Authoring**
+
+    ---
+
+    Catalog REST APIs, MCP tool servers, and agent skills in Apigee API hub, connect AWS and Azure gateways, and equip coding assistants with portable `agentskills.io` Apigee skills.
 
 </div>
 
 ---
 
-## Explore by Practitioner Track
+## Try a Sample in 3 Steps
+
+Every sample is self-contained and runs with `gcloud`, `curl`, and `jq` (all pre-installed in Google Cloud Shell):
+
+```bash
+# 1. Clone the repository and open a sample
+git clone https://github.com/GoogleCloudPlatform/apigee-samples.git
+cd apigee-samples/spike-arrest
+
+# 2. Configure your project, environment, and hostname
+source ./env.sh
+
+# 3. Deploy and test
+./deploy-spike-arrest.sh
+```
+
+Clean up deployed resources anytime with `./clean-up-spike-arrest.sh`.
+
+---
+
+## Explore by Practitioner Guide
 
 <div class="grid cards" markdown>
 
@@ -137,14 +137,8 @@ When you are finished experimenting, run `./clean-up-spike-arrest.sh` to remove 
 
     ---
 
-    Tooling recommendations and links to Terraform landing zones, Apigee Hybrid cluster guides, and full AI Gateway architectures.
+    Tooling recommendations and links to Terraform landing zones, cluster operations guides, and full AI Gateway architectures.
 
     [Explore Ecosystem](getting-started/ecosystem.md)
 
 </div>
-
----
-
-## Apigee X and Apigee Hybrid Compatibility
-
-Most proxy samples run identically on **Apigee X** and **Apigee Hybrid**. Each sample page and the [Sample Explorer](samples/index.md) call out whenever a capability is specific to Apigee X or requires a minimum Apigee Hybrid runtime version.

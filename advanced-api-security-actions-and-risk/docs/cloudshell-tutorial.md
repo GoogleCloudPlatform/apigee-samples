@@ -49,7 +49,7 @@ source ./env.sh
 
 ## Deploy and verify
 
-Deploy the demo proxy, configure all four Advanced API Security resources, and run the automated smoke test suite:
+Deploy the demo proxy, configure all four Advanced API Security resources, and run the test suite:
 
 ```sh
 ./deploy-advanced-api-security.sh

@@ -23,7 +23,7 @@ Decision guide and operational patterns for asynchronous Google Cloud Logging in
 <div class="apigee-track-cta">
   <div>
     <strong>Explore all 10 Operations and Analytics samples</strong>
-    <p>Filter by policy name, authoring format, or Apigee X and Apigee Hybrid support in the Sample Explorer.</p>
+    <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=operations-analytics">Open Operations and Analytics in Sample Explorer</a>
 </div>

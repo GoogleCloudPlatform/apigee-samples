@@ -44,7 +44,7 @@ Source `env.sh`:
 source ./env.sh
 ```
 
-3. Deploy the Apigee API proxy and run the smoke tests:
+3. Deploy the Apigee API proxy and run the tests:
 
 ```bash
 ./deploy-composite-api.sh
@@ -52,7 +52,7 @@ source ./env.sh
 
 ## Testing the Proxy
 
-You can re-run the automated smoke test suite at any time:
+You can re-run the test suite at any time:
 
 ```bash
 ./test/smoke.sh

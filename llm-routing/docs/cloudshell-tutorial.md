@@ -74,7 +74,7 @@ Export the `APIKEY` printed by the script.
 
 ## Verification
 
-Run the zero-dependency CLI smoke tests (covers API key validation, OAS validation, live Vertex AI routing, and `PostClientFlow` Cloud Logging):
+Run the zero-dependency CLI tests (covers API key validation, OAS validation, live Vertex AI routing, and `PostClientFlow` Cloud Logging):
 
 ```bash
 ./test/smoke.sh

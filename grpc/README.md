@@ -73,7 +73,7 @@ Let's run the script that will create and deploy the resources necessary to test
 
 ## Testing the gRPC Proxy
 
-To re-run the smoke test after deployment (with `PROXY_URL` and `CLIENT_ID` exported):
+To re-run the test after deployment (with `PROXY_URL` and `CLIENT_ID` exported):
 
 ```bash
 ./test/smoke.sh

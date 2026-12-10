@@ -58,7 +58,7 @@ cd llm-logging && source ./env.sh
 
 ## Verification
 
-Run the automated smoke test (which invokes Vertex AI and verifies both prompt and candidate logs in Cloud Logging):
+Run the test (which invokes Vertex AI and verifies both prompt and candidate logs in Cloud Logging):
 
 ```sh
 ./test/smoke.sh

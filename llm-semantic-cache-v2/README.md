@@ -14,7 +14,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 - `features/llm-semantic-cache.yaml`: Feature definition containing `SCL-Semantic-Cache-Lookup`, `SCP-Semantic-Cache-Populate`, the Vertex AI target endpoint, and `DefaultFaultRule` sanitization (`AM-HandleFault`)
 - `cleanup-semantic-cache-v1/`: Application Integration workflow for periodic cleanup of expired Vector Search data points
 - `deploy-llm-semantic-cache-v2.sh`: Renders template parameters in a temporary directory, deploys the proxy with `gcloud`, and deploys the Application Integration cleanup workflow
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test comparing cold and semantically equivalent follow-up requests
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test comparing cold and semantically equivalent follow-up requests
 - `undeploy-llm-semantic-cache-v2.sh`: Idempotent cleanup script removing the proxy, cleanup integration, and Vector Search resources
 
 ## Benefits of a Semantic Cache Layer with Apigee
@@ -33,7 +33,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 
 Proceed to the [notebook](llm_semantic_cache_v2.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to provision Vector Search, deploy the proxy, and test the sample.
 
-After deployment, you can also run the CLI smoke tests:
+After deployment, you can also run the CLI tests:
 
 ```bash
 ./test/smoke.sh

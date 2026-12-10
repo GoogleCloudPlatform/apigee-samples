@@ -32,7 +32,7 @@ Launch the interactive Cloud Shell tutorial to walk through this sample step by 
    source ./env.sh
    ```
 
-2. Register the custom attribute, MCP server API, OpenAPI spec, and agent skill entry, then run the smoke tests:
+2. Register the custom attribute, MCP server API, OpenAPI spec, and agent skill entry, then run the tests:
 
    ```bash
    ./deploy-apihub-mcp-and-skills-registry.sh

@@ -8,6 +8,8 @@ These rules apply to the root `README.md`, all `docs/` portal pages, every sampl
    - Never disparage Apigee tools or formats (for example, calling AFT, `gcloud`, or XML "brittle" or referring to "compiler traps"). Frame guidance constructively ("use Shared Flows + Flow Hooks for org-wide enforcement; use AFT YAML for proxy-local authoring").
    - Never leak internal maintainer jargon into public docs or `metadata.yaml` (avoid terms such as `Zero-Node`, `Layer A`, `Layer B`, or `Machine-Readable Index`).
    - Do not use emojis, em-dashes, or en-dashes in public documentation.
+   - Lead portal overview copy with customer outcomes and capabilities rather than internal test mechanics. Call sample verification scripts `tests` rather than repeating "smoke test" across public prose.
+   - Keep platform compatibility notes scoped to each sample (`README.md` + `metadata.yaml`) and the Sample Explorer platform filter rather than repeating Apigee X vs. Hybrid disclaimers across the homepage or track intros.
    - Avoid casual filler (`Let's get started!`, `Congrats`, `Congratulations!`, `Yay!`). Use direct headings such as `## Quickstart with Cloud Shell`, `## Summary`, and `## Cleanup`.
 
 2. **Single source of truth for sample documentation:**

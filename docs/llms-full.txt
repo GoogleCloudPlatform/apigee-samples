@@ -344,7 +344,7 @@ Total active samples: 52
 - Lenses: dev-experience
 - Format: java-callout | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
-- Summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and bash smoke tests.
+- Summary: Compiles and executes a custom Java BaseCallout inside an Apigee proxy using Maven and bash tests.
 - Policies: JavaCallout
 - Deploy script: `deploy-java-callout.sh`
 - Smoke test: `test/smoke.sh`

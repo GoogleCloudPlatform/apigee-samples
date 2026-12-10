@@ -44,7 +44,7 @@ cd apigee-samples/basic-quota
 source ./env.sh
 ```
 
-3. Deploy the Apigee proxy, API products, developer, and apps, and run the smoke tests:
+3. Deploy the Apigee proxy, API products, developer, and apps, and run the tests:
 
 ```bash
 ./deploy-basic-quota.sh
@@ -52,7 +52,7 @@ source ./env.sh
 
 ## Testing the Quota Proxy
 
-Re-run the automated smoke tests (after exporting `CLIENT_ID_1` and `CLIENT_ID_2` from the deploy script output):
+Re-run the tests (after exporting `CLIENT_ID_1` and `CLIENT_ID_2` from the deploy script output):
 
 ```bash
 ./test/smoke.sh

@@ -66,7 +66,7 @@ gcloud tasks queues create ai-queue --location="$REGION_P1"
 ./deploy-llm-circuit-breaking.sh
 ```
 
-### Run CLI smoke tests
+### Run CLI tests
 
 ```sh
 ./test/smoke.sh

@@ -52,7 +52,7 @@ Deploy the sample to Apigee:
 ./deploy-llm-sse-logging.sh
 ```
 
-Verify the deployment with the smoke test suite:
+Verify the deployment with the test suite:
 
 ```bash
 ./test/smoke.sh

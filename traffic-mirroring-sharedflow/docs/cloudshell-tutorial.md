@@ -98,9 +98,9 @@ Navigate to **Develop > API Proxies** to see the `traffic-mirror-example` proxy.
 
 ---
 
-## Run Smoke Tests
+## Run Tests
 
-The sample includes an automated smoke test script. Run it with:
+The sample includes a test script. Run it with:
 
 ```sh
 ./test/smoke.sh

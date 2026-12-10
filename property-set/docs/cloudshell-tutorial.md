@@ -33,7 +33,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, import and deploy the `property-set` API proxy and run the automated smoke tests:
+Next, import and deploy the `property-set` API proxy and run the tests:
 
 ```sh
 ./deploy.sh

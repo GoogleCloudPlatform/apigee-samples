@@ -12,7 +12,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 - `features/llm-function-calling.yaml`: Feature providing `CORS`, `VerifyAPIKey` (`VA-Key`), URI extraction (`EV-GetProductId`), isolated ES5 JavaScript catalog lookup (`JS-Products`), fresh response construction (`AM-BuildResponse` with `createNew="true"` so inbound request headers are not echoed), and sanitized `DefaultFaultRule` handling (`AM-HandleFault`)
 - `config/llm-function-calling-product-ops.json`: Operation group configuration for `llm-function-calling-product`
 - `deploy-llm-function-calling.sh`: Self-contained script deploying the proxy via `gcloud` and provisioning the API Product, Developer, and App
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test covering API key validation, product listing, single-product lookup, missing product lookup, and loopback header isolation
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test covering API key validation, product listing, single-product lookup, missing product lookup, and loopback header isolation
 - `clean-up-llm-function-calling.sh`: Self-contained idempotent cleanup script
 
 ## Prerequisites
@@ -26,7 +26,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 
 Proceed to the [notebook](llm_function_calling.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
 
-After configuring `env.sh`, you can also deploy and run the CLI smoke tests directly:
+After configuring `env.sh`, you can also deploy and run the CLI tests directly:
 
 ```bash
 source ./env.sh

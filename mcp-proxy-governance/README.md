@@ -32,7 +32,7 @@ Launch the interactive Cloud Shell tutorial to walk through this sample step by 
    source ./env.sh
    ```
 
-2. Deploy the proxy, API products, developer apps, and run the smoke test suite:
+2. Deploy the proxy, API products, developer apps, and run the test suite:
 
    ```bash
    ./deploy-mcp-proxy-governance.sh

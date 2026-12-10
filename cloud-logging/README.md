@@ -48,7 +48,7 @@ source ./env.sh
 ./check-required-services.sh
 ```
 
-4. Create the service account, grant `roles/logging.logWriter`, import and deploy `sample-cloud-logging` from `template.yaml`, and run the automated smoke tests:
+4. Create the service account, grant `roles/logging.logWriter`, import and deploy `sample-cloud-logging` from `template.yaml`, and run the tests:
 
 ```bash
 ./deploy-cloud-logging.sh
@@ -58,7 +58,7 @@ To redeploy after editing `template.yaml` or `features/cloud-logging.yaml`, run 
 
 ## Test the API and Cloud Logging
 
-Re-run the automated smoke test suite (which verifies both the proxy response and log delivery in Cloud Logging):
+Re-run the test suite (which verifies both the proxy response and log delivery in Cloud Logging):
 
 ```bash
 ./test/smoke.sh

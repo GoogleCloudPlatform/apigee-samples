@@ -34,7 +34,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Deploy the proxy and run the CLI smoke tests:
+Deploy the proxy and run the CLI tests:
 
 ```sh
 ./deploy-basic-caching.sh

@@ -50,7 +50,7 @@ Guides for cataloging APIs, MCP tool servers, and agentic skills in Apigee API h
 <div class="apigee-track-cta">
   <div>
     <strong>Explore all 10 Discovery and Agentic samples</strong>
-    <p>Filter by policy name, authoring format, or Apigee X and Apigee Hybrid support in the Sample Explorer.</p>
+    <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=discovery-agentic">Open Discovery and Agentic in Sample Explorer</a>
 </div>

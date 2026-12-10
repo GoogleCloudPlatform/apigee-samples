@@ -39,7 +39,7 @@ Launch the interactive Cloud Shell tutorial to walk through this sample step by 
    ./deploy-advanced-api-security.sh
    ```
 
-The smoke test (`./test/smoke.sh`) verifies:
+The test (`./test/smoke.sh`) verifies:
 
 - Proxy authentication (`401` without key, `200` with key).
 - Risk Assessment v2 custom profile creation and live `batchCompute` scoring of `advanced-api-security-demo`.

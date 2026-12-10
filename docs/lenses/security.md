@@ -1,7 +1,7 @@
 <!-- cspell:ignore apihub nosniff -->
 # Security
 
-Decision guide and best practices for authentication, authorization, threat protection, CORS, Cloud DLP redaction, Model Armor prompt and response screening, mutual TLS, and Advanced API Security across Apigee X and Apigee Hybrid.
+Decision guide and best practices for authentication, authorization, threat protection, CORS, Cloud DLP redaction, Model Armor prompt and response screening, mutual TLS, and Advanced API Security.
 
 ## Choosing the Right Security Pattern
 
@@ -26,7 +26,7 @@ Decision guide and best practices for authentication, authorization, threat prot
 <div class="apigee-track-cta">
   <div>
     <strong>Explore all 21 Security samples</strong>
-    <p>Filter by policy name, authoring format, or Apigee X and Apigee Hybrid support in the Sample Explorer.</p>
+    <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=security">Open Security in Sample Explorer</a>
 </div>

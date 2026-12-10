@@ -34,7 +34,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Next, create and deploy the Apigee proxy from `template.yaml` and run the smoke tests:
+Next, create and deploy the Apigee proxy from `template.yaml` and run the tests:
 
 ```sh
 ./deploy-spike-arrest.sh

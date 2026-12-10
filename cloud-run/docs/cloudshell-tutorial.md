@@ -33,7 +33,7 @@ source ./env.sh
 
 ## Deploy Cloud Run Service and Apigee Proxy
 
-Run the deployment script to deploy the private Cloud Run service (`--no-allow-unauthenticated`), create the `run-mock-target-sa` service account with `roles/run.invoker`, import and deploy the `sample-cloud-run` Apigee proxy from `template.yaml`, and execute the smoke tests:
+Run the deployment script to deploy the private Cloud Run service (`--no-allow-unauthenticated`), create the `run-mock-target-sa` service account with `roles/run.invoker`, import and deploy the `sample-cloud-run` Apigee proxy from `template.yaml`, and execute the tests:
 
 ```sh
 ./deploy-cloud-run.sh

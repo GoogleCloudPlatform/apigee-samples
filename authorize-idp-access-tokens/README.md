@@ -40,7 +40,7 @@ cd apigee-samples/authorize-idp-access-tokens
 source ./env.sh
 ```
 
-3. Deploy the Apigee artifacts and (in mock mode) run the automated end-to-end OIDC smoke test:
+3. Deploy the Apigee artifacts and (in mock mode) run the automated end-to-end OIDC test:
 
 ```bash
 ./deploy-authorize-idp-access-tokens.sh

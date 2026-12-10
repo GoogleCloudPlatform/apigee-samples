@@ -1,9 +1,9 @@
 <!-- cspell:ignore agy aftlint apihub guardrails -->
 # Apigee Samples
 
-Self-contained, runnable configuration samples for [Apigee X](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) and [Apigee Hybrid](https://cloud.google.com/apigee/docs/hybrid/latest/what-is-hybrid).
+Ready-to-run configuration examples for [Google Cloud Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) covering API security, AI Gateway and LLM governance, MCP tool controls, API hub discovery, and CI/CD automation.
 
-Each sample isolates a focused API management or AI Gateway capability with automated deployment (`deploy-*.sh`), verification (`test/smoke.sh`), and cleanup (`clean-up-*.sh`) scripts so you can test and trace patterns in minutes.
+Each sample isolates a focused capability with self-contained deployment, test, and cleanup scripts so you can deploy and explore patterns in minutes.
 
 ## Documentation Portal & Sample Explorer
 
@@ -34,7 +34,7 @@ cd apigee-samples/spike-arrest
 source ./env.sh && ./deploy-spike-arrest.sh
 ```
 
-Each deployment script runs automated smoke tests and prints direct Google Cloud Console links to the Apigee Debug and Develop pages. Clean up when finished with `./clean-up-*.sh`.
+Each deployment script verifies the deployed proxy and prints direct Google Cloud Console links to the Apigee Debug and Develop pages. Clean up when finished with `./clean-up-*.sh`.
 
 ### Open in Cloud Shell
 

@@ -72,7 +72,7 @@ Export the `APIKEY` printed by the script.
 
 ## Verification
 
-Run the automated CLI smoke test suite:
+Run the automated CLI test suite:
 
 ```bash
 export APIKEY=<your-apikey>

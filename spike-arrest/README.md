@@ -73,7 +73,7 @@ Now source the `env.sh` file:
 source ./env.sh
 ```
 
-3. Deploy the Apigee API proxy and run the smoke tests:
+3. Deploy the Apigee API proxy and run the tests:
 
 ```bash
 ./deploy-spike-arrest.sh
@@ -81,7 +81,7 @@ source ./env.sh
 
 ## Testing the Spike Arrest Proxy
 
-`deploy-spike-arrest.sh` runs the smoke tests automatically after deployment. You can also run them directly once `APIGEE_HOST` (or `PROXY_URL`) is exported:
+`deploy-spike-arrest.sh` runs the tests automatically after deployment. You can also run them directly once `APIGEE_HOST` (or `PROXY_URL`) is exported:
 
 ```bash
 ./test/smoke.sh

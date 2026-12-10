@@ -41,7 +41,7 @@ cd apigee-samples/data-deidentification
 source ./env.sh
 ```
 
-3. Provision the service account, IAM roles, Cloud DLP de-identification templates, deploy the proxy via `gcloud`, and run the automated smoke tests:
+3. Provision the service account, IAM roles, Cloud DLP de-identification templates, deploy the proxy via `gcloud`, and run the tests:
 
 ```bash
 ./setup-data-deidentification.sh
@@ -49,7 +49,7 @@ source ./env.sh
 
 ## Testing the Proxy
 
-Re-run the automated smoke test suite:
+Re-run the test suite:
 
 ```bash
 ./test/smoke.sh

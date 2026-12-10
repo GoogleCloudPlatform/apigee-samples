@@ -47,6 +47,7 @@ BANNED_PUBLIC_PHRASES = (
     (re.compile(r"(?i)\bbrittle\b"), "disparaging phrasing ('brittle')"),
     (re.compile(r"(?i)compiler\s+traps?"), "disparaging phrasing ('compiler traps')"),
     (re.compile(r"(?i)\badvanced[\s-]solution\b"), "complexity label ('advanced solution')"),
+    (re.compile(r"(?i)\bsmoke[\s-]tests?\b"), "repetitive 'smoke test' phrasing (use 'test' or 'tests')"),
 )
 NESTED_IMG_LINK_RE = re.compile(r"\[!\[[^\]]*\]\(([^)\s]+)\)\]\(([^)\s]+)\)")
 MD_LINK_RE = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)([^)]*\))")
@@ -86,12 +87,13 @@ def _check_prose_hygiene(
     rel: str, text: str, errors: list[str], *, check_filler: bool = False
 ) -> None:
   prose = _strip_fenced_code(text)
+  prose_no_inline_code = re.sub(r"`[^`]*`", "", prose)
   if "\u2014" in prose or "\u2013" in prose:
     errors.append(f"{rel}: contains em-dash or en-dash outside code blocks")
   if EMOJI_RE.search(prose):
     errors.append(f"{rel}: contains emoji character(s) outside code blocks")
   for pattern, label in BANNED_PUBLIC_PHRASES:
-    if pattern.search(prose):
+    if pattern.search(prose_no_inline_code):
       errors.append(f"{rel}: contains banned {label}")
   if re.search(r"\bCloudShell\b", re.sub(r"https?://\S+", "", prose)):
     errors.append(f"{rel}: spell 'Cloud Shell' with a space (found 'CloudShell')")

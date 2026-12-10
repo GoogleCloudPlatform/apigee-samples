@@ -11,7 +11,7 @@ The proxy is defined with Apigee Feature Templates (`template.yaml` and `feature
 - `template.yaml`: Proxy template defining base path `/v1/samples/llm-sse-security` and the Vertex AI target with `GoogleAccessToken` authentication
 - `features/llm-sse-security.yaml`: Feature enforcing API key verification (`VA-Key`), KVM template lookup (`KVM-GetModelArmorConfig`), missing-config guard (`RF-MissingModelArmorConfig`), Vertex AI region validation (`RF-InvalidRegion`), upstream `x-apikey` stripping (`AM-StripApiKey`), rolling-window SSE response parsing (`JS-Parse-Events`), Model Armor response screening (`SMR-SanitizeModelResponse`), fail-closed redaction and stream halting (`JS-SetErrorEvent`), and `DefaultFaultRule` sanitization (`AM-HandleFault`)
 - `deploy-llm-sse-security.sh`: Self-contained script configuring the least-privilege service account, KVM, proxy via `gcloud`, API product, developer, and app
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test covering auth, region validation, safe SSE streaming, and Model Armor response redaction
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test covering auth, region validation, safe SSE streaming, and Model Armor response redaction
 - `clean-up-llm-sse-security.sh`: Idempotent cleanup script removing the app, developer, product, KVM, proxy, and service account
 
 ## Pre-Requisites
@@ -46,7 +46,7 @@ gcloud model-armor templates create -q --location "$MODEL_ARMOR_REGION" "$TEMPLA
 
 Proceed to the [notebook](llm_sse_security_v1.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
 
-After deployment, export `APIKEY` and run the CLI smoke tests:
+After deployment, export `APIKEY` and run the CLI tests:
 
 ```bash
 source ./env.sh

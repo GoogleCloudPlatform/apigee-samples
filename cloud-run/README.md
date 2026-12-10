@@ -43,7 +43,7 @@ Source `env.sh`:
 source ./env.sh
 ```
 
-3. Deploy the private Cloud Run service, IAM invoker service account, and Apigee proxy, then run the smoke tests:
+3. Deploy the private Cloud Run service, IAM invoker service account, and Apigee proxy, then run the tests:
 
 ```bash
 ./deploy-cloud-run.sh
@@ -60,7 +60,7 @@ gcloud builds submit --config cloudbuild.yaml . \
 
 ## Test the API
 
-Re-run the smoke tests at any time:
+Re-run the tests at any time:
 
 ```bash
 ./test/smoke.sh

@@ -30,7 +30,7 @@ source ./env.sh
 
 ## Provision and deploy
 
-Run `./setup-data-deidentification.sh` to enable required APIs (if missing), create the DLP service account and IAM bindings, provision two Cloud DLP de-identification templates, import and deploy the Apigee Feature Template proxy via `gcloud`, and run the automated smoke tests:
+Run `./setup-data-deidentification.sh` to enable required APIs (if missing), create the DLP service account and IAM bindings, provision two Cloud DLP de-identification templates, import and deploy the Apigee Feature Template proxy via `gcloud`, and run the tests:
 
 ```sh
 ./setup-data-deidentification.sh

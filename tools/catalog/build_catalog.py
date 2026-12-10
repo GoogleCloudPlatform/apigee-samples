@@ -318,7 +318,7 @@ def render_lens_cta(lens_id: str, items: list[dict[str, Any]]) -> str:
       '<div class="apigee-track-cta">\n'
       f"  <div>\n"
       f"    <strong>Explore all {count} {title} {label}</strong>\n"
-      f"    <p>Filter by policy name, authoring format, or Apigee X and Apigee Hybrid support in the Sample Explorer.</p>\n"
+      f"    <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>\n"
       f"  </div>\n"
       f'  <a class="apigee-btn-primary" href="../../samples/?track={lens_id}">Open {title} in Sample Explorer</a>\n'
       "</div>"

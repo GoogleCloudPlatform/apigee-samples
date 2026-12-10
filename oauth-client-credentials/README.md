@@ -49,7 +49,7 @@ cd apigee-samples/oauth-client-credentials
 source ./env.sh
 ```
 
-3. Deploy the Apigee proxy, both API products, developer, and apps, and run the automated smoke tests:
+3. Deploy the Apigee proxy, both API products, developer, and apps, and run the tests:
 
 ```bash
 ./deploy-oauth-client-credentials.sh
@@ -57,7 +57,7 @@ source ./env.sh
 
 ## Testing the Proxy
 
-After exporting the printed `APP_READ_SCOPE_*` and `APP_WRITE_SCOPE_*` variables, re-run the smoke tests:
+After exporting the printed `APP_READ_SCOPE_*` and `APP_WRITE_SCOPE_*` variables, re-run the tests:
 
 ```bash
 ./test/smoke.sh

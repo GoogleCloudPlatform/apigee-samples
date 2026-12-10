@@ -16,7 +16,7 @@ This sample differs from the related [llm-token-limits](../llm-token-limits/) sa
 - `features/llm-token-limits.yaml`: Feature definition containing API key verification, `x-apikey` header stripping, model extraction, `LLMTokenQuota` enforcement and counting, `DataCapture`, and sanitized `FaultRules` / `DefaultFaultRule` handling
 - Tiered AI Product LLM operation configs ([Bronze](./aiproduct-bronze.json) at 2,000 tokens and [Silver](./aiproduct-silver.json) at 5,000 tokens per 5 minutes for `gemini-2.5-flash`)
 - `deploy-llm-token-limits-v2.sh`: Deploys the proxy from the feature template with `gcloud` and provisions Data Collectors, Custom Report, AI Products, Developer, and App with `apigeecli`
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test suite verifying API key auth, Bronze tier quota enforcement, and Silver tier isolation
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test suite verifying API key auth, Bronze tier quota enforcement, and Silver tier isolation
 - `undeploy-llm-token-limits-v2.sh`: Idempotent cleanup script removing all sample resources
 
 ## Benefits of Token Limits with AI Products
@@ -36,7 +36,7 @@ Creating Product tiers within Apigee allows differentiated token quotas for each
 
 Follow the [notebook](llm_token_limits_v2.ipynb) or the [Cloud Shell tutorial](docs/cloudshell-tutorial.md) to deploy and test the sample.
 
-You can also run the CLI smoke tests directly after sourcing `env.sh` and running `./deploy-llm-token-limits-v2.sh`:
+You can also run the CLI tests directly after sourcing `env.sh` and running `./deploy-llm-token-limits-v2.sh`:
 
 ```bash
 BRONZE_KEY="<BRONZE_KEY>" SILVER_KEY="<SILVER_KEY>" ./test/smoke.sh

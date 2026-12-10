@@ -171,7 +171,7 @@ source ./env.sh
 
 The deployment script prints the proxy URL and API keys needed to call the WebSockets API. In the Apigee Debug tool, you can observe Apigee receiving the client upgrade request and returning HTTP `101 Switching Protocols`. Subsequent WebSocket frames travel directly over the upgraded connection and do not appear in the Debug tool.
 
-To re-run the automated smoke test (with `PROXY_URL` and `CLIENT_ID` exported):
+To re-run the test (with `PROXY_URL` and `CLIENT_ID` exported):
 
 ```bash
 ./test/smoke.sh

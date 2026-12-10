@@ -32,13 +32,13 @@ Launch the interactive Cloud Shell tutorial to walk through this sample step by 
    source ./env.sh
    ```
 
-2. Deploy the proxy, API product, developer app, and run the smoke test suite:
+2. Deploy the proxy, API product, developer app, and run the test suite:
 
    ```bash
    ./deploy-llm-proxy-mode.sh
    ```
 
-The smoke test (`./test/smoke.sh`) verifies:
+The test (`./test/smoke.sh`) verifies:
 
 - Missing API key returns HTTP `401` in OpenAI `authentication_error` / `invalid_api_key` JSON.
 - A short prompt succeeds with HTTP `200`.

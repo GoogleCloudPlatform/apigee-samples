@@ -70,7 +70,7 @@ Ensure the following environment variable has been set correctly:
 
 * `RUNTIME_HOST_ALIAS`
 
-and then run the smoke test:
+and then run the test:
 
 ```bash
 ./test/smoke.sh

@@ -30,7 +30,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Deploy `sample-cors` and run the CLI smoke tests:
+Deploy `sample-cors` and run the CLI tests:
 
 ```bash
 ./deploy-cors.sh
@@ -40,7 +40,7 @@ Deploy `sample-cors` and run the CLI smoke tests:
 
 ## Test CORS Proxy
 
-You can re-run the CLI smoke tests at any time:
+You can re-run the CLI tests at any time:
 
 ```bash
 ./test/smoke.sh

@@ -29,7 +29,7 @@ source ./env.sh
 
 ## Deploy Apigee components
 
-Run the deploy script to import and deploy the Apigee Feature Template proxy via `gcloud`, create the read and write API Products, Developer, and Developer Apps, and execute the smoke tests:
+Run the deploy script to import and deploy the Apigee Feature Template proxy via `gcloud`, create the read and write API Products, Developer, and Developer Apps, and execute the tests:
 
 ```sh
 ./deploy-oauth-client-credentials.sh

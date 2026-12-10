@@ -14,7 +14,7 @@
 
 site_name: Apigee Samples
 site_url: https://googlecloudplatform.github.io/apigee-samples/
-site_description: Live-verified 5-minute functional references for Apigee X and Apigee Hybrid, designed for human practitioners and AI coding agents.
+site_description: Ready-to-run configuration examples for Google Cloud Apigee covering API security, AI Gateway, MCP governance, API hub, and CI/CD.
 site_author: Google Cloud Apigee Team
 repo_name: GoogleCloudPlatform/apigee-samples
 repo_url: https://github.com/GoogleCloudPlatform/apigee-samples

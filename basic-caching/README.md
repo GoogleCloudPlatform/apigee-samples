@@ -13,7 +13,7 @@ Apigee caching policies reduce backend calls and latency by caching backend HTTP
 - `template.yaml`: Proxy template exposing `/v1/samples/basic-caching` and routing to `https://mocktarget.apigee.net/json` (replacing the unauthenticated Google Books API endpoint that returns HTTP 429 when public quota is exhausted)
 - `features/basic-caching.yaml`: Reusable feature providing `ResponseCache` (`RC-CacheVolumes` with `x-bypass-cache: true` override), `PopulateCache` (`PC-SetCachedOnDateTime`), `LookupCache` (`LC-LookupCachedOnDateTime` in `ProxyEndpoint` `PostFlow` on cache hits), `AM-SetCacheHitHeader`, `AM-SetCachedOnHeader`, and sanitized `DefaultFaultRule` handling (`AM-HandleFault`)
 - `deploy-basic-caching.sh`: Pure `gcloud` deployment script that imports, deploys, waits for `READY`, and runs `test/smoke.sh`
-- `test/smoke.sh`: Zero-dependency `curl` and `jq` smoke test covering cache bypass, cold cache miss, and warm cache hit with `cached-on` header verification
+- `test/smoke.sh`: Zero-dependency `curl` and `jq` test covering cache bypass, cold cache miss, and warm cache hit with `cached-on` header verification
 - `clean-up-basic-caching.sh`: Pure `gcloud` idempotent cleanup script
 
 ## Prerequisites
@@ -42,7 +42,7 @@ cd apigee-samples/basic-caching
 source ./env.sh
 ```
 
-3. Deploy the proxy and run smoke tests:
+3. Deploy the proxy and run tests:
 
 ```bash
 ./deploy-basic-caching.sh
@@ -50,7 +50,7 @@ source ./env.sh
 
 ## Testing
 
-To re-run the smoke tests without redeploying:
+To re-run the tests without redeploying:
 
 ```bash
 ./test/smoke.sh

@@ -49,7 +49,7 @@ source ./env.sh
 
 ## Deploy and verify
 
-Import and deploy the `mcp-proxy-governance` proxy, provision the Basic and Admin API Products, developer, and apps, and run the automated smoke tests:
+Import and deploy the `mcp-proxy-governance` proxy, provision the Basic and Admin API Products, developer, and apps, and run the tests:
 
 ```sh
 ./deploy-mcp-proxy-governance.sh
@@ -60,7 +60,7 @@ You can also inspect the AFT YAML files directly:
 - <walkthrough-editor-open-file filePath="mcp-proxy-governance/template.yaml">template.yaml</walkthrough-editor-open-file>
 - <walkthrough-editor-open-file filePath="mcp-proxy-governance/features/mcp-proxy-governance.yaml">features/mcp-proxy-governance.yaml</walkthrough-editor-open-file>
 
-The automated smoke test suite verifies missing-key rejection (`401`), automatic `tools/list` filtering for Basic vs. Admin apps, per-tool authorization on `admin_reset`, and independent per-tool quotas for `get_stock_price` vs. `get_weather`.
+The test suite verifies missing-key rejection (`401`), automatic `tools/list` filtering for Basic vs. Admin apps, per-tool authorization on `admin_reset`, and independent per-tool quotas for `get_stock_price` vs. `get_weather`.
 
 ---
 

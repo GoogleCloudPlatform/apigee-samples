@@ -47,7 +47,7 @@ cd apigee-samples/json-web-tokens
 source ./env.sh
 ```
 
-3. Generate the RSA-2048 keypair in a temporary directory, populate the encrypted `jwt-keys` KVM, deploy the proxy, and run the automated smoke tests:
+3. Generate the RSA-2048 keypair in a temporary directory, populate the encrypted `jwt-keys` KVM, deploy the proxy, and run the tests:
 
 ```bash
 ./deploy-jwt.sh
@@ -55,7 +55,7 @@ source ./env.sh
 
 ## Testing the JWT Proxy
 
-Re-run the automated smoke tests:
+Re-run the tests:
 
 ```bash
 ./test/smoke.sh

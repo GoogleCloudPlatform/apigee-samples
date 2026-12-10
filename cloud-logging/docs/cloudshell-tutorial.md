@@ -49,7 +49,7 @@ Check whether `logging.googleapis.com` is enabled on your project:
 
 ## Deploy Apigee components
 
-Create the service account with `roles/logging.logWriter`, import and deploy `sample-cloud-logging` from `template.yaml`, and run the smoke tests:
+Create the service account with `roles/logging.logWriter`, import and deploy `sample-cloud-logging` from `template.yaml`, and run the tests:
 
 ```sh
 ./deploy-cloud-logging.sh
