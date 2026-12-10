@@ -18,8 +18,9 @@ summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway
 status: active
 scope: multi-service
 lenses:
-  - performance-ai
+  - ai-gateway
   - security
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

@@ -19,7 +19,7 @@ summary: Onboards an unmanaged API into Apigee API hub, deploys a managed proxy,
 status: active
 scope: functional-reference
 lenses:
-  - discovery-agentic
+  - api-hub-discovery
   - dev-experience
 platforms:
   apigee_x: true

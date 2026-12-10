@@ -19,7 +19,7 @@ summary: Asynchronously writes structured API request logs to Google Cloud Loggi
 status: active
 scope: functional-reference
 lenses:
-  - operations-analytics
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

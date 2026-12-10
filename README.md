@@ -13,10 +13,10 @@ Browse the filterable catalog, quickstarts, and practitioner guides on the **[Ap
 | :--- | :--- | :--- |
 | **Getting Started** | Interactive Sample Explorer, AI-Assisted Quickstart, companion repos | [Overview](docs/index.md) · [Sample Explorer](docs/samples/index.md) |
 | **Security** | OAuth 2.0, JWT, external IdP, CORS, DLP, threat protection, Model Armor, mTLS, Advanced API Security | [Security](docs/lenses/security.md) |
-| **Performance & AI** | LLM proxy mode, prompt token limits, token quotas, semantic cache, routing, circuit breaking, SSE, caching | [Performance & AI](docs/lenses/performance-ai.md) |
-| **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT, offline linting | [Developer Experience](docs/lenses/dev-experience.md) |
-| **Discovery & Agentic** | MCP governance, API hub registry, developer portals, AWS/Azure plugins, Apigee Agent Skills | [Discovery & Agentic](docs/lenses/discovery-agentic.md) |
-| **Operations & Analytics** | Cloud Logging, SSE logging, traffic mirroring, monitoring conditions, load balancing | [Operations & Analytics](docs/lenses/operations-analytics.md) |
+| **AI Gateway & Agents** | LLM proxy mode, prompt and token quotas, semantic cache, routing, circuit breaking, SSE guardrails, MCP | [AI Gateway & Agents](docs/lenses/ai-gateway.md) |
+| **API Hub & Discovery** | API hub cataloging, MCP and skills registry, developer portals, AWS/Azure multi-gateway plugins | [API Hub & Discovery](docs/lenses/api-hub-discovery.md) |
+| **Developer Experience** | AFT YAML + `gcloud`, Cloud Build CI/CD, Java/CEL callouts, Shared Flows vs. AFT, Apigee Agent Skills | [Developer Experience](docs/lenses/dev-experience.md) |
+| **Performance & Operations** | Caching, spike arrest, gRPC, WebSockets, Cloud Logging, SSE telemetry, traffic mirroring, monitoring | [Performance & Operations](docs/lenses/performance-operations.md) |
 
 ## Quickstart
 
@@ -28,7 +28,7 @@ Choose how you want to start:
 
 2. **Build custom proxies with an AI coding assistant:** Follow the [AI-Assisted Quickstart](docs/getting-started/ai-quickstart.md) to describe the Apigee capabilities you need in plain language using Antigravity CLI (`agy`), Gemini CLI (`gemini`), Claude Code, Cursor, or Codex.
 
-3. **Clone and run locally:** Every sample directory is self-contained (declarative config, `env.sh`, deploy, test, and cleanup scripts) and runs with `gcloud`, `curl`, and `jq` against a Google Cloud project with [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
+3. **Clone and run locally:** Every sample directory is self-contained and runs with `gcloud`, `curl`, and `jq` against a Google Cloud project with [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/provisioning-intro) and [external routing](https://cloud.google.com/apigee/docs/api-platform/get-started/configure-routing#external-access) configured.
 
 ## Portable Skills & Contributing
 

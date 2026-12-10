@@ -18,8 +18,8 @@ summary: Protects upstream backends from sudden request bursts using Apigee's Sp
 status: active
 scope: functional-reference
 lenses:
-  - performance-ai
   - security
+  - performance-operations
   - getting-started
 platforms:
   apigee_x: true

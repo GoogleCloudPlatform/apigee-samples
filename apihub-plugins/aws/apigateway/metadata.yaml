@@ -19,7 +19,7 @@ summary: Configures the built-in system-aws-apigateway plugin plus optional Even
 status: active
 scope: plugin
 lenses:
-  - discovery-agentic
+  - api-hub-discovery
 platforms:
   apigee_x: true
   apigee_hybrid: true

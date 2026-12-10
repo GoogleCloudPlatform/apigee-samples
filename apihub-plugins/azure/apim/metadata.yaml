@@ -19,7 +19,7 @@ summary: Streams Azure APIM create/update/delete events into Apigee API hub via 
 status: active
 scope: plugin
 lenses:
-  - discovery-agentic
+  - api-hub-discovery
 platforms:
   apigee_x: true
   apigee_hybrid: true

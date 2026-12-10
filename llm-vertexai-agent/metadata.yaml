@@ -18,8 +18,7 @@ summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and s
 status: active
 scope: functional-reference
 lenses:
-  - discovery-agentic
-  - performance-ai
+  - ai-gateway
 platforms:
   apigee_x: true
   apigee_hybrid: true

@@ -19,7 +19,7 @@ summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota w
 status: active
 scope: functional-reference
 lenses:
-  - performance-ai
+  - ai-gateway
   - security
 platforms:
   apigee_x: true

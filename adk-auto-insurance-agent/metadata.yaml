@@ -19,7 +19,8 @@ summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discover
 status: active
 scope: multi-service
 lenses:
-  - discovery-agentic
+  - ai-gateway
+  - api-hub-discovery
 platforms:
   apigee_x: true
   apigee_hybrid: true

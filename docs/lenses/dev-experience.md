@@ -33,7 +33,7 @@ python3 tools/aft-lint/aft_lint.py --strict <sample-dir>
 <!-- BEGIN TRACK CTA: dev-experience -->
 <div class="apigee-track-cta">
   <div>
-    <strong>Explore all 19 Developer Experience samples</strong>
+    <strong>Explore all 18 Developer Experience samples</strong>
     <p>Filter by policy name, authoring format, or platform compatibility in the Sample Explorer.</p>
   </div>
   <a class="apigee-btn-primary" href="../../samples/?track=dev-experience">Open Developer Experience in Sample Explorer</a>

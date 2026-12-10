@@ -19,7 +19,7 @@ status: active
 scope: functional-reference
 lenses:
   - security
-  - performance-ai
+  - performance-operations
   - getting-started
 platforms:
   apigee_x: true

@@ -18,7 +18,7 @@ summary: Caches upstream responses using Apigee's ResponseCache policy to reduce
 status: active
 scope: functional-reference
 lenses:
-  - performance-ai
+  - performance-operations
   - getting-started
 platforms:
   apigee_x: true

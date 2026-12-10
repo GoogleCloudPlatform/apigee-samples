@@ -18,7 +18,7 @@ summary: Deprecated v1 semantic caching sample superseded by llm-semantic-cache-
 status: deprecated
 scope: functional-reference
 lenses:
-  - performance-ai
+  - ai-gateway
 platforms:
   apigee_x: true
   apigee_hybrid: true

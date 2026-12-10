@@ -5,7 +5,7 @@ Total active samples: 52
 ## adk-auto-insurance-agent (ADK Auto Insurance Agent)
 - Path: `adk-auto-insurance-agent`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent
-- Lenses: discovery-agentic
+- Lenses: ai-gateway, api-hub-discovery
 - Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid with Apigee API hub and Vertex AI.)
 - Summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
@@ -17,7 +17,7 @@ Total active samples: 52
 ## advanced-api-security-actions-and-risk (Advanced API Security Actions and Risk Assessment v2)
 - Path: `advanced-api-security-actions-and-risk`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/advanced-api-security-actions-and-risk
-- Lenses: security, operations-analytics
+- Lenses: security, performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Requires Advanced API Security add-on; multi-condition Security Actions require Apigee Hybrid 1.16.0+.)
 - Summary: Automates Risk Assessment v2 custom profiles, batchCompute scoring, monitoring conditions, multi-condition IP+ASN Security Actions, and Abuse Detection feedback.
@@ -29,7 +29,7 @@ Total active samples: 52
 ## apigee-agent-skills (Apigee Agent Skills Pack (7 Portable Skills + Python Linter))
 - Path: `apigee-agent-skills`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills
-- Lenses: discovery-agentic, dev-experience, security, performance-ai
+- Lenses: dev-experience, ai-gateway, security, api-hub-discovery
 - Format: agent-skills | Scope: skills
 - Platform: Apigee X & Hybrid (Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories).)
 - Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and automated proxy review with aft_lint.py).
@@ -41,7 +41,7 @@ Total active samples: 52
 ## apihub-mcp-and-skills-registry (API hub MCP and Skills Registry)
 - Path: `apihub-mcp-and-skills-registry`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-mcp-and-skills-registry
-- Lenses: discovery-agentic, dev-experience
+- Lenses: api-hub-discovery, ai-gateway
 - Format: cli-script | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works with Apigee API hub alongside Apigee X, Hybrid, or third-party gateways (configure-and-deploy-server targets Apigee X).)
 - Summary: Registers MCP tool servers (mcp-api) and agentic skill manifests in Apigee API hub with custom agentic taxonomy attributes and discovery search.
@@ -53,7 +53,7 @@ Total active samples: 52
 ## apihub-plugin-aws-apigateway (API hub On-Ramp Plugin for AWS API Gateway)
 - Path: `apihub-plugins/aws/apigateway`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway
-- Lenses: discovery-agentic
+- Lenses: api-hub-discovery
 - Format: apihub-plugin | Scope: plugin
 - Platform: Apigee X & Hybrid (Requires Apigee API hub and an AWS API Gateway account.)
 - Summary: Configures the built-in system-aws-apigateway plugin plus optional EventBridge real-time sync to Apigee API hub.
@@ -65,7 +65,7 @@ Total active samples: 52
 ## apihub-plugin-azure-apim-eventgrid (API hub Real-Time On-Ramp for Azure APIM (Event Grid + WIF))
 - Path: `apihub-plugins/azure/apim`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure/apim
-- Lenses: discovery-agentic
+- Lenses: api-hub-discovery
 - Format: apihub-plugin | Scope: plugin
 - Platform: Apigee X & Hybrid (Requires Apigee API hub and an Azure APIM instance with Workload Identity Federation.)
 - Summary: Streams Azure APIM create/update/delete events into Apigee API hub via Event Grid and Workload Identity Federation.
@@ -77,7 +77,7 @@ Total active samples: 52
 ## apihub-plugin-azure-apim-integration (API hub On-Ramp Plugin for Azure APIM (Application Integration))
 - Path: `apihub-plugins/azure-apim`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure-apim
-- Lenses: discovery-agentic
+- Lenses: api-hub-discovery
 - Format: apihub-plugin | Scope: plugin
 - Platform: Apigee X & Hybrid (Requires Apigee API hub and Google Cloud Application Integration.)
 - Summary: Synchronizes Azure API Management metadata into Apigee API hub using Application Integration templates.
@@ -89,7 +89,7 @@ Total active samples: 52
 ## apihub-portal-publish (API hub Onboarding and Portal Publish)
 - Path: `apihub-portal-publish`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-portal-publish
-- Lenses: discovery-agentic, dev-experience
+- Lenses: api-hub-discovery, dev-experience
 - Format: xml-proxy | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid with Apigee API hub and Integrated Developer Portal.)
 - Summary: Onboards an unmanaged API into Apigee API hub, deploys a managed proxy, and publishes docs to an Apigee Integrated Developer Portal.
@@ -125,7 +125,7 @@ Total active samples: 52
 ## basic-caching (Basic Response Caching)
 - Path: `basic-caching`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-caching
-- Lenses: performance-ai, getting-started
+- Lenses: performance-operations, getting-started
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Caches upstream responses using Apigee's ResponseCache policy to reduce backend load and latency.
@@ -137,7 +137,7 @@ Total active samples: 52
 ## basic-quota (Basic API Quota)
 - Path: `basic-quota`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/basic-quota
-- Lenses: security, performance-ai, getting-started
+- Lenses: security, performance-operations, getting-started
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Enforces per-app API consumption quotas driven by Apigee API Product quota configuration.
@@ -173,7 +173,7 @@ Total active samples: 52
 ## cloud-logging (Cloud Logging via PostClientFlow)
 - Path: `cloud-logging`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/cloud-logging
-- Lenses: operations-analytics
+- Lenses: performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires Logging Log Writer IAM role).)
 - Summary: Asynchronously writes structured API request logs to Google Cloud Logging using MessageLogging in PostClientFlow.
@@ -269,7 +269,7 @@ Total active samples: 52
 ## exposing-to-internet (Expose Apigee X via External HTTPS Load Balancer)
 - Path: `exposing-to-internet`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/exposing-to-internet
-- Lenses: operations-analytics
+- Lenses: performance-operations
 - Format: networking | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (provisions GCP PSC NEG and External HTTPS Load Balancer).)
 - Summary: Provisions a Google Cloud External Application Load Balancer and managed TLS certificate in front of Apigee X.
@@ -281,7 +281,7 @@ Total active samples: 52
 ## extension-processor-grpc (Service Extensions Callout Processor (gRPC))
 - Path: `extension-processor-grpc`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-grpc
-- Lenses: operations-analytics, performance-ai
+- Lenses: performance-operations
 - Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (uses Cloud Load Balancing Service Extensions).)
 - Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for gRPC traffic.
@@ -293,7 +293,7 @@ Total active samples: 52
 ## extension-processor-http (Service Extensions Callout Processor (HTTP))
 - Path: `extension-processor-http`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/extension-processor-http
-- Lenses: operations-analytics, performance-ai
+- Lenses: performance-operations
 - Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X only (Apigee X only (uses Cloud Load Balancing Service Extensions).)
 - Summary: Integrates Apigee API management with Cloud Load Balancing Service Extensions for HTTP traffic.
@@ -317,7 +317,7 @@ Total active samples: 52
 ## grpc (gRPC Proxy to Cloud Run)
 - Path: `grpc`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/grpc
-- Lenses: performance-ai, dev-experience
+- Lenses: performance-operations, dev-experience
 - Format: xml-proxy | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Proxies native HTTP/2 gRPC traffic securely through Apigee to a gRPC service running on Cloud Run.
@@ -365,7 +365,7 @@ Total active samples: 52
 ## llm-circuit-breaking (LLM Multi-Region Circuit Breaking and Failover)
 - Path: `llm-circuit-breaking`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-circuit-breaking
-- Lenses: performance-ai, operations-analytics
+- Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires Vertex AI access).)
 - Summary: Protects Vertex AI LLM endpoints with rolling-window quota circuit breaking and automatic secondary-region failover.
@@ -377,7 +377,7 @@ Total active samples: 52
 ## llm-function-calling (LLM Function Calling Tool Proxy)
 - Path: `llm-function-calling`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-function-calling
-- Lenses: discovery-agentic, performance-ai
+- Lenses: ai-gateway
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Exposes a managed Apigee API proxy as a verified tool endpoint for Gemini function calling workflows.
@@ -389,7 +389,7 @@ Total active samples: 52
 ## llm-inference-gateway (Apigee with GKE Inference Gateway)
 - Path: `llm-inference-gateway`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-inference-gateway
-- Lenses: performance-ai, security
+- Lenses: ai-gateway, security, performance-operations
 - Format: xml-proxy | Scope: multi-service
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid (requires GKE Inference Gateway cluster).)
 - Summary: Pairs Apigee authorization and rate limiting with GKE Inference Gateway for self-hosted LLM workloads.
@@ -401,7 +401,7 @@ Total active samples: 52
 ## llm-logging (LLM Prompt and Response Logging)
 - Path: `llm-logging`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-logging
-- Lenses: operations-analytics, performance-ai
+- Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Asynchronously logs structured LLM prompts and candidate responses to Google Cloud Logging via PostClientFlow.
@@ -413,7 +413,7 @@ Total active samples: 52
 ## llm-proxy-mode-and-prompt-limits (LLM Proxy Mode and Prompt Token Limits)
 - Path: `llm-proxy-mode-and-prompt-limits`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-proxy-mode-and-prompt-limits
-- Lenses: performance-ai, security
+- Lenses: ai-gateway, security
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X only (PromptTokenLimit and LLMTokenQuota work on Apigee X and Hybrid 1.16.1+; ProxyOperationMode=LLM and LLMResponse formatting are Apigee X only.)
 - Summary: Enforces PromptTokenLimit burst protection and per-user LLMTokenQuota with native LLM ProxyOperationMode and provider-native LLMResponse error formatting.
@@ -425,7 +425,7 @@ Total active samples: 52
 ## llm-routing (Multi-Provider LLM Routing)
 - Path: `llm-routing`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-routing
-- Lenses: performance-ai
+- Lenses: ai-gateway
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Routes OpenAI-compatible chat completion requests across Vertex AI, Mistral, and HuggingFace using KVM-backed routing.
@@ -437,7 +437,7 @@ Total active samples: 52
 ## llm-security-v2 (LLM Security with Native Model Armor Policies)
 - Path: `llm-security-v2`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-security-v2
-- Lenses: security, performance-ai
+- Lenses: security, ai-gateway
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.14+ (requires Model Armor API).)
 - Summary: Protects LLM prompts and responses against prompt injection and unsafe content using native SanitizeUserPrompt and SanitizeModelResponse policies.
@@ -449,7 +449,7 @@ Total active samples: 52
 ## llm-semantic-cache-v2 (LLM Semantic Caching with Native Policies)
 - Path: `llm-semantic-cache-v2`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-semantic-cache-v2
-- Lenses: performance-ai
+- Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.14+ (requires Vertex AI Vector Search).)
 - Summary: Caches semantically equivalent LLM responses using native SemanticCacheLookup and SemanticCachePopulate policies backed by Vertex AI Vector Search.
@@ -461,7 +461,7 @@ Total active samples: 52
 ## llm-sse-logging (Streaming LLM SSE Logging)
 - Path: `llm-sse-logging`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-logging
-- Lenses: operations-analytics, performance-ai
+- Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).)
 - Summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchronously to Google Cloud Logging.
@@ -473,7 +473,7 @@ Total active samples: 52
 ## llm-sse-security (Streaming LLM SSE Model Armor Security)
 - Path: `llm-sse-security`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-sse-security
-- Lenses: security, performance-ai
+- Lenses: security, ai-gateway
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.15+ (EventFlow SSE support).)
 - Summary: Inspects streaming Server-Sent Events (SSE) LLM responses in real time using Model Armor and EventFlow.
@@ -485,7 +485,7 @@ Total active samples: 52
 ## llm-token-limits-v2 (LLM Token Quotas with API Products)
 - Path: `llm-token-limits-v2`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-token-limits-v2
-- Lenses: performance-ai, operations-analytics
+- Lenses: ai-gateway, performance-operations
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.14+.)
 - Summary: Enforces real-time LLM token consumption limits using API Product LLM quota configurations and native AFT YAML.
@@ -497,7 +497,7 @@ Total active samples: 52
 ## llm-vertexai-agent (Vertex AI Agent Backed by Apigee Proxy)
 - Path: `llm-vertexai-agent`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/llm-vertexai-agent
-- Lenses: discovery-agentic, performance-ai
+- Lenses: ai-gateway
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Connects a Vertex AI Agent Builder agent to backend APIs governed and secured by an Apigee proxy.
@@ -509,7 +509,7 @@ Total active samples: 52
 ## mcp-proxy-governance (MCP Proxy Governance)
 - Path: `mcp-proxy-governance`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/mcp-proxy-governance
-- Lenses: security, discovery-agentic, performance-ai
+- Lenses: ai-gateway, security, api-hub-discovery
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid 1.16.1+ (server/discover requires Hybrid 1.17.4+).)
 - Summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tiered API products, automatic tools/list filtering, and per-tool quotas.
@@ -581,7 +581,7 @@ Total active samples: 52
 ## spike-arrest (Traffic Smoothing with Spike Arrest)
 - Path: `spike-arrest`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/spike-arrest
-- Lenses: performance-ai, security, getting-started
+- Lenses: security, performance-operations, getting-started
 - Format: aft-yaml | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Protects upstream backends from sudden request bursts using Apigee's SpikeArrest smoothing policy.
@@ -605,7 +605,7 @@ Total active samples: 52
 ## traffic-mirroring-sharedflow (Shadow Traffic Mirroring Shared Flow)
 - Path: `traffic-mirroring-sharedflow`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/traffic-mirroring-sharedflow
-- Lenses: operations-analytics, dev-experience
+- Lenses: performance-operations, dev-experience
 - Format: xml-sharedflow | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Mirrors live API traffic asynchronously to a shadow backend via a reusable Shared Flow without impacting client latency.
@@ -617,7 +617,7 @@ Total active samples: 52
 ## websockets (WebSockets Proxy to Cloud Run)
 - Path: `websockets`
 - GitHub: https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/websockets
-- Lenses: performance-ai, dev-experience
+- Lenses: performance-operations, dev-experience
 - Format: xml-proxy | Scope: functional-reference
 - Platform: Apigee X & Hybrid (Works on Apigee X and Apigee Hybrid.)
 - Summary: Proxies full-duplex WebSocket connections securely through Apigee to an echo server on Cloud Run.

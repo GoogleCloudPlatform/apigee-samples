@@ -19,9 +19,9 @@ summary: Governs Model Context Protocol (MCP) tool access with ParsePayload, tie
 status: active
 scope: functional-reference
 lenses:
+  - ai-gateway
   - security
-  - discovery-agentic
-  - performance-ai
+  - api-hub-discovery
 platforms:
   apigee_x: true
   apigee_hybrid: true

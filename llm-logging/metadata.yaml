@@ -19,8 +19,8 @@ summary: Asynchronously logs structured LLM prompts and candidate responses to G
 status: active
 scope: functional-reference
 lenses:
-  - operations-analytics
-  - performance-ai
+  - ai-gateway
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

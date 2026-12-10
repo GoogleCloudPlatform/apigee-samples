@@ -18,7 +18,7 @@ summary: Deprecated v1 per-user LLM token quota sample; see llm-token-limits-v2 
 status: deprecated
 scope: functional-reference
 lenses:
-  - performance-ai
+  - ai-gateway
 platforms:
   apigee_x: true
   apigee_hybrid: true

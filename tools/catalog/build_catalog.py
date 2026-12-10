@@ -52,11 +52,26 @@ VALID_FORMATS = frozenset({
     "networking",
 })
 LENS_META = {
-    "security": ("Security", "Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security."),
-    "performance-ai": ("Performance and AI", "LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing."),
-    "dev-experience": ("Developer Experience", "AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification."),
-    "discovery-agentic": ("Discovery and Agentic", "API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills."),
-    "operations-analytics": ("Operations and Analytics", "Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry."),
+    "security": (
+        "Security",
+        "Authentication, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and Advanced API Security.",
+    ),
+    "ai-gateway": (
+        "AI Gateway & Agents",
+        "LLM proxy mode, prompt and token quotas, semantic caching, multi-provider routing, SSE guardrails, MCP governance, and Vertex AI agents.",
+    ),
+    "api-hub-discovery": (
+        "API Hub & Discovery",
+        "API hub cataloging for REST, MCP, and skills, developer portals, and AWS/Azure multi-gateway plugins.",
+    ),
+    "dev-experience": (
+        "Developer Experience",
+        "AFT YAML authoring, gcloud CI/CD, Shared Flows vs. AFT, CEL/Java callouts, offline linting, and Apigee Agent Skills.",
+    ),
+    "performance-operations": (
+        "Performance & Operations",
+        "Caching, spike arrest, gRPC, WebSockets, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring.",
+    ),
 }
 VALID_LENSES = frozenset(LENS_META.keys()) | {"getting-started"}
 

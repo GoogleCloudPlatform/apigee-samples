@@ -19,8 +19,8 @@ summary: Enforces real-time LLM token consumption limits using API Product LLM q
 status: active
 scope: functional-reference
 lenses:
-  - performance-ai
-  - operations-analytics
+  - ai-gateway
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

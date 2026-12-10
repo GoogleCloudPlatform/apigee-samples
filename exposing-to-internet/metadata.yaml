@@ -19,7 +19,7 @@ summary: Provisions a Google Cloud External Application Load Balancer and manage
 status: active
 scope: multi-service
 lenses:
-  - operations-analytics
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: false

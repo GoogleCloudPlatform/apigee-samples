@@ -6,23 +6,23 @@
   "lenses": {
     "security": {
       "title": "Security",
-      "description": "Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security."
+      "description": "Authentication, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and Advanced API Security."
     },
-    "performance-ai": {
-      "title": "Performance and AI",
-      "description": "LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing."
+    "ai-gateway": {
+      "title": "AI Gateway & Agents",
+      "description": "LLM proxy mode, prompt and token quotas, semantic caching, multi-provider routing, SSE guardrails, MCP governance, and Vertex AI agents."
+    },
+    "api-hub-discovery": {
+      "title": "API Hub & Discovery",
+      "description": "API hub cataloging for REST, MCP, and skills, developer portals, and AWS/Azure multi-gateway plugins."
     },
     "dev-experience": {
       "title": "Developer Experience",
-      "description": "AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification."
+      "description": "AFT YAML authoring, gcloud CI/CD, Shared Flows vs. AFT, CEL/Java callouts, offline linting, and Apigee Agent Skills."
     },
-    "discovery-agentic": {
-      "title": "Discovery and Agentic",
-      "description": "API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills."
-    },
-    "operations-analytics": {
-      "title": "Operations and Analytics",
-      "description": "Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry."
+    "performance-operations": {
+      "title": "Performance & Operations",
+      "description": "Caching, spike arrest, gRPC, WebSockets, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring."
     }
   },
   "samples": [
@@ -35,7 +35,8 @@
       "superseded_by": null,
       "scope": "multi-service",
       "lenses": [
-        "discovery-agentic"
+        "ai-gateway",
+        "api-hub-discovery"
       ],
       "platforms": {
         "apigee_x": true,
@@ -73,7 +74,7 @@
       "scope": "functional-reference",
       "lenses": [
         "security",
-        "operations-analytics"
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -109,10 +110,10 @@
       "superseded_by": null,
       "scope": "skills",
       "lenses": [
-        "discovery-agentic",
         "dev-experience",
+        "ai-gateway",
         "security",
-        "performance-ai"
+        "api-hub-discovery"
       ],
       "platforms": {
         "apigee_x": true,
@@ -145,8 +146,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "discovery-agentic",
-        "dev-experience"
+        "api-hub-discovery",
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -177,7 +178,7 @@
       "superseded_by": null,
       "scope": "plugin",
       "lenses": [
-        "discovery-agentic"
+        "api-hub-discovery"
       ],
       "platforms": {
         "apigee_x": true,
@@ -207,7 +208,7 @@
       "superseded_by": null,
       "scope": "plugin",
       "lenses": [
-        "discovery-agentic"
+        "api-hub-discovery"
       ],
       "platforms": {
         "apigee_x": true,
@@ -237,7 +238,7 @@
       "superseded_by": null,
       "scope": "plugin",
       "lenses": [
-        "discovery-agentic"
+        "api-hub-discovery"
       ],
       "platforms": {
         "apigee_x": true,
@@ -267,7 +268,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "discovery-agentic",
+        "api-hub-discovery",
         "dev-experience"
       ],
       "platforms": {
@@ -374,7 +375,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
+        "performance-operations",
         "getting-started"
       ],
       "platforms": {
@@ -411,7 +412,7 @@
       "scope": "functional-reference",
       "lenses": [
         "security",
-        "performance-ai",
+        "performance-operations",
         "getting-started"
       ],
       "platforms": {
@@ -514,7 +515,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "operations-analytics"
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -783,7 +784,7 @@
       "superseded_by": null,
       "scope": "multi-service",
       "lenses": [
-        "operations-analytics"
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -813,8 +814,7 @@
       "superseded_by": null,
       "scope": "multi-service",
       "lenses": [
-        "operations-analytics",
-        "performance-ai"
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -848,8 +848,7 @@
       "superseded_by": null,
       "scope": "multi-service",
       "lenses": [
-        "operations-analytics",
-        "performance-ai"
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -917,7 +916,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
+        "performance-operations",
         "dev-experience"
       ],
       "platforms": {
@@ -1055,8 +1054,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
-        "operations-analytics"
+        "ai-gateway",
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1093,8 +1092,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "discovery-agentic",
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1130,8 +1128,9 @@
       "superseded_by": null,
       "scope": "multi-service",
       "lenses": [
-        "performance-ai",
-        "security"
+        "ai-gateway",
+        "security",
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1166,8 +1165,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "operations-analytics",
-        "performance-ai"
+        "ai-gateway",
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1202,7 +1201,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
+        "ai-gateway",
         "security"
       ],
       "platforms": {
@@ -1238,7 +1237,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1278,7 +1277,7 @@
       "scope": "functional-reference",
       "lenses": [
         "security",
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1319,7 +1318,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai"
+        "ai-gateway",
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1353,8 +1353,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "operations-analytics",
-        "performance-ai"
+        "ai-gateway",
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1391,7 +1391,7 @@
       "scope": "functional-reference",
       "lenses": [
         "security",
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1430,8 +1430,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
-        "operations-analytics"
+        "ai-gateway",
+        "performance-operations"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1467,8 +1467,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "discovery-agentic",
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1505,9 +1504,9 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
+        "ai-gateway",
         "security",
-        "discovery-agentic",
-        "performance-ai"
+        "api-hub-discovery"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1713,8 +1712,8 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
         "security",
+        "performance-operations",
         "getting-started"
       ],
       "platforms": {
@@ -1784,7 +1783,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "operations-analytics",
+        "performance-operations",
         "dev-experience"
       ],
       "platforms": {
@@ -1819,7 +1818,7 @@
       "superseded_by": null,
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai",
+        "performance-operations",
         "dev-experience"
       ],
       "platforms": {
@@ -1884,7 +1883,7 @@
       "scope": "functional-reference",
       "lenses": [
         "security",
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1926,7 +1925,7 @@
       "superseded_by": "llm-semantic-cache-v2",
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -1965,7 +1964,7 @@
       "superseded_by": "llm-token-limits-v2",
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,
@@ -2001,7 +2000,7 @@
       "superseded_by": "llm-token-limits-v2",
       "scope": "functional-reference",
       "lenses": [
-        "performance-ai"
+        "ai-gateway"
       ],
       "platforms": {
         "apigee_x": true,

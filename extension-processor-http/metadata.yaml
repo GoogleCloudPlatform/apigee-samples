@@ -18,8 +18,7 @@ summary: Integrates Apigee API management with Cloud Load Balancing Service Exte
 status: active
 scope: multi-service
 lenses:
-  - operations-analytics
-  - performance-ai
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: false

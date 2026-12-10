@@ -18,8 +18,8 @@ summary: Captures and logs Server-Sent Events (SSE) LLM token streams asynchrono
 status: active
 scope: functional-reference
 lenses:
-  - operations-analytics
-  - performance-ai
+  - ai-gateway
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

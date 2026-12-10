@@ -20,7 +20,7 @@ status: active
 scope: functional-reference
 lenses:
   - security
-  - operations-analytics
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

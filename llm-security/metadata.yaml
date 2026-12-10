@@ -19,7 +19,7 @@ status: deprecated
 scope: functional-reference
 lenses:
   - security
-  - performance-ai
+  - ai-gateway
 platforms:
   apigee_x: true
   apigee_hybrid: true

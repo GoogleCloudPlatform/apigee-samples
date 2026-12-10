@@ -19,7 +19,8 @@ summary: Caches semantically equivalent LLM responses using native SemanticCache
 status: active
 scope: functional-reference
 lenses:
-  - performance-ai
+  - ai-gateway
+  - performance-operations
 platforms:
   apigee_x: true
   apigee_hybrid: true

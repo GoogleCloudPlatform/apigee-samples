@@ -18,8 +18,7 @@ summary: Exposes a managed Apigee API proxy as a verified tool endpoint for Gemi
 status: active
 scope: functional-reference
 lenses:
-  - discovery-agentic
-  - performance-ai
+  - ai-gateway
 platforms:
   apigee_x: true
   apigee_hybrid: true

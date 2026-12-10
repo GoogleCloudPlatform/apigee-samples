@@ -19,10 +19,10 @@ summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy sk
 status: active
 scope: skills
 lenses:
-  - discovery-agentic
   - dev-experience
+  - ai-gateway
   - security
-  - performance-ai
+  - api-hub-discovery
 platforms:
   apigee_x: true
   apigee_hybrid: true

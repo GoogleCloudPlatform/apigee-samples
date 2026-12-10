@@ -10,11 +10,11 @@
 
 ## Practitioner Guides
 
-- [Security](lenses/security.md): Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
-- [Performance and AI](lenses/performance-ai.md): LLM serving, semantic caching, token limits, circuit breaking, streaming SSE, caching, and traffic smoothing.
-- [Developer Experience](lenses/dev-experience.md): AFT YAML authoring, gcloud CI/CD, Java/CEL callouts, proxy patterns, and local verification.
-- [Discovery and Agentic](lenses/discovery-agentic.md): API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
-- [Operations and Analytics](lenses/operations-analytics.md): Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
+- [Security](lenses/security.md): Authentication, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and Advanced API Security.
+- [AI Gateway & Agents](lenses/ai-gateway.md): LLM proxy mode, prompt and token quotas, semantic caching, multi-provider routing, SSE guardrails, MCP governance, and Vertex AI agents.
+- [API Hub & Discovery](lenses/api-hub-discovery.md): API hub cataloging for REST, MCP, and skills, developer portals, and AWS/Azure multi-gateway plugins.
+- [Developer Experience](lenses/dev-experience.md): AFT YAML authoring, gcloud CI/CD, Shared Flows vs. AFT, CEL/Java callouts, offline linting, and Apigee Agent Skills.
+- [Performance & Operations](lenses/performance-operations.md): Caching, spike arrest, gRPC, WebSockets, PostClientFlow Cloud Logging, SSE telemetry, shadow mirroring, load balancing, and monitoring.
 
 ## Active Samples (52)
 

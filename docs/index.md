@@ -40,7 +40,7 @@ Whether you are hardening enterprise APIs, managing LLM token budgets and safety
 
 <div class="grid cards" markdown>
 
--   **Security & Zero-Trust**
+-   **Security**
 
     ---
 
@@ -48,37 +48,37 @@ Whether you are hardening enterprise APIs, managing LLM token budgets and safety
 
     [Security Guide](lenses/security.md)
 
--   **Performance & AI Gateway**
+-   **AI Gateway & Agents**
 
     ---
 
-    Control LLM latency, cost, and resilience with native token quotas, prompt limits, semantic caching, multi-provider routing, circuit breaking, SSE streaming, gRPC, WebSockets, and caching.
+    Govern LLMs and AI agents with native token quotas, prompt burst limits, Model Armor screening, Vertex AI semantic caching, multi-provider routing, SSE guardrails, and MCP tool policies.
 
-    [Performance & AI Guide](lenses/performance-ai.md)
+    [AI Gateway & Agents Guide](lenses/ai-gateway.md)
 
--   **Developer Experience & CI/CD**
+-   **API Hub & Discovery**
 
     ---
 
-    Author declarative Apigee Feature Templates (YAML), automate deployments with `gcloud` and Cloud Build, structure Shared Flows alongside AFT, lint offline, and extend proxies with CEL or Java.
+    Centralize REST, MCP, and skill catalogs in API hub, publish developer portals for consumer discovery, register MCP tool schemas for agents, and sync gateways from AWS and Azure.
+
+    [API Hub & Discovery Guide](lenses/api-hub-discovery.md)
+
+-   **Developer Experience**
+
+    ---
+
+    Author declarative Apigee Feature Templates (YAML), automate deployments with `gcloud` and Cloud Build, structure Shared Flows alongside AFT, lint offline, and install Apigee Agent Skills.
 
     [Developer Experience Guide](lenses/dev-experience.md)
 
--   **Discovery, MCP & Agentic**
+-   **Performance & Operations**
 
     ---
 
-    Govern MCP tool servers with per-tool quotas and automatic `tools/list` filtering, catalog REST/MCP/skills in API hub, connect AWS and Azure gateways, and install Apigee Agent Skills.
+    Optimize throughput and reliability with caching, spike arrest, gRPC, WebSockets, asynchronous `PostClientFlow` logging, SSE telemetry, shadow traffic mirroring, and posture monitoring.
 
-    [Discovery & Agentic Guide](lenses/discovery-agentic.md)
-
--   **Operations & Analytics**
-
-    ---
-
-    Stream asynchronous logs via `PostClientFlow`, capture SSE token telemetry, run shadow traffic mirroring Shared Flows, expose external load balancers, and monitor security posture.
-
-    [Operations & Analytics Guide](lenses/operations-analytics.md)
+    [Performance & Operations Guide](lenses/performance-operations.md)
 
 -   **Ecosystem & Tooling**
 
@@ -151,6 +151,6 @@ Modern samples author proxies as concise, declarative **Apigee Feature Templates
 
     ---
 
-    Every sample is a self-contained directory (`env.sh`, declarative config, deployment, tests, and cleanup) on [GitHub](https://github.com/GoogleCloudPlatform/apigee-samples) ready to customize in your own workflow.
+    Every sample is a self-contained directory on [GitHub](https://github.com/GoogleCloudPlatform/apigee-samples) ready to clone, customize, and run in your own workflow.
 
 </div>

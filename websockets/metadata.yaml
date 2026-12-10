@@ -19,7 +19,7 @@ summary: Proxies full-duplex WebSocket connections securely through Apigee to an
 status: active
 scope: functional-reference
 lenses:
-  - performance-ai
+  - performance-operations
   - dev-experience
 platforms:
   apigee_x: true
