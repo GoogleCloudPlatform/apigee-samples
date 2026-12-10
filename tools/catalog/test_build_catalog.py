@@ -92,7 +92,6 @@ class BuildCatalogTest(unittest.TestCase):
           # Security
 
           <!-- BEGIN GENERATED CATALOG: security -->
-          placeholder
           <!-- END GENERATED CATALOG: security -->
           """,
       )

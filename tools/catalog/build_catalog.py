@@ -345,7 +345,7 @@ def sync_lens_markdown_pages(
   if not lenses_dir.is_dir():
     return
   pattern = re.compile(
-      r"(<!-- BEGIN GENERATED CATALOG: ([a-z0-9-]+) -->\n).*?(\n<!-- END GENERATED CATALOG: \2 -->)",
+      r"(<!-- BEGIN GENERATED CATALOG: ([a-z0-9-]+) -->\n).*?(<!-- END GENERATED CATALOG: \2 -->)",
       re.DOTALL,
   )
   for md_file in sorted(lenses_dir.glob("*.md")):
@@ -353,7 +353,7 @@ def sync_lens_markdown_pages(
     def _repl(match: re.Match[str]) -> str:
       lens_id = match.group(2)
       table = render_lens_markdown_table(lens_id, items)
-      return f"{match.group(1)}{table}{match.group(3)}"
+      return f"{match.group(1)}{table}\n{match.group(3)}"
     updated = pattern.sub(_repl, orig)
     if updated != orig:
       rel = md_file.relative_to(repo_root).as_posix()
