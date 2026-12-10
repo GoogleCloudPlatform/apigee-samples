@@ -1,7 +1,7 @@
 <!-- cspell:ignore agy aftlint apihub guardrails -->
 # Apigee Samples
 
-Ready-to-run configuration examples for [Google Cloud Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) covering API security, AI Gateway and LLM governance, MCP tool controls, API hub discovery, and CI/CD automation.
+Ready-to-run configuration examples for [Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) covering API security, AI Gateway and LLM governance, MCP tool controls, API hub discovery, and CI/CD automation.
 
 Each sample isolates a focused capability with self-contained deployment, test, and cleanup scripts so you can deploy and explore patterns in minutes.
 

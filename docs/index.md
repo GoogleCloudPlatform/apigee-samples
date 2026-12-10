@@ -6,14 +6,13 @@ hide:
 <!-- cspell:ignore aftlint apihub PostClientFlow -->
 # <img src="img/Apigee-512-color.png" alt="Apigee Logo" width="40" style="vertical-align: middle; margin-right: 10px;" /> Apigee Samples
 
-**Build, secure, and govern APIs and AI agents with Google Cloud Apigee.**
+**Build, secure, and govern APIs, LLMs, and MCP tools with Apigee.**
 
-Explore ready-to-run configuration examples covering API security, AI Gateway and LLM governance, Model Context Protocol (MCP) tool controls, API hub discovery, and CI/CD automation. Deploy any pattern to your environment in minutes, or pair these verified baselines with **Apigee Agent Skills** to build custom proxies with your AI coding assistant.
+Whether you are hardening enterprise APIs, managing LLM token budgets and safety, governing Model Context Protocol (MCP) tools, cataloging services across clouds, or automating delivery in CI/CD, Apigee gives platform, security, and application teams one control plane across the full API and AI lifecycle. Explore verified examples you can run in minutes, or pair them with **Apigee Agent Skills** so your coding assistant builds production-ready proxies with you.
 
 <div class="apigee-hero-actions">
-  <a class="apigee-btn-primary" href="samples/">Browse Sample Explorer</a>
+  <a class="apigee-btn-primary" href="samples/">Explore Samples</a>
   <a class="apigee-btn-secondary" href="getting-started/ai-quickstart/">AI-Assisted Quickstart</a>
-  <a class="apigee-btn-secondary" href="samples/apigee-agent-skills/">Apigee Agent Skills</a>
 </div>
 
 <div class="apigee-stats-grid">
@@ -37,35 +36,61 @@ Explore ready-to-run configuration examples covering API security, AI Gateway an
 
 ---
 
-## Three Ways to Start
+## Explore by Focus Area
 
 <div class="grid cards" markdown>
 
--   **1. Try in Cloud Shell (Zero Setup)**
+-   **Security & Zero-Trust**
 
     ---
 
-    Pick any capability in the Sample Explorer and click **Open in Cloud Shell** to launch an interactive, step-by-step walkthrough in your browser with `gcloud`, `curl`, and `jq` pre-installed.
+    Protect APIs, private backends, and models with OAuth 2.0 scopes, external IdP JWTs, mutual TLS, Cloud DLP redaction, threat protection, Model Armor screening, and Advanced API Security.
 
-    [Open Sample Explorer](samples/index.md)
+    [Security Guide](lenses/security.md)
 
--   **2. Build Custom Proxies with AI**
-
-    ---
-
-    Describe the API or AI Gateway behavior you need in plain language using Antigravity CLI, Gemini CLI, Claude Code, Cursor, or Codex. Your assistant discovers verified samples and applies Apigee Agent Skills automatically.
-
-    [AI-Assisted Quickstart](getting-started/ai-quickstart.md)
-
--   **3. Clone & Customize Locally**
+-   **Performance & AI Gateway**
 
     ---
 
-    Every sample is a self-contained directory with declarative config, `env.sh`, deployment, tests, and cleanup scripts so you can inspect, adapt, and tear down resources cleanly.
+    Control LLM latency, cost, and resilience with native token quotas, prompt limits, semantic caching, multi-provider routing, circuit breaking, SSE streaming, gRPC, WebSockets, and caching.
 
-    [Browse on GitHub](https://github.com/GoogleCloudPlatform/apigee-samples)
+    [Performance & AI Guide](lenses/performance-ai.md)
+
+-   **Developer Experience & CI/CD**
+
+    ---
+
+    Author declarative Apigee Feature Templates (YAML), automate deployments with `gcloud` and Cloud Build, structure Shared Flows alongside AFT, lint offline, and extend proxies with CEL or Java.
+
+    [Developer Experience Guide](lenses/dev-experience.md)
+
+-   **Discovery, MCP & Agentic**
+
+    ---
+
+    Govern MCP tool servers with per-tool quotas and automatic `tools/list` filtering, catalog REST/MCP/skills in API hub, connect AWS and Azure gateways, and install Apigee Agent Skills.
+
+    [Discovery & Agentic Guide](lenses/discovery-agentic.md)
+
+-   **Operations & Analytics**
+
+    ---
+
+    Stream asynchronous logs via `PostClientFlow`, capture SSE token telemetry, run shadow traffic mirroring Shared Flows, expose external load balancers, and monitor security posture.
+
+    [Operations & Analytics Guide](lenses/operations-analytics.md)
+
+-   **Ecosystem & Tooling**
+
+    ---
+
+    Compare `gcloud`, `apigeecli`, `apigee-go-gen`, and Terraform across infrastructure and runtime layers, with links to landing zones, cluster operations guides, and reference architectures.
+
+    [Ecosystem & Tooling Guide](getting-started/ecosystem.md)
 
 </div>
+
+---
 
 ## Modern Apigee at a Glance
 
@@ -106,88 +131,26 @@ Modern samples author proxies as concise, declarative **Apigee Feature Templates
 
 ---
 
-## What You Can Build Here
+## How to Get Started
 
 <div class="grid cards" markdown>
 
--   **1. API Security & Zero-Trust Controls**
+-   **1. Launch in Cloud Shell**
 
     ---
 
-    Protect APIs and private backends with OAuth 2.0 scopes, external IdP JWT validation, mutual TLS, Cloud DLP redaction, threat protection, Model Armor screening, and Advanced API Security posture scoring.
+    Open any sample page in the [Sample Explorer](samples/index.md) and select **Open in Cloud Shell** for a guided browser walkthrough with `gcloud`, `curl`, and `jq` pre-installed.
 
--   **2. AI Gateway & MCP Governance**
-
-    ---
-
-    Manage LLM and agent traffic with native token quotas, prompt token limits, Vertex AI semantic caching, multi-provider routing, circuit breaking, SSE streaming guardrails, and per-tool MCP access controls.
-
--   **3. Declarative Proxies & CI/CD**
+-   **2. Build with Your AI Assistant**
 
     ---
 
-    Author readable Apigee Feature Templates (`template.yaml` + `features/*.yaml`), deploy natively with `gcloud apigee` and Cloud Build, validate proxies offline, and extend Apigee with CEL or Java callouts.
+    Describe the API, LLM, or MCP capability you need in Antigravity CLI, Gemini CLI, Claude Code, Cursor, or Codex. Your assistant discovers verified baselines and applies [Apigee Agent Skills](samples/apigee-agent-skills.md) automatically.
 
--   **4. API hub Discovery & AI-Assisted Authoring**
-
-    ---
-
-    Catalog REST APIs, MCP tool servers, and agent skills in Apigee API hub, connect AWS and Azure gateways, and equip coding assistants with portable `agentskills.io` Apigee skills.
-
-</div>
-
----
-
-## Explore by Practitioner Guide
-
-<div class="grid cards" markdown>
-
--   **Security**
+-   **3. Clone & Run Locally**
 
     ---
 
-    Authentication, authorization, threat protection, CORS, DLP, Model Armor, mTLS, and Advanced API Security.
-
-    [Explore Security](lenses/security.md)
-
--   **Performance & AI**
-
-    ---
-
-    LLM quotas, prompt token limits, semantic caching, routing, circuit breaking, SSE streaming, gRPC, WebSockets, and caching.
-
-    [Explore Performance & AI](lenses/performance-ai.md)
-
--   **Developer Experience**
-
-    ---
-
-    AFT YAML authoring, Cloud Build CI/CD, Shared Flows vs. AFT guidance, custom code patterns, and offline linting.
-
-    [Explore Developer Experience](lenses/dev-experience.md)
-
--   **Discovery & Agentic**
-
-    ---
-
-    MCP governance, API hub cataloging, developer portals, multi-gateway plugins, Vertex AI agents, and Apigee Agent Skills.
-
-    [Explore Discovery & Agentic](lenses/discovery-agentic.md)
-
--   **Operations & Analytics**
-
-    ---
-
-    `PostClientFlow` Cloud Logging, SSE token logging, traffic mirroring Shared Flows, monitoring conditions, and load balancing.
-
-    [Explore Operations & Analytics](lenses/operations-analytics.md)
-
--   **Ecosystem & Companion Repos**
-
-    ---
-
-    Tooling recommendations and links to Terraform landing zones, cluster operations guides, and full AI Gateway architectures.
-
-    [Explore Ecosystem](getting-started/ecosystem.md)
+    Every sample is a self-contained directory (`env.sh`, declarative config, deployment, tests, and cleanup) on [GitHub](https://github.com/GoogleCloudPlatform/apigee-samples) ready to customize in your own workflow.
 
 </div>

@@ -14,8 +14,8 @@
 
 site_name: Apigee Samples
 site_url: https://googlecloudplatform.github.io/apigee-samples/
-site_description: Ready-to-run configuration examples for Google Cloud Apigee covering API security, AI Gateway, MCP governance, API hub, and CI/CD.
-site_author: Google Cloud Apigee Team
+site_description: Ready-to-run configuration examples for Apigee covering API security, AI Gateway, MCP governance, API hub, and CI/CD.
+site_author: Apigee Team
 repo_name: GoogleCloudPlatform/apigee-samples
 repo_url: https://github.com/GoogleCloudPlatform/apigee-samples
 edit_uri: edit/main/docs/

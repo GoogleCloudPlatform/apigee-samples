@@ -14,7 +14,7 @@
  limitations under the License.
 -->
 
-# Sync API metadata from AWS API Gateway to Google Cloud Apigee API hub
+# Sync API metadata from AWS API Gateway to Apigee API hub
 
 [Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub)
 offers a [plugin framework](https://cloud.google.com/apigee/docs/apihub/plugins)

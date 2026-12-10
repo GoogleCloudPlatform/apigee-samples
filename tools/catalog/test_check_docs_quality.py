@@ -120,7 +120,7 @@ class CheckDocsQualityTest(unittest.TestCase):
           """
           # Demo A
 
-          Uses CloudShell \u2014 awesome smoke test!
+          Uses CloudShell \u2014 awesome Google Cloud Apigee smoke test!
 
           [![Alt text](https://img.youtube.com/vi/abc123/0.jpg)](https://www.youtube.com/watch?v=abc123)
 
@@ -163,6 +163,7 @@ class CheckDocsQualityTest(unittest.TestCase):
       self.assertIn("nonexistent.sh", joined)
       self.assertIn("Let's get started!", joined)
       self.assertIn("smoke test", joined)
+      self.assertIn("Google Cloud Apigee", joined)
       self.assertIn("Congratulations", joined)
 
 

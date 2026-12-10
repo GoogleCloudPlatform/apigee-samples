@@ -14,7 +14,7 @@
  limitations under the License.
 -->
 
-# Sync API metadata from Azure API Management to Google Cloud Apigee API hub
+# Sync API metadata from Azure API Management to Apigee API hub
 
 [Apigee API hub](https://cloud.google.com/apigee/docs/apihub/what-is-api-hub)
 ingests API metadata through a
