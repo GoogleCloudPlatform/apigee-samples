@@ -19,9 +19,10 @@
 - [Operations and Analytics](llms-operations-analytics.txt): Cloud Logging, SSE logging, traffic mirroring, observability, and telemetry.
 - [Complete active reference dump](llms-full.txt): Detailed metadata, policies, scripts, and compatibility notes for all active samples.
 
-## Active Samples (47)
+## Active Samples (48)
 
 - [adk-auto-insurance-agent](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent) (xml-proxy, Apigee X & Hybrid, advanced-solution): Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
+- [apigee-agent-skills](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills) (agent-skills, Apigee X & Hybrid, skills): Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
 - [apihub-plugin-aws-apigateway](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway) (apihub-plugin, Apigee X & Hybrid, plugin): Configures the built-in system-aws-apigateway plugin plus optional EventBridge real-time sync to Apigee API hub.
 - [apihub-plugin-azure-apim-eventgrid](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure/apim) (apihub-plugin, Apigee X & Hybrid, plugin): Streams Azure APIM create/update/delete events into Apigee API hub via Event Grid and Workload Identity Federation.
 - [apihub-plugin-azure-apim-integration](https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/azure-apim) (apihub-plugin, Apigee X & Hybrid, plugin): Synchronizes Azure API Management metadata into Apigee API hub using Application Integration templates.

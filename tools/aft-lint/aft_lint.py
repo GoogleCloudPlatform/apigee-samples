@@ -70,6 +70,13 @@ class Finding:
     }
 
 
+def _rel(path: Path, base: Path) -> str:
+  try:
+    return path.relative_to(base).as_posix()
+  except ValueError:
+    return str(path)
+
+
 def _as_list(value: Any) -> list[Any]:
   if value is None:
     return []
@@ -298,7 +305,7 @@ def lint_aft_template(
     template_path: Path, repo_root: Path, skip_ex001: bool = False
 ) -> list[Finding]:
   findings: list[Finding] = []
-  rel_template = str(template_path.relative_to(repo_root))
+  rel_template = _rel(template_path, repo_root)
 
   try:
     raw_text = template_path.read_text(encoding="utf-8")
@@ -383,10 +390,7 @@ def lint_aft_template(
       continue
 
     feat_path = (template_path.parent / feat_rel).resolve()
-    try:
-      rel_feat = str(feat_path.relative_to(repo_root))
-    except ValueError:
-      rel_feat = str(feat_path)
+    rel_feat = _rel(feat_path, repo_root)
 
     if not feat_path.is_file():
       findings.append(
@@ -503,7 +507,7 @@ def lint_aft_template(
                 Finding("AFT-006", "error", rel_feat, f"Referenced JS resource file missing: {res['file']}")
             )
           else:
-            _check_js_content(res_file.read_text(encoding="utf-8"), str(res_file.relative_to(repo_root)), findings)
+            _check_js_content(res_file.read_text(encoding="utf-8"), _rel(res_file, repo_root), findings)
 
   # AFT-007: Streaming awareness on defaultEndpoint
   if has_default_endpoint_event_flow:
@@ -613,7 +617,7 @@ def lint_xml_bundle(
     bundle_dir: Path, repo_root: Path, skip_ex001: bool = False
 ) -> list[Finding]:
   findings: list[Finding] = []
-  rel_bundle = str(bundle_dir.relative_to(repo_root))
+  rel_bundle = _rel(bundle_dir, repo_root)
   is_sharedflow = bundle_dir.name == "sharedflowbundle"
 
   defined_policies: dict[str, Path] = {}
@@ -625,23 +629,23 @@ def lint_xml_bundle(
         root = tree.getroot()
         pname = root.attrib.get("name") or xml_file.stem
         defined_policies[pname] = xml_file
-        _scan_secrets_in_text(xml_file.read_text(encoding="utf-8"), str(xml_file.relative_to(repo_root)), findings)
+        _scan_secrets_in_text(xml_file.read_text(encoding="utf-8"), _rel(xml_file, repo_root), findings)
         if root.tag == "CORS":
           origins = (root.findtext("AllowOrigins") or "").strip()
           creds = (root.findtext("AllowCredentials") or "").strip().lower() == "true"
           if origins == "*" and creds:
             findings.append(
-                Finding("SEC-005", "error", str(xml_file.relative_to(repo_root)), f"CORS policy '{pname}' combines AllowOrigins='*' with AllowCredentials=true.")
+                Finding("SEC-005", "error", _rel(xml_file, repo_root), f"CORS policy '{pname}' combines AllowOrigins='*' with AllowCredentials=true.")
             )
         if root.tag == "Javascript":
           tl = root.attrib.get("timeLimit")
           if tl and tl.isdigit() and int(tl) > 200:
             findings.append(
-                Finding("PERF-001", "warning", str(xml_file.relative_to(repo_root)), f"Javascript policy '{pname}' sets timeLimit={tl}ms (> 200ms).")
+                Finding("PERF-001", "warning", _rel(xml_file, repo_root), f"Javascript policy '{pname}' sets timeLimit={tl}ms (> 200ms).")
             )
       except ET.ParseError as exc:
         findings.append(
-            Finding("XML-001", "error", str(xml_file.relative_to(repo_root)), f"Invalid XML: {exc}")
+            Finding("XML-001", "error", _rel(xml_file, repo_root), f"Invalid XML: {exc}")
         )
 
   referenced_policies: set[str] = set()
@@ -658,13 +662,13 @@ def lint_xml_bundle(
             referenced_policies.add(name_el.text.strip())
       except ET.ParseError as exc:
         findings.append(
-            Finding("XML-001", "error", str(txml.relative_to(repo_root)), f"Invalid target XML: {exc}")
+            Finding("XML-001", "error", _rel(txml, repo_root), f"Invalid target XML: {exc}")
         )
 
   endpoints_dir = bundle_dir / ("sharedflows" if is_sharedflow else "proxies")
   if endpoints_dir.is_dir():
     for exml in sorted(endpoints_dir.glob("*.xml")):
-      rel_ep = str(exml.relative_to(repo_root))
+      rel_ep = _rel(exml, repo_root)
       try:
         root = ET.parse(exml).getroot()
         for name_el in root.findall(".//Step/Name"):
@@ -694,13 +698,13 @@ def lint_xml_bundle(
   for pname, ppath in sorted(defined_policies.items()):
     if pname not in referenced_policies:
       findings.append(
-          Finding("BN005", "warning", str(ppath.relative_to(repo_root)), f"Policy '{pname}' is never attached.")
+          Finding("BN005", "warning", _rel(ppath, repo_root), f"Policy '{pname}' is never attached.")
       )
 
   jsc_dir = bundle_dir / "resources" / "jsc"
   if jsc_dir.is_dir():
     for js_file in sorted(jsc_dir.glob("*.js")):
-      _check_js_content(js_file.read_text(encoding="utf-8", errors="ignore"), str(js_file.relative_to(repo_root)), findings)
+      _check_js_content(js_file.read_text(encoding="utf-8", errors="ignore"), _rel(js_file, repo_root), findings)
 
   return findings
 

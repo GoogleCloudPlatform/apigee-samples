@@ -2,7 +2,15 @@
 
 > Auth, OAuth 2.0, JWT, mTLS, DLP, threat protection, Model Armor, and API security.
 
-## Active Functional References (17)
+## Active Functional References (18)
+
+### apigee-agent-skills - Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
+- Path: `apigee-agent-skills` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills)
+- Format: `agent-skills` | Scope: `skills` | Platform: Apigee X & Hybrid
+- Compatibility: Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories).
+- Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
+- Policies: n/a
+- Deploy: `See README.md` | Smoke test: `validate-skills.sh` | Cleanup: `See README.md`
 
 ### apiproduct-operations - API Product Operations
 - Path: `apiproduct-operations` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apiproduct-operations)

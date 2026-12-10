@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "total_samples": 52,
-  "active_samples": 47,
+  "total_samples": 53,
+  "active_samples": 48,
   "deprecated_samples": 5,
   "lenses": {
     "security": {
@@ -60,6 +60,40 @@
       "smoke_test": null,
       "video_url": null,
       "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent"
+    },
+    {
+      "id": "apigee-agent-skills",
+      "path": "apigee-agent-skills",
+      "title": "Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)",
+      "summary": "Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).",
+      "status": "active",
+      "superseded_by": null,
+      "scope": "skills",
+      "lenses": [
+        "discovery-agentic",
+        "dev-experience",
+        "security",
+        "performance-ai"
+      ],
+      "platforms": {
+        "apigee_x": true,
+        "apigee_hybrid": true,
+        "min_hybrid_version": null,
+        "compatibility_note": "Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories)."
+      },
+      "format": "agent-skills",
+      "submodules": [
+        "core-proxy",
+        "ai-gateway",
+        "api-hub",
+        "security"
+      ],
+      "policies": [],
+      "deploy_script": null,
+      "cleanup_script": null,
+      "smoke_test": "validate-skills.sh",
+      "video_url": null,
+      "github_url": "https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills"
     },
     {
       "id": "apihub-plugin-aws-apigateway",

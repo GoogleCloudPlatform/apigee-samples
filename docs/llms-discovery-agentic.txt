@@ -2,7 +2,7 @@
 
 > API hub onboarding, developer portals, MCP, agentic tools, and customer Apigee Skills.
 
-## Active Functional References (7)
+## Active Functional References (8)
 
 ### adk-auto-insurance-agent - ADK Auto Insurance Agent
 - Path: `adk-auto-insurance-agent` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/adk-auto-insurance-agent)
@@ -11,6 +11,14 @@
 - Summary: Connects a Vertex AI Agent Development Kit (ADK) agent to APIs discovered through Apigee API hub.
 - Policies: AssignMessage, CORS, ExtractVariables, Javascript, VerifyAPIKey
 - Deploy: `deploy-adk-auto-insurance-agent.sh` | Smoke test: `none` | Cleanup: `cleanup-adk-auto-insurance-agent.sh`
+
+### apigee-agent-skills - Apigee Agent Skills Pack (7 Customer Skills + Zero-Node Linter)
+- Path: `apigee-agent-skills` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apigee-agent-skills)
+- Format: `agent-skills` | Scope: `skills` | Platform: Apigee X & Hybrid
+- Compatibility: Works for Apigee X and Apigee Hybrid proxy authoring (non-proxy Hybrid cluster ops live in external platform skill repositories).
+- Summary: Self-contained pack of 7 progressive-disclosure agentskills.io proxy skills (AFT authoring, deploy/ops, security, performance, AI Gateway, API hub, and skill-based proxy review with aft_lint.py).
+- Policies: n/a
+- Deploy: `See README.md` | Smoke test: `validate-skills.sh` | Cleanup: `See README.md`
 
 ### apihub-plugin-aws-apigateway - API hub On-Ramp Plugin for AWS API Gateway
 - Path: `apihub-plugins/aws/apigateway` (https://github.com/GoogleCloudPlatform/apigee-samples/tree/main/apihub-plugins/aws/apigateway)
